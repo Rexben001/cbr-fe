@@ -2,7 +2,7 @@ import { request } from './client';
 
 export type FlashcardStatus = 'new' | 'known' | 'needs_practice';
 export interface FlashcardProgress {
-  deck: 'traffic_signs' | 'dashboard_symbols';
+  deck: 'traffic_signs' | 'dashboard_symbols' | 'vocabulary';
   assetId: string;
   status: FlashcardStatus;
   bookmarked: boolean;

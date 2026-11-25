@@ -14,6 +14,7 @@ import type {
   Scenario,
   ScenarioAttempt,
   Topic,
+  TopicCheckpointStatus,
 } from './types';
 
 const normalizeScenario = (
@@ -161,6 +162,8 @@ export const learningAPI = {
     request<QuizView>(`/api/v1/topics/${topicId}/checkpoint`, {
       method: 'POST',
     }),
+  checkpointStatus: (topicId: string) =>
+    request<TopicCheckpointStatus>(`/api/v1/topics/${topicId}/checkpoint`),
   submitQuiz: (
     quizID: string,
     answers: Array<{ questionId: string; answerId: string }>,

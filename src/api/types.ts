@@ -123,6 +123,15 @@ export interface QuizResult {
     explanation?: string;
   }>;
 }
+export interface TopicCheckpointStatus {
+  ready: boolean;
+  available: boolean;
+  questionCount: number;
+  passingScore: number;
+  attempted: boolean;
+  latestScore?: number;
+  passed: boolean;
+}
 export type ScenarioQuestionType = 'single_select' | 'multi_select';
 export type ScenarioMediaType = 'image' | 'video' | 'gif';
 

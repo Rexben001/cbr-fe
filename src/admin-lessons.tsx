@@ -1,9 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { FormEvent, useEffect, useState } from 'react';
-import { Link, Navigate } from 'react-router-dom';
+import { FormEvent, useEffect, useRef, useState } from 'react';
+import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { adminAPI, AdminLesson } from './api/admin';
 import { authAPI } from './api/auth';
-import { AdminLayout, AdminListControls, NewItemButton, StatusBadge } from './admin-ui';
+import { AdminLayout, AdminListControls, NewItemButton, StatusBadge, useDebouncedValue } from './admin-ui';
 import { ErrorState, Loading } from './components';
 import { LessonBuilder } from './lesson-builder';
 import { AdminMediaPicker } from './media';
@@ -27,13 +27,16 @@ const blank = (): AdminLesson => ({
 
 export function AdminLessonsPage() {
   const pageSize = 25;
-  const [search, setSearch] = useState('');
+  const [searchParams] = useSearchParams();
+  const [search, setSearch] = useState(searchParams.get('search') ?? '');
+  const committedSearch = useDebouncedValue(search, 300);
   const [status, setStatus] = useState('');
   const [offset, setOffset] = useState(0);
   const [editorOpen, setEditorOpen] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(false);
   const [practiceOpen, setPracticeOpen] = useState(false);
+  const deepLinkApplied = useRef(false);
   useEffect(() => {
     const warn = (event: BeforeUnloadEvent) => { if (dirty) event.preventDefault(); };
     window.addEventListener('beforeunload', warn);
@@ -41,8 +44,9 @@ export function AdminLessonsPage() {
   }, [dirty]);
   const me = useQuery({ queryKey: ['me'], queryFn: authAPI.me, retry: false });
   const lessons = useQuery({
-    queryKey: ['admin-lessons', search, status, offset],
-    queryFn: () => adminAPI.listLessons({ limit: pageSize, offset, status: status as import('./api/admin').ContentStatus | '', search }),
+    queryKey: ['admin-lessons', committedSearch, status, offset],
+    queryFn: () => adminAPI.listLessons({ limit: pageSize, offset, status: status as import('./api/admin').ContentStatus | '', search: committedSearch }),
+    placeholderData: (previous) => previous,
     enabled: me.data?.role === 'admin',
   });
   const topics = useQuery({
@@ -52,6 +56,20 @@ export function AdminLessonsPage() {
   });
   const client = useQueryClient();
   const [item, setItem] = useState(blank());
+  useEffect(() => {
+    if (deepLinkApplied.current || !lessons.data) return;
+    const requestedID = searchParams.get('lesson');
+    const requestedTopic = searchParams.get('topic');
+    const existing = lessons.data.lessons.find((lesson) => lesson.id === requestedID);
+    if (existing) {
+      setItem(existing);
+      setEditorOpen(true);
+    } else if (searchParams.get('create') === '1' || requestedTopic) {
+      setItem({ ...blank(), topicId: requestedTopic ?? '' });
+      if (searchParams.get('create') === '1') setEditorOpen(true);
+    }
+    deepLinkApplied.current = true;
+  }, [lessons.data, searchParams]);
   const save = useMutation({
     mutationFn: () =>
       item.version ? adminAPI.updateLesson(item) : adminAPI.createLesson(item),
@@ -108,6 +126,7 @@ export function AdminLessonsPage() {
         {!editorOpen && (
         <section className="admin-card max-h-[70vh] overflow-y-auto p-2">
           <AdminListControls search={search} onSearch={(value) => { setSearch(value); setOffset(0); }} status={status} onStatus={(value) => { setStatus(value); setOffset(0); }} count={lessons.data.lessons.length} offset={offset} pageSize={pageSize} onPrevious={() => setOffset((value) => Math.max(0, value - pageSize))} onNext={() => setOffset((value) => value + pageSize)} />
+          {lessons.isFetching && <p role="status" className="px-3 py-2 text-xs text-slate-500">Updating lesson results…</p>}
           {lessons.data.lessons.map((lesson) => (
             <button
               key={lesson.id}
@@ -146,6 +165,7 @@ export function AdminLessonsPage() {
             </div>
             {item.version > 0 && <StatusBadge status={item.status} />}
             <button type="button" className="admin-secondary-button" onClick={() => { if (!dirty || window.confirm('Discard unsaved lesson changes?')) setEditorOpen(false); }}>Back to lessons</button>
+            {item.topicId && <Link to={`/admin/topics/${item.topicId}`} className="admin-secondary-button" onClick={(event) => { if (dirty && !window.confirm('Leave this lesson with unsaved changes?')) event.preventDefault(); }}>Back to topic</Link>}
             <button type="button" className="admin-secondary-button" onClick={() => setPreviewOpen(true)}>Preview</button>
             {item.version > 0 && <button type="button" className="admin-secondary-button" onClick={() => setPracticeOpen(true)}>Manage practice questions</button>}
           </div>

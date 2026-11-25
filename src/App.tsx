@@ -37,6 +37,8 @@ import { FeatureRoute } from './feature-flags';
 import { DrivingSchoolsPage } from './driving-schools';
 import { AdminFeatureFlagsPage } from './admin-feature-flags';
 import { AdminQuestionReportsPage } from './admin-question-reports';
+import { AdminTopicOverviewPage } from './admin-topic-overview';
+import { VocabularyPage } from './vocabulary';
 
 export default function App() {
   return (
@@ -56,9 +58,11 @@ export default function App() {
         <Route path="/settings" element={<FeatureRoute feature="account_settings"><SettingsPage /></FeatureRoute>} />
         <Route path="/traffic-signs" element={<FeatureRoute feature="traffic_signs"><TrafficSignsPage /></FeatureRoute>} />
         <Route path="/dashboard-symbols" element={<FeatureRoute feature="dashboard_symbols"><DashboardSymbolsPage /></FeatureRoute>} />
+        <Route path="/vocabulary" element={<VocabularyPage />} />
         <Route path="/driving-schools" element={<FeatureRoute feature="driving_school_finder"><DrivingSchoolsPage /></FeatureRoute>} />
         <Route path="/admin" element={<AdminDashboardPage />} />
         <Route path="/admin/topics" element={<AdminTopicsPage />} />
+        <Route path="/admin/topics/:id" element={<AdminTopicOverviewPage />} />
         <Route
           path="/admin/topics/:id/revisions"
           element={<AdminTopicRevisionsPage />}

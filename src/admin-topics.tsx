@@ -113,6 +113,7 @@ export function AdminTopicsPage() {
               </p>
             </div>
             {form.version > 0 && <StatusBadge status={form.status} />}
+            {form.version > 0 && <Link to={`/admin/topics/${form.id}`} className="admin-secondary-button">Topic overview</Link>}
             <button type="button" className="admin-secondary-button" onClick={() => setEditorOpen(false)}>Back to topics</button>
             <button type="button" className="admin-secondary-button" onClick={() => setPreviewOpen(true)}>Preview</button>
           </div>

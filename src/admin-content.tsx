@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { FormEvent, useState } from 'react';
-import { Link, Navigate } from 'react-router-dom';
+import { FormEvent, useEffect, useRef, useState } from 'react';
+import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { Plus, Trash2 } from 'lucide-react';
 import {
   adminAPI,
@@ -93,10 +93,11 @@ function TopicSelect({
 
 export function AdminQuestionsPage() {
   const pageSize = 25;
-  const [search, setSearch] = useState('');
+  const [searchParams] = useSearchParams();
+  const [search, setSearch] = useState(searchParams.get('search') ?? '');
   const committedSearch = useDebouncedValue(search);
   const [status, setStatus] = useState('');
-  const [topic, setTopic] = useState('');
+  const [topic, setTopic] = useState(searchParams.get('topic') ?? '');
   const [offset, setOffset] = useState(0);
   const [editorOpen, setEditorOpen] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(false);
@@ -109,6 +110,20 @@ export function AdminQuestionsPage() {
   });
   const client = useQueryClient();
   const [item, setItem] = useState(questionBlank());
+  const deepLinkApplied = useRef(false);
+  useEffect(() => {
+    if (deepLinkApplied.current || !questions.data) return;
+    const requestedID = searchParams.get('question');
+    const existing = questions.data.questions.find((question) => question.id === requestedID);
+    if (existing) {
+      setItem(existing);
+      setEditorOpen(true);
+    } else if (searchParams.get('create') === '1') {
+      setItem({ ...questionBlank(), topicId: searchParams.get('topic') ?? '' });
+      setEditorOpen(true);
+    }
+    deepLinkApplied.current = true;
+  }, [questions.data, searchParams]);
   const [validation, setValidation] = useState('');
   const save = useMutation({
     mutationFn: () =>
@@ -212,6 +227,7 @@ export function AdminQuestionsPage() {
               </p>
             </div>
             {item.version > 0 && <StatusBadge status={item.status} />}
+            {item.topicId && <Link className="admin-secondary-button" to={`/admin/topics/${item.topicId}`}>Back to topic</Link>}
             <button type="button" className="admin-secondary-button" onClick={() => setEditorOpen(false)}>Back to questions</button>
             <button type="button" className="admin-secondary-button" onClick={() => setPreviewOpen(true)}>Preview</button>
           </div>
@@ -500,10 +516,11 @@ export function AdminQuestionsPage() {
 
 export function AdminScenariosPage() {
   const pageSize = 25;
-  const [search, setSearch] = useState('');
+  const [searchParams] = useSearchParams();
+  const [search, setSearch] = useState(searchParams.get('search') ?? '');
   const committedSearch = useDebouncedValue(search);
   const [status, setStatus] = useState('');
-  const [topic, setTopic] = useState('');
+  const [topic, setTopic] = useState(searchParams.get('topic') ?? '');
   const [offset, setOffset] = useState(0);
   const [editorOpen, setEditorOpen] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(false);
@@ -516,6 +533,20 @@ export function AdminScenariosPage() {
   });
   const client = useQueryClient();
   const [item, setItem] = useState(scenarioBlank());
+  const deepLinkApplied = useRef(false);
+  useEffect(() => {
+    if (deepLinkApplied.current || !scenarios.data) return;
+    const requestedID = searchParams.get('scenario');
+    const existing = scenarios.data.scenarios.find((scenario) => scenario.id === requestedID);
+    if (existing) {
+      setItem(existing);
+      setEditorOpen(true);
+    } else if (searchParams.get('create') === '1') {
+      setItem({ ...scenarioBlank(), topicId: searchParams.get('topic') ?? '' });
+      setEditorOpen(true);
+    }
+    deepLinkApplied.current = true;
+  }, [scenarios.data, searchParams]);
   const [validation, setValidation] = useState('');
   const save = useMutation({
     mutationFn: (value: AdminScenario) =>
@@ -612,6 +643,7 @@ export function AdminScenariosPage() {
               </p>
             </div>
             {item.version > 0 && <StatusBadge status={item.status} />}
+            {item.topicId && <Link className="admin-secondary-button" to={`/admin/topics/${item.topicId}`}>Back to topic</Link>}
             <button type="button" className="admin-secondary-button" onClick={() => setEditorOpen(false)}>Back to scenarios</button>
             <button type="button" className="admin-secondary-button" onClick={() => setPreviewOpen(true)}>Preview</button>
           </div>

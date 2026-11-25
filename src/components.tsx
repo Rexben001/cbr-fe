@@ -21,6 +21,7 @@ import {
   Bookmark,
   User,
   School,
+  Languages,
 } from 'lucide-react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, NavLink, useLocation } from 'react-router-dom';
@@ -80,11 +81,13 @@ export function Shell({ children }: PropsWithChildren) {
     );
   return (
     <div className="min-h-screen bg-slate-50 text-ink">
-      <LearnerHeader
-        learner={learner}
-        logout={() => logout.mutate()}
-        loggingOut={logout.isPending}
-      />
+      {learner && (
+        <LearnerHeader
+          learner={learner}
+          logout={() => logout.mutate()}
+          loggingOut={logout.isPending}
+        />
+      )}
       <main className="mx-auto max-w-6xl px-4 py-8">{children}</main>
     </div>
   );
@@ -117,6 +120,12 @@ const primaryNav = [
   },
 ];
 const secondaryNav = [
+  {
+    to: '/vocabulary',
+    label: 'Vocabulary',
+    icon: Languages,
+    features: [] as FeatureKey[],
+  },
   {
     to: '/scenarios',
     label: 'Scenarios',
@@ -160,7 +169,7 @@ function LearnerHeader({
 }) {
   const featureFlags = useFeatureFlags();
   const enabled = (features: FeatureKey[]) =>
-    features.some((feature) => featureFlags.data?.[feature] !== false);
+    features.length === 0 || features.some((feature) => featureFlags.data?.[feature] !== false);
   const visiblePrimary = primaryNav
     .filter((item) => enabled(item.features))
     .map((item) =>

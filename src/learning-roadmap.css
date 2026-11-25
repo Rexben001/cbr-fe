@@ -1,446 +1,833 @@
-/* RijFiks roadmap v2. Isolated from global Tailwind and existing theme. */
-.rf2-layout {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 286px;
-    align-items: stretch;
-    gap: 20px
+.roadmap-shell {
+  max-width: 1280px;
+  margin: 0 auto;
+  color: #17364b;
 }
-
-.rf2-landscape {
-    position: relative;
-    min-width: 0;
-    max-height: calc(100vh - 154px);
-    overflow-x: hidden;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    scroll-behavior: smooth;
-    border-radius: 24px;
-    border: 1px solid #cae6e8;
-    background: #e4f5ed
+.roadmap-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 20px;
 }
-
-.rf2-journey {
-    position: relative;
-    height: var(--rf2-height);
-    isolation: isolate
+.roadmap-header p {
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  color: #087e7c;
 }
-
-.rf2-art,
-.rf2-map {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none
+.roadmap-header h1 {
+  margin-top: 3px;
+  font-size: 32px;
+  font-weight: 900;
 }
-
-.rf2-stages {
-    position: relative;
-    z-index: 1
+.roadmap-header span {
+  display: block;
+  margin-top: 5px;
+  color: #627889;
 }
-
-.rf2-stage {
-    position: relative;
-    display: flex;
-    align-items: center;
-    height: 208px;
-    padding: 0 3.5%
+.roadmap-mode {
+  display: inline-flex;
+  padding: 4px;
+  border: 1px solid #d7e5e8;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 3px 12px #18364e0d;
 }
-
-.rf2-stage-right {
-    justify-content: flex-end
+.roadmap-mode button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 14px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 800;
+  color: #536b79;
 }
-
-.rf2-node {
-    width: 38%;
-    max-width: 320px;
-    min-width: 0
+.roadmap-mode button[aria-pressed='true'] {
+  background: #173b56;
+  color: #fff;
 }
-
-.rf2-card {
-    display: flex;
-    align-items: center;
-    gap: 11px;
-    min-height: 80px;
-    padding: 12px;
-    border: 1px solid #d5e6e5;
-    border-radius: 18px;
-    background: #ffffffef;
-    box-shadow: 0 5px 15px #193b5024;
-    color: #18384e;
-    text-decoration: none;
-    backdrop-filter: blur(8px)
+.roadmap-mode button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
 }
-
-a.rf2-card {
-    transition: transform .16s, box-shadow .16s
+.roadmap-mode button:focus-visible,
+.classic-topic-button:focus-visible,
+.adventure-destinations button:focus-visible {
+  outline: 3px solid #ffc928;
+  outline-offset: 2px;
 }
-
-a.rf2-card:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 9px 20px #193b5030
+.roadmap-webgl-note {
+  margin-bottom: 14px;
+  padding: 10px 13px;
+  border-radius: 11px;
+  background: #edf5f7;
+  font-size: 13px;
+  color: #4d6675;
 }
-
-a.rf2-card:focus-visible {
-    outline: 3px solid #087e7e;
-    outline-offset: 3px
+.roadmap-summary {
+  display: grid;
+  grid-template-columns: minmax(180px, 0.7fr) minmax(260px, 1.3fr) auto;
+  align-items: center;
+  gap: 22px;
+  margin-bottom: 12px;
+  padding: 16px 18px;
+  border: 1px solid #dce8e9;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 4px 18px #18364e0a;
 }
-
-.rf2-icon {
-    display: grid;
-    place-items: center;
-    width: 39px;
-    height: 39px;
-    flex: 0 0 39px;
-    border-radius: 12px;
-    background: #e5f3fc;
-    font-size: 21px
+.roadmap-summary > div:first-child {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: baseline;
+  gap: 2px 9px;
 }
-
-.rf2-card-copy {
-    flex: 1;
-    min-width: 0;
-    display: grid;
-    gap: 5px
+.roadmap-summary > div:first-child strong {
+  font-size: 25px;
 }
-
-.rf2-card-copy strong {
-    font-size: 13px;
-    line-height: 1.4;
-    overflow-wrap: anywhere
+.roadmap-summary > div:first-child span {
+  font-size: 13px;
+  color: #647b88;
 }
-
-.rf2-card-copy span {
-    color: #526d7d;
-    font-size: 12px
+.roadmap-summary > div:first-child div {
+  grid-column: 1/-1;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #e3ecec;
 }
-
-.rf2-status {
-    flex: 0 0 auto;
-    color: #0d8b7e
+.roadmap-summary > div:first-child i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #13a992;
 }
-
-.rf2-complete .rf2-card {
-    border: 2px solid #0eaa98
+.roadmap-summary > div:nth-child(2) {
+  display: grid;
+  gap: 2px;
 }
-
-.rf2-current .rf2-card {
-    border: 2px solid #f4ba16;
-    box-shadow: 0 0 0 3px #ffdd7859, 0 5px 15px #193b5024
+.roadmap-summary small {
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  color: #078278;
 }
-
-.rf2-locked .rf2-card {
-    background: #f0f5f3d9;
-    color: #617887
+.roadmap-summary > div:nth-child(2) span {
+  font-size: 12px;
+  color: #677c89;
 }
-
-.rf2-locked .rf2-status {
-    color: #91a1ac
+.roadmap-summary > a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 15px;
+  border-radius: 12px;
+  background: #ffc928;
+  font-size: 14px;
+  font-weight: 900;
+  color: #17364b;
+  text-decoration: none;
 }
-
-.rf2-current-lesson {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    margin: 8px 3px 0;
-    font-size: 12px;
-    font-weight: 700;
-    color: #0a6f74;
-    text-decoration: none
+.roadmap-quick {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
 }
-
-.rf2-current-lesson:hover {
-    text-decoration: underline
+.roadmap-quick > a,
+.roadmap-quick summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  background: #edf4f5;
+  font-size: 12px;
+  font-weight: 800;
+  color: #315365;
+  text-decoration: none;
+  cursor: pointer;
 }
-
-.rf2-finish {
-    position: relative;
-    z-index: 2;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    width: min(90%, 370px);
-    margin: 12px auto 24px;
-    padding: 15px;
-    border: 2px solid #f3bf26;
-    border-radius: 18px;
-    background: #fffef6;
-    color: #193851;
-    text-decoration: none;
-    box-shadow: 0 6px 18px #17415c2a
+.roadmap-quick details {
+  position: relative;
 }
-
-.rf2-finish>svg:first-child {
-    color: #dba20c
+.roadmap-quick details p {
+  position: absolute;
+  z-index: 10;
+  right: 0;
+  width: 220px;
+  margin-top: 7px;
+  padding: 12px;
+  border: 1px solid #dce7e8;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 8px 20px #18364e1a;
+  font-size: 12px;
 }
-
-.rf2-finish>span {
-    flex: 1;
-    display: grid;
-    gap: 3px
+.classic-roadmap {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 8px 0;
 }
-
-.rf2-finish small {
-    color: #647985
+.classic-roadmap ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
 }
-
-.rf2-sidebar {
-    display: flex;
-    min-height: 0;
-    max-height: calc(100vh - 154px);
+.classic-stop {
+  position: relative;
+  padding: 0 0 10px 42px;
+}
+.classic-line {
+  position: absolute;
+  top: 36px;
+  bottom: -10px;
+  left: 17px;
+  width: 3px;
+  background: #d8e5e4;
+}
+.classic-stop:last-child .classic-line {
+  display: none;
+}
+.classic-topic-button {
+  position: relative;
+  display: grid;
+  width: 100%;
+  grid-template-columns: 42px minmax(0, 1fr) 150px 20px;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 15px;
+  border: 1px solid #d9e6e7;
+  border-radius: 15px;
+  background: #fff;
+  text-align: left;
+  box-shadow: 0 3px 12px #17364b0b;
+  transition:
+    border-color 0.15s,
+    transform 0.15s;
+}
+.classic-topic-button:not(:disabled):hover {
+  transform: translateY(-1px);
+  border-color: #65aeb0;
+}
+.classic-topic-button:disabled {
+  cursor: not-allowed;
+  background: #f2f5f5;
+  color: #778b95;
+}
+.classic-index {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border-radius: 50%;
+  background: #e5efef;
+  font-weight: 900;
+  color: #315365;
+}
+.classic-complete .classic-index {
+  background: #d9f5eb;
+  color: #087c69;
+}
+.classic-current .classic-topic-button {
+  border: 2px solid #f2bf22;
+}
+.classic-current .classic-index {
+  background: #ffd139;
+  color: #17364b;
+}
+.classic-copy {
+  display: grid;
+  gap: 2px;
+}
+.classic-copy strong {
+  font-size: 15px;
+}
+.classic-copy small {
+  font-size: 12px;
+  color: #647a87;
+}
+.classic-progress {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #e5ecec;
+}
+.classic-progress i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #12a88f;
+}
+.classic-topic-button > svg {
+  transition: transform 0.15s;
+}
+.classic-topic-button[aria-expanded='true'] > svg {
+  transform: rotate(180deg);
+}
+.classic-lessons {
+  margin: 5px 8px 3px;
+  padding: 14px 16px;
+  border: 1px solid #dce8e8;
+  border-top: 0;
+  border-radius: 0 0 14px 14px;
+  background: #f9fbfb;
+}
+.classic-lessons > p {
+  margin-bottom: 10px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #607783;
+}
+.classic-lessons > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.classic-lessons > div a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 9px 10px;
+  border-radius: 9px;
+  background: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  color: #294b5f;
+  text-decoration: none;
+}
+.classic-lessons > div a.next {
+  background: #fff6d7;
+  color: #17364b;
+}
+.classic-locked-lesson {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 9px 10px;
+  border-radius: 9px;
+  background: #eef2f2;
+  font-size: 12px;
+  font-weight: 700;
+  color: #81919a;
+}
+.classic-lessons > div a small {
+  margin-left: auto;
+  color: #8b6b00;
+}
+.classic-open-topic {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 11px;
+  font-size: 12px;
+  font-weight: 900;
+  color: #087c7a;
+  text-decoration: none;
+}
+.classic-checkpoint {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 11px;
+  margin-right: 14px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: #ffc928;
+  font-size: 12px;
+  font-weight: 900;
+  color: #17364b;
+  text-decoration: none;
+}
+.classic-exam {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0 0 42px;
+  padding: 14px 16px;
+  border: 1px solid #e5cd75;
+  border-radius: 14px;
+  background: #fffbea;
+  color: #17364b;
+  text-decoration: none;
+}
+.classic-exam span {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+}
+.classic-exam small {
+  color: #6a7880;
+}
+.adventure-shell {
+  display: grid;
+  gap: 12px;
+}
+.adventure-navigation-header,
+.adventure-area-navigation {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.adventure-navigation-header > p,
+.adventure-area-navigation > span {
+  font-size: 12px;
+  color: #617783;
+}
+.adventure-view-toggle {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid #d2e1e2;
+  border-radius: 11px;
+  background: #fff;
+}
+.adventure-view-toggle button,
+.adventure-area-navigation button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 11px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 900;
+  color: #345567;
+}
+.adventure-view-toggle button[aria-pressed='true'] {
+  background: #17364b;
+  color: #fff;
+}
+.adventure-area-navigation {
+  padding: 8px 10px;
+  border: 1px solid #d9e6e7;
+  border-radius: 12px;
+  background: #fff;
+}
+.adventure-area-navigation button {
+  border: 1px solid #d5e2e3;
+}
+.adventure-area-navigation button:disabled {
+  opacity: 0.4;
+}
+.adventure-full-journey {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 12px;
+  border: 1px solid #d9e6e7;
+  border-radius: 15px;
+  background: #fff;
+}
+.adventure-full-journey > button {
+  position: relative;
+  display: grid;
+  flex: 0 0 112px;
+  justify-items: center;
+  gap: 5px;
+  padding: 3px 5px;
+  color: #345567;
+}
+.adventure-full-journey > button::before {
+  position: absolute;
+  top: 16px;
+  right: calc(50% + 17px);
+  left: calc(-50% - 17px);
+  height: 3px;
+  background: #d9e4e4;
+  content: '';
+}
+.adventure-full-journey > button span {
+  z-index: 1;
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: #dce8e8;
+  box-shadow: 0 0 0 1px #bcd0d1;
+  font-size: 12px;
+  font-weight: 900;
+}
+.adventure-full-journey > button small {
+  max-width: 105px;
+  overflow: hidden;
+  font-size: 10px;
+  font-weight: 800;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.adventure-full-journey > button.journey-complete span {
+  background: #18a785;
+  color: #fff;
+}
+.adventure-full-journey > button.journey-current span,
+.adventure-full-journey > button[aria-pressed='true'] span {
+  background: #ffd12b;
+  color: #17364b;
+  box-shadow: 0 0 0 2px #e4b814;
+}
+.adventure-full-journey > button:disabled {
+  color: #91a0a7;
+}
+.journey-start,
+.journey-exam {
+  flex: 0 0 auto;
+  margin-top: 7px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  background: #17364b;
+  font-size: 10px;
+  font-weight: 900;
+  color: #fff;
+  text-decoration: none;
+}
+.journey-exam {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #ffd12b;
+  color: #17364b;
+}
+.adventure-map {
+  position: relative;
+  height: min(66vh, 680px);
+  min-height: 480px;
+  overflow: hidden;
+  border: 1px solid #c7e1e2;
+  border-radius: 24px;
+  background: #dff3f5;
+  box-shadow: 0 12px 32px #18364e16;
+}
+.adventure-map canvas {
+  touch-action: none;
+}
+.adventure-map-tools {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+}
+.adventure-map-tools button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 12px;
+  border-radius: 11px;
+  background: #fffffff2;
+  box-shadow: 0 4px 12px #17364b22;
+  font-size: 12px;
+  font-weight: 900;
+  color: #23485b;
+}
+.adventure-help {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 10px;
+  border-radius: 9px;
+  background: #17364bcc;
+  font-size: 11px;
+  color: #fff;
+}
+.adventure-destinations {
+  display: flex;
+  justify-content: center;
+  gap: 7px;
+  overflow-x: auto;
+  padding: 2px;
+}
+.adventure-destinations button {
+  display: grid;
+  grid-template-columns: 25px minmax(0, 1fr);
+  align-items: center;
+  gap: 1px 7px;
+  width: min(210px, 26vw);
+  padding: 8px 10px;
+  border: 1px solid #d7e4e5;
+  border-radius: 11px;
+  background: #ffffffed;
+  text-align: left;
+  box-shadow: 0 4px 12px #17364b17;
+}
+.adventure-destinations button[aria-pressed='true'] {
+  border: 2px solid #ffc928;
+}
+.adventure-destinations button:disabled {
+  opacity: 0.6;
+}
+.adventure-destinations button > span {
+  grid-row: 1/3;
+  display: grid;
+  width: 25px;
+  height: 25px;
+  place-items: center;
+  border-radius: 50%;
+  background: #173b56;
+  font-size: 11px;
+  font-weight: 900;
+  color: #fff;
+}
+.adventure-destinations strong {
+  overflow: hidden;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.adventure-destinations small {
+  font-size: 9px;
+  color: #687d89;
+}
+.adventure-selection {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 17px;
+  border: 1px solid #dbe7e8;
+  border-radius: 16px;
+  background: #fff;
+}
+.adventure-selection > div:first-child {
+  display: grid;
+  gap: 2px;
+}
+.adventure-selection p {
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  color: #078078;
+}
+.adventure-selection h2 {
+  font-size: 18px;
+  font-weight: 900;
+}
+.adventure-selection span {
+  font-size: 12px;
+  color: #657b87;
+}
+.adventure-actions {
+  display: flex;
+  gap: 8px;
+}
+.adventure-actions a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 9px 11px;
+  border: 1px solid #d5e3e4;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 900;
+  color: #245065;
+  text-decoration: none;
+}
+.adventure-actions a.primary {
+  border-color: #ffc928;
+  background: #ffc928;
+  color: #17364b;
+}
+.adventure-final-destination {
+  display: flex;
+  align-items: center;
+  align-self: center;
+  gap: 9px;
+  width: min(100%, 360px);
+  padding: 11px 13px;
+  border: 1px solid #e4ca6b;
+  border-radius: 13px;
+  background: #fffbea;
+  color: #17364b;
+  text-decoration: none;
+}
+.adventure-final-destination span {
+  display: grid;
+  flex: 1;
+}
+.adventure-final-destination strong {
+  font-size: 12px;
+}
+.adventure-final-destination small {
+  font-size: 10px;
+  color: #687b84;
+}
+.adventure-loading {
+  display: grid;
+  min-height: 480px;
+  place-items: center;
+  border-radius: 24px;
+  background: #e9f5f4;
+}
+@media (max-width: 800px) {
+  .roadmap-header {
+    align-items: flex-start;
     flex-direction: column;
-    gap: 15px;
-    overflow-y: auto;
-    overscroll-behavior: contain
-}
-
-.rf2-panel {
-    border: 1px solid #e0e9ed;
-    border-radius: 20px;
-    background: #fff;
-    padding: 21px;
-    box-shadow: 0 3px 10px #1d41540c
-}
-
-.rf2-panel h2 {
-    font-weight: 800;
-    font-size: 18px;
-    line-height: 1.4;
-    color: #18364e
-}
-
-.rf2-progress {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    margin-top: 17px
-}
-
-.rf2-ring {
-    display: grid;
-    place-items: center;
-    width: 82px;
-    height: 82px;
-    flex: 0 0 82px;
-    border-radius: 50%
-}
-
-.rf2-ring span {
-    display: grid;
-    place-items: center;
-    width: 64px;
-    height: 64px;
-    border-radius: 50%;
-    background: #fff;
-    font-size: 20px;
-    font-weight: 800;
-    color: #17364b
-}
-
-.rf2-progress p {
-    display: grid;
-    gap: 4px;
-    color: #17364b
-}
-
-.rf2-progress small,
-.rf2-muted {
-    font-size: 13px;
-    line-height: 1.6;
-    color: #627889
-}
-
-.rf2-eyebrow {
-    margin-bottom: 8px !important;
-    color: #087e7c;
-    font-size: 12px;
-    font-weight: 800;
-    letter-spacing: .04em
-}
-
-.rf2-panel .rf2-muted {
-    margin-top: 6px
-}
-
-.rf2-button {
-    display: flex;
+  }
+  .roadmap-mode {
+    align-self: stretch;
+  }
+  .roadmap-mode button {
+    flex: 1;
     justify-content: center;
-    align-items: center;
-    gap: 9px;
-    margin-top: 18px;
-    padding: 12px;
-    border-radius: 12px;
-    background: #ffc929;
-    font-weight: 800;
-    color: #132d47;
-    text-decoration: none
+  }
+  .roadmap-summary {
+    grid-template-columns: 1fr 1.2fr;
+  }
+  .roadmap-summary > a {
+    grid-column: 1/-1;
+  }
+  .classic-topic-button {
+    grid-template-columns: 38px minmax(0, 1fr) 20px;
+  }
+  .classic-progress {
+    display: none;
+  }
+  .classic-lessons > div {
+    grid-template-columns: 1fr;
+  }
+  .adventure-map {
+    height: 560px;
+  }
+  .adventure-selection {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .adventure-destinations {
+    justify-content: flex-start;
+    overflow-x: auto;
+  }
+  .adventure-destinations button {
+    flex: 0 0 185px;
+    width: 185px;
+  }
 }
-
-.rf2-links {
-    padding: 10px 16px
-}
-
-.rf2-links a {
-    display: flex;
-    justify-content: space-between;
+@media (max-width: 520px) {
+  .roadmap-header h1 {
+    font-size: 26px;
+  }
+  .roadmap-summary {
+    grid-template-columns: 1fr;
     gap: 12px;
-    padding: 11px 0;
-    color: #1e3e53;
-    font-size: 13px;
-    font-weight: 700;
-    text-decoration: none
+  }
+  .roadmap-summary > a {
+    grid-column: auto;
+  }
+  .roadmap-quick {
+    overflow-x: auto;
+    padding-bottom: 3px;
+  }
+  .roadmap-quick > * {
+    flex: 0 0 auto;
+  }
+  .classic-stop {
+    padding-left: 32px;
+  }
+  .classic-line {
+    left: 12px;
+  }
+  .classic-topic-button {
+    padding: 10px;
+    gap: 8px;
+  }
+  .classic-index {
+    width: 34px;
+    height: 34px;
+  }
+  .classic-exam {
+    margin-left: 32px;
+  }
+  .adventure-map {
+    height: 500px;
+    min-height: 500px;
+    border-radius: 17px;
+  }
+  .adventure-navigation-header {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .adventure-view-toggle button {
+    flex: 1;
+  }
+  .adventure-area-navigation button {
+    padding: 8px;
+    font-size: 0;
+  }
+  .adventure-area-navigation button svg {
+    width: 19px;
+    height: 19px;
+  }
+  .adventure-help {
+    display: none;
+  }
+  .adventure-selection {
+    padding: 12px;
+  }
+  .adventure-actions {
+    width: 100%;
+    flex-direction: column;
+  }
+  .adventure-actions a {
+    justify-content: center;
+  }
 }
-
-.rf2-links a+a {
-    border-top: 1px solid #e4edef
+@media (prefers-reduced-motion: reduce) {
+  .classic-topic-button,
+  .classic-topic-button > svg {
+    transition: none !important;
+  }
 }
-
-.rf2-panel .learner-search {
-    margin-top: 10px
+.dark .roadmap-shell {
+  color: #e2e8f0;
 }
-
-.rf2-landscape:focus-visible {
-    outline: 3px solid #087e7e;
-    outline-offset: 3px
+.dark .roadmap-header span,
+.dark .classic-copy small,
+.dark .classic-lessons > p,
+.dark .adventure-selection span {
+  color: #b7c5cf;
 }
-
-.rf2-landscape::-webkit-scrollbar { width: 10px }
-.rf2-landscape::-webkit-scrollbar-track { background: #d7eddf }
-.rf2-landscape::-webkit-scrollbar-thumb { border: 3px solid #d7eddf; border-radius: 10px; background: #6da891 }
-.rf2-landscape::-webkit-scrollbar-thumb:hover { background: #438a70 }
-
-.rf2-finder { display: flex; min-height: 0; flex: 1 1 260px; flex-direction: column; gap: 12px; overflow: hidden }
-.rf2-finder .learning-search { display: flex; min-width: 0; min-height: 0; flex: 1; flex-direction: column }
-.rf2-finder .learning-search-controls { grid-template-columns: minmax(0, 1fr); gap: 10px }
-.rf2-finder .learning-search-input { min-width: 0 }
-.rf2-finder .learning-search-input input { box-sizing: border-box; height: 46px; min-height: 46px; padding-top: 0; padding-bottom: 0; font-size: 14px; line-height: 46px }
-.rf2-finder .learning-search-topic-filter { box-sizing: border-box; width: 100%; height: 42px; min-height: 42px; padding-top: 0; padding-bottom: 0; font-size: 13px }
-.rf2-finder .learning-search-results { flex: 1; min-height: 0; max-height: none; overflow-y: auto; padding-right: 3px }
-.rf2-finder .learning-search-results a { padding: 11px; font-size: 13px }
-.rf2-browse-link { display: inline-flex; align-items: center; gap: 7px; color: #087e7c; font-size: 13px; font-weight: 800; text-decoration: none }
-.rf2-finder .rf2-browse-link { margin-top: auto }
-.rf2-browse-link svg:last-child { margin-left: auto }
-.rf2-browse-link:hover { text-decoration: underline }
-
-@media(max-width:1050px) {
-    .rf2-layout {
-        grid-template-columns: minmax(0, 1fr)
-    }
-
-    .rf2-sidebar {
-        display: grid;
-        max-height: none;
-        grid-template-columns: repeat(2, minmax(0, 1fr))
-    }
+.dark .roadmap-mode,
+.dark .roadmap-summary,
+.dark .classic-topic-button,
+.dark .classic-lessons,
+.dark .classic-lessons > div a,
+.dark .classic-exam,
+.dark .adventure-selection {
+  border-color: #33465a;
+  background: #172033;
+  color: #e2e8f0;
 }
-
-@media(max-width:680px) {
-    .rf2-landscape {
-        max-height: none;
-        overflow: visible;
-        border-radius: 18px
-    }
-
-    .rf2-journey {
-        height: auto
-    }
-
-    .rf2-art {
-        display: none
-    }
-
-    .rf2-stages {
-        padding: 10px 14px 10px 32px
-    }
-
-    .rf2-stages:before {
-        content: '';
-        position: absolute;
-        top: 12px;
-        bottom: 12px;
-        left: 24px;
-        width: 4px;
-        border-radius: 3px;
-        background: repeating-linear-gradient(to bottom, #299a88 0 13px, transparent 13px 22px)
-    }
-
-    .rf2-stage {
-        height: auto;
-        min-height: 110px;
-        padding: 10px 0
-    }
-
-    .rf2-node {
-        width: 100%;
-        max-width: none
-    }
-
-    .rf2-stage-right {
-        justify-content: flex-start
-    }
-
-    .rf2-card {
-        min-height: 77px
-    }
-
-    .rf2-sidebar {
-        grid-template-columns: 1fr
-    }
-
-    .rf2-finder {
-        flex: initial;
-        min-height: 0;
-        overflow: visible
-    }
-
-    .rf2-finish {
-        width: calc(100% - 36px)
-    }
+.dark .adventure-final-destination {
+  border-color: #7c692e;
+  background: #2a281b;
+  color: #f3e7b2;
 }
-
-@media(prefers-reduced-motion:reduce) {
-    a.rf2-card {
-        transition: none
-    }
-
-    a.rf2-card:hover {
-        transform: none
-    }
+.dark .roadmap-mode button:not([aria-pressed='true']),
+.dark .classic-lessons > div a,
+.dark .classic-open-topic,
+.dark .adventure-selection h2 {
+  color: #dce8ee;
 }
-
-.dark .rf2-panel,
-.dark .rf2-card {
-    background: #19283b;
-    color: #e7f0f5;
-    border-color: #3d5a68
+.dark .classic-topic-button:disabled,
+.dark .classic-locked-lesson {
+  background: #111a29;
+  color: #8395a4;
 }
-
-.dark .rf2-panel h2,
-.dark .rf2-progress p {
-    color: #e7f0f5
+.dark .roadmap-quick > a,
+.dark .roadmap-quick summary,
+.dark .roadmap-webgl-note {
+  background: #1d2a3b;
+  color: #c9d7df;
 }
-
-.dark .rf2-card-copy span,
-.dark .rf2-muted,
-.dark .rf2-progress small {
-    color: #b9cad4
-}
-
-.dark .rf2-locked .rf2-card {
-    background: #283545;
-    color: #a9b8c0
-}
-
-.dark .rf2-ring span {
-    background: #19283b;
-    color: #e7f0f5
-}
-
-.dark .rf2-finish {
-    background: #19283b;
-    color: #e7f0f5
-}
-
-.dark .rf2-links a {
-    color: #e7f0f5
+.dark .roadmap-quick details p {
+  border-color: #33465a;
+  background: #172033;
+  color: #dce8ee;
 }

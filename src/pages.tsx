@@ -169,6 +169,21 @@ export function LessonPage() {
     queryFn: () => learningAPI.getLessonQuestions(lessonId),
     enabled: Boolean(lessonId),
   });
+  const learningPath = useQuery({
+    queryKey: ['learning-path'],
+    queryFn: authAPI.learningPath,
+    retry: false,
+  });
+  const lessonIndex =
+    topicLessons.data?.findIndex((item) => item.id === lesson?.id) ?? -1;
+  const finalLesson =
+    lessonIndex >= 0 && lessonIndex === (topicLessons.data?.length ?? 0) - 1;
+  const checkpointStatus = useQuery({
+    queryKey: ['checkpoint-status', lesson?.topicId],
+    queryFn: () => learningAPI.checkpointStatus(lesson!.topicId),
+    enabled: Boolean(lesson?.topicId && finalLesson),
+    retry: false,
+  });
   const complete = useMutation({
     mutationFn: () => authAPI.completeLesson(lessonId),
     onSuccess: () => {
@@ -178,6 +193,9 @@ export function LessonPage() {
       );
       void queryClient.invalidateQueries({ queryKey: ['progress'] });
       void queryClient.invalidateQueries({ queryKey: ['learning-path'] });
+      void queryClient.invalidateQueries({
+        queryKey: ['checkpoint-status', lesson?.topicId],
+      });
     },
     onError: (completionError) =>
       notifications.error(
@@ -190,12 +208,21 @@ export function LessonPage() {
   if (isPending) return <Loading />;
   if (error || !lesson)
     return <ErrorState message="This lesson could not be loaded." />;
-  const lessonIndex =
-    topicLessons.data?.findIndex((item) => item.id === lesson.id) ?? -1;
   const previousLesson =
     lessonIndex > 0 ? topicLessons.data?.[lessonIndex - 1] : undefined;
   const nextLesson =
     lessonIndex >= 0 ? topicLessons.data?.[lessonIndex + 1] : undefined;
+  const topic = topics.data?.find((item) => item.id === lesson.topicId);
+  const topicIndex = topics.data?.findIndex((item) => item.id === lesson.topicId) ?? -1;
+  const nextTopic = topicIndex >= 0 ? topics.data?.[topicIndex + 1] : undefined;
+  const pathByLesson = new Map(
+    (learningPath.data ?? []).map((item) => [item.id, item]),
+  );
+  const incompleteLessons = (topicLessons.data ?? []).filter(
+    (item) => !pathByLesson.get(item.id)?.completed,
+  );
+  const completedCount =
+    (topicLessons.data?.length ?? 0) - incompleteLessons.length;
   return (
     <>
       <BackLink to={`/topics/${lesson.topicId}`}>Topic</BackLink>
@@ -291,6 +318,102 @@ export function LessonPage() {
               <span />
             )}
           </nav>
+        )}
+        {finalLesson && (
+          <section
+            className="mt-8 rounded-3xl border-2 border-sun bg-yellow-50 p-6"
+            aria-labelledby="end-topic-heading"
+          >
+            <p className="font-bold text-ocean">END OF TOPIC</p>
+            <h2 id="end-topic-heading" className="mt-1 text-2xl font-bold">
+              You&apos;ve reached the end of this topic!
+            </h2>
+            <p className="mt-2 text-slate-700">
+              {topic?.title ?? 'This topic'} · {completedCount} of{' '}
+              {topicLessons.data?.length ?? 0} lessons completed
+            </p>
+            <div
+              className="mt-3 h-2 overflow-hidden rounded-full bg-white"
+              aria-label={`${completedCount} of ${topicLessons.data?.length ?? 0} lessons completed`}
+            >
+              <div
+                className="h-full rounded-full bg-ocean"
+                style={{
+                  width: `${topicLessons.data?.length ? (completedCount / topicLessons.data.length) * 100 : 0}%`,
+                }}
+              />
+            </div>
+            {learningPath.isPending || checkpointStatus.isPending ? (
+              <p className="mt-4 text-sm text-slate-600">Checking topic progress…</p>
+            ) : incompleteLessons.length > 0 ? (
+              <div className="mt-5">
+                <p className="text-sm text-slate-700">
+                  Complete the remaining {incompleteLessons.length}{' '}
+                  {incompleteLessons.length === 1 ? 'lesson' : 'lessons'} before the checkpoint.
+                </p>
+                <Link
+                  to={`/lessons/${incompleteLessons[0].id}`}
+                  className="mt-3 inline-flex rounded-xl bg-ocean px-5 py-3 font-bold text-white"
+                >
+                  Continue remaining lessons
+                </Link>
+              </div>
+            ) : checkpointStatus.data?.passed ? (
+              <div className="mt-5">
+                <p className="font-semibold text-emerald-800">
+                  Topic checkpoint passed. Excellent work!
+                </p>
+                <Link
+                  to={nextTopic ? `/topics/${nextTopic.id}` : '/exams'}
+                  className="mt-3 inline-flex rounded-xl bg-ocean px-5 py-3 font-bold text-white"
+                >
+                  {nextTopic ? 'Continue to next topic' : 'Start mock exam'}
+                </Link>
+              </div>
+            ) : !checkpointStatus.data?.available ? (
+              <div className="mt-5 rounded-xl border border-amber-300 bg-white p-4">
+                <p className="font-semibold">Checkpoint not available yet</p>
+                <p className="mt-1 text-sm text-slate-600">
+                  This topic has {checkpointStatus.data?.questionCount ?? 0} eligible questions; five are required. Your lesson progress is saved.
+                </p>
+                <Link className="mt-3 inline-flex font-bold text-ocean" to="/roadmap">
+                  Return to roadmap
+                </Link>
+              </div>
+            ) : (
+              <div className="mt-5">
+                {checkpointStatus.data?.attempted && (
+                  <div className="mb-4 rounded-xl bg-white p-4">
+                    <p className="font-semibold text-coral">
+                      Latest score: {checkpointStatus.data.latestScore}% — {checkpointStatus.data.passingScore}% required
+                    </p>
+                    <div className="mt-3 flex flex-wrap gap-3">
+                      <Link className="font-bold text-ocean" to="/practice/revision">
+                        Review mistakes
+                      </Link>
+                      <Link className="font-bold text-ocean" to={`/topics/${lesson.topicId}/checkpoint`}>
+                        Retry test
+                      </Link>
+                    </div>
+                  </div>
+                )}
+                {!checkpointStatus.data?.attempted && (
+                  <Link
+                    to={`/topics/${lesson.topicId}/checkpoint`}
+                    className="inline-flex rounded-xl bg-ocean px-5 py-3 font-bold text-white"
+                  >
+                    Take topic checkpoint test
+                  </Link>
+                )}
+              </div>
+            )}
+            <Link
+              to={`/topics/${lesson.topicId}`}
+              className="mt-5 inline-flex font-bold text-ocean"
+            >
+              ← Back to topic
+            </Link>
+          </section>
         )}
       </div>
     </>
