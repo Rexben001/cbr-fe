@@ -795,6 +795,10 @@
 }
 .dark .roadmap-mode,
 .dark .roadmap-summary,
+.dark .adventure-view-toggle,
+.dark .adventure-area-navigation,
+.dark .adventure-full-journey,
+.dark .adventure-destinations button,
 .dark .classic-topic-button,
 .dark .classic-lessons,
 .dark .classic-lessons > div a,
@@ -810,10 +814,25 @@
   color: #f3e7b2;
 }
 .dark .roadmap-mode button:not([aria-pressed='true']),
+.dark .adventure-view-toggle button:not([aria-pressed='true']),
+.dark .adventure-area-navigation button,
+.dark .adventure-full-journey > button,
 .dark .classic-lessons > div a,
 .dark .classic-open-topic,
 .dark .adventure-selection h2 {
   color: #dce8ee;
+}
+.dark .adventure-navigation-header > p,
+.dark .adventure-area-navigation > span,
+.dark .adventure-full-journey > button small,
+.dark .adventure-destinations small {
+  color: #b7c5cf;
+}
+.dark .adventure-area-navigation button {
+  border-color: #475569;
+}
+.dark .adventure-full-journey > button::before {
+  background: #475569;
 }
 .dark .classic-topic-button:disabled,
 .dark .classic-locked-lesson {

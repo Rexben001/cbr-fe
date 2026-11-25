@@ -102,6 +102,11 @@ export function AdminQuestionsPage() {
   const [editorOpen, setEditorOpen] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(false);
   const me = useQuery({ queryKey: ['me'], queryFn: authAPI.me, retry: false });
+  const topics = useQuery({
+    queryKey: ['admin-topics'],
+    queryFn: adminAPI.topics,
+    enabled: me.data?.role === 'admin',
+  });
   const questions = useQuery({
     queryKey: ['admin-questions', committedSearch, status, topic, offset],
     queryFn: () => adminAPI.listQuestions({ limit: pageSize, offset, status: status as import('./api/admin').ContentStatus | '', topic, search: committedSearch }),
@@ -148,10 +153,10 @@ export function AdminQuestionsPage() {
       }));
     },
   });
-  if (me.isPending || questions.isPending) return <Loading />;
+  if (me.isPending || questions.isPending || topics.isPending) return <Loading />;
   if (!me.data || me.data.role !== 'admin')
     return <Navigate to="/dashboard" replace />;
-  if (!questions.data)
+  if (!questions.data || !topics.data)
     return <ErrorState message="Questions could not be loaded." />;
   const selectedCorrectAnswerIDs =
     item.type === 'multiple_choice'
@@ -196,7 +201,13 @@ export function AdminQuestionsPage() {
       <div className={`mt-6 ${editorOpen ? '' : 'grid gap-6'}`}>
         {!editorOpen && <section className="admin-card max-h-[75vh] overflow-y-auto p-2">
           <AdminListControls search={search} onSearch={(value) => { setSearch(value); setOffset(0); }} status={status} onStatus={(value) => { setStatus(value); setOffset(0); }} count={questions.data.questions.length} offset={offset} pageSize={pageSize} onPrevious={() => setOffset((value) => Math.max(0, value - pageSize))} onNext={() => setOffset((value) => value + pageSize)} />
-          <label className="admin-label px-3 pt-2">Topic<input className="admin-field" value={topic} onChange={(event) => { setTopic(event.target.value); setOffset(0); }} placeholder="Filter by topic ID" /></label>
+          <label className="admin-label px-3 pt-2">
+            Topic
+            <select className="admin-field" value={topic} onChange={(event) => { setTopic(event.target.value); setOffset(0); }} aria-label="Filter questions by topic">
+              <option value="">All topics</option>
+              {topics.data.topics.map((availableTopic) => <option key={availableTopic.id} value={availableTopic.id}>{availableTopic.titleNl}</option>)}
+            </select>
+          </label>
           {questions.data.questions.map((question) => (
             <button
               type="button"
@@ -215,6 +226,7 @@ export function AdminQuestionsPage() {
               </p>
             </button>
           ))}
+          {!questions.data.questions.length && <p className="p-6 text-center text-sm text-slate-500">No questions match these filters.</p>}
         </section>}
         {editorOpen && <form onSubmit={submit} className="admin-card space-y-5">
           <div className="flex items-center justify-between border-b pb-4">

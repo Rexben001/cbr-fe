@@ -31,6 +31,7 @@ export function AdminLessonsPage() {
   const [search, setSearch] = useState(searchParams.get('search') ?? '');
   const committedSearch = useDebouncedValue(search, 300);
   const [status, setStatus] = useState('');
+  const [topic, setTopic] = useState(searchParams.get('topic') ?? '');
   const [offset, setOffset] = useState(0);
   const [editorOpen, setEditorOpen] = useState(false);
   const [dirty, setDirty] = useState(false);
@@ -44,8 +45,8 @@ export function AdminLessonsPage() {
   }, [dirty]);
   const me = useQuery({ queryKey: ['me'], queryFn: authAPI.me, retry: false });
   const lessons = useQuery({
-    queryKey: ['admin-lessons', committedSearch, status, offset],
-    queryFn: () => adminAPI.listLessons({ limit: pageSize, offset, status: status as import('./api/admin').ContentStatus | '', search: committedSearch }),
+    queryKey: ['admin-lessons', committedSearch, status, topic, offset],
+    queryFn: () => adminAPI.listLessons({ limit: pageSize, offset, status: status as import('./api/admin').ContentStatus | '', topic, search: committedSearch }),
     placeholderData: (previous) => previous,
     enabled: me.data?.role === 'admin',
   });
@@ -126,6 +127,13 @@ export function AdminLessonsPage() {
         {!editorOpen && (
         <section className="admin-card max-h-[70vh] overflow-y-auto p-2">
           <AdminListControls search={search} onSearch={(value) => { setSearch(value); setOffset(0); }} status={status} onStatus={(value) => { setStatus(value); setOffset(0); }} count={lessons.data.lessons.length} offset={offset} pageSize={pageSize} onPrevious={() => setOffset((value) => Math.max(0, value - pageSize))} onNext={() => setOffset((value) => value + pageSize)} />
+          <label className="admin-label px-3 pt-2">
+            Topic
+            <select className="admin-field" value={topic} onChange={(event) => { setTopic(event.target.value); setOffset(0); }} aria-label="Filter lessons by topic">
+              <option value="">All topics</option>
+              {topics.data.topics.map((availableTopic) => <option key={availableTopic.id} value={availableTopic.id}>{availableTopic.titleNl}</option>)}
+            </select>
+          </label>
           {lessons.isFetching && <p role="status" className="px-3 py-2 text-xs text-slate-500">Updating lesson results…</p>}
           {lessons.data.lessons.map((lesson) => (
             <button
@@ -143,6 +151,7 @@ export function AdminLessonsPage() {
               </p>
             </button>
           ))}
+          {!lessons.data.lessons.length && <p className="p-6 text-center text-sm text-slate-500">No lessons match these filters.</p>}
         </section>
         )}
         {editorOpen && (
