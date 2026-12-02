@@ -100,6 +100,10 @@ describe('PracticeSession', () => {
     ).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /finish practice/i }));
     expect(screen.getByText(/2 of 2 correct/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(/practice complete/i).closest('section'),
+    ).toHaveClass('practice-complete-passed');
+    expect(screen.getByText('100%')).toHaveClass('practice-complete-score');
   });
 
   it('clears the completed session when retrying', async () => {

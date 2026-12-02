@@ -10,6 +10,7 @@ import {
   X,
 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { authAPI } from './api/auth';
 import {
   flashcardsAPI,
@@ -103,13 +104,15 @@ export function LearningFlashcardsPage({
 }: {
   initialDeck?: 'traffic_signs' | 'dashboard_symbols';
 }) {
+  const [searchParams] = useSearchParams();
+  const requestedCardID = searchParams.get('card') ?? '';
   const [deck, setDeck] = useState<'traffic_signs' | 'dashboard_symbols'>(
     initialDeck,
   );
   const signs = useQuery({
-    queryKey: ['traffic-sign-manifest'],
+    queryKey: ['official-traffic-sign-manifest'],
     queryFn: async () => {
-      const response = await fetch('/traffic-signs/manifest.json');
+      const response = await fetch('/traffic-signs/official-manifest.json');
       if (!response.ok) throw new Error('manifest unavailable');
       const items = (await response.json()) as SignManifestItem[];
       if (!Array.isArray(items)) throw new Error('invalid manifest');
@@ -163,18 +166,29 @@ export function LearningFlashcardsPage({
     return <ErrorState message="Traffic-sign assets could not be loaded." />;
   const cards = deck === 'traffic_signs' ? signCards : dashboardCards;
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
-      <header>
-        <p className="font-bold text-ocean">VISUAL STUDY</p>
-        <h1 className="mt-1 text-3xl font-bold">Flashcards</h1>
-        <p className="mt-2 max-w-3xl text-slate-600">
+    <div className="flashcard-page mx-auto max-w-6xl space-y-6">
+      <header className="study-page-header">
+        <div>
+          <p className="study-page-eyebrow font-bold text-ocean">
+            VISUAL STUDY
+          </p>
+          <h1 className="mt-1 text-3xl font-bold">Flashcards</h1>
+        </div>
+        <p className="study-page-description mt-2 max-w-3xl text-slate-600">
           Switch between Dutch traffic signs and vehicle dashboard symbols.
           Appearance and recommended action can vary by vehicle, so always
           consult its handbook.
         </p>
+        <details className="mobile-study-info">
+          <summary>About flashcards</summary>
+          <p>
+            Study Dutch signs and dashboard symbols. Vehicle symbols can vary,
+            so consult the vehicle handbook.
+          </p>
+        </details>
       </header>
       <div
-        className="inline-flex rounded-xl border bg-white p-1"
+        className="flashcard-deck-switch inline-flex rounded-xl border bg-white p-1"
         role="tablist"
         aria-label="Flashcard deck"
       >
@@ -199,6 +213,7 @@ export function LearningFlashcardsPage({
         key={deck}
         deck={deck}
         cards={cards}
+        initialCardID={requestedCardID}
         reviewCount={
           deck === 'dashboard_symbols' ? reviewDashboardSymbols.length : 0
         }
@@ -215,10 +230,12 @@ function FlashcardDeck({
   deck,
   cards,
   reviewCount,
+  initialCardID,
 }: {
   deck: FlashcardProgress['deck'];
   cards: LearningCard[];
   reviewCount: number;
+  initialCardID?: string;
 }) {
   const queryClient = useQueryClient();
   const me = useQuery({ queryKey: ['me'], queryFn: authAPI.me, retry: false });
@@ -234,7 +251,10 @@ function FlashcardDeck({
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('');
   const [savedOnly, setSavedOnly] = useState(false);
-  const [active, setActive] = useState(0);
+  const [active, setActive] = useState(() => {
+    const index = cards.findIndex((item) => item.id === initialCardID);
+    return index >= 0 ? index : 0;
+  });
   const [flipped, setFlipped] = useState(false);
   const [mode, setMode] = useState<'study' | 'quiz'>('study');
   const [quiz, setQuiz] = useState<QuizQuestion[]>([]);
@@ -296,6 +316,14 @@ function FlashcardDeck({
     setActive(0);
     setFlipped(false);
   }, [search, category, savedOnly]);
+  useEffect(() => {
+    if (!initialCardID) return;
+    const index = filtered.findIndex((item) => item.id === initialCardID);
+    if (index >= 0) {
+      setActive(index);
+      setFlipped(false);
+    }
+  }, [filtered, initialCardID]);
   useEffect(() => {
     const key = (event: KeyboardEvent) => {
       if (
@@ -385,38 +413,44 @@ function FlashcardDeck({
     );
   return (
     <>
-      <section className="grid gap-3 rounded-2xl border bg-white p-4 md:grid-cols-[minmax(0,1fr)_13rem_auto]">
-        <label className="relative">
-          <span className="sr-only">Search cards</span>
-          <Search className="absolute left-4 top-3 text-slate-400" />
-          <input
-            className="w-full rounded-xl border py-3 pl-11 pr-4"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search by code, name or meaning…"
-          />
-        </label>
-        <select
-          className="rounded-xl border px-3 py-3"
-          value={category}
-          onChange={(event) => setCategory(event.target.value)}
-        >
-          <option value="">All categories</option>
-          {categories.map((value) => (
-            <option key={value}>{value}</option>
-          ))}
-        </select>
-        <button
-          type="button"
-          aria-pressed={savedOnly}
-          className={`sign-control ${savedOnly ? 'bg-sky' : ''}`}
-          onClick={() => setSavedOnly((value) => !value)}
-        >
-          <Bookmark size={17} />
-          Saved
-        </button>
-      </section>
-      <section className="grid gap-4 sm:grid-cols-3">
+      <details className="mobile-filter-disclosure">
+        <summary>
+          Search, categories &amp; saved
+          {(search || category || savedOnly) && <span>Active</span>}
+        </summary>
+        <section className="flashcard-filters grid gap-3 rounded-2xl border bg-white p-4 md:grid-cols-[minmax(0,1fr)_13rem_auto]">
+          <label className="relative">
+            <span className="sr-only">Search cards</span>
+            <Search className="absolute left-4 top-3 text-slate-400" />
+            <input
+              className="w-full rounded-xl border py-3 pl-11 pr-4"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Search by code, name or meaning…"
+            />
+          </label>
+          <select
+            className="rounded-xl border px-3 py-3"
+            value={category}
+            onChange={(event) => setCategory(event.target.value)}
+          >
+            <option value="">All categories</option>
+            {categories.map((value) => (
+              <option key={value}>{value}</option>
+            ))}
+          </select>
+          <button
+            type="button"
+            aria-pressed={savedOnly}
+            className={`sign-control ${savedOnly ? 'bg-sky' : ''}`}
+            onClick={() => setSavedOnly((value) => !value)}
+          >
+            <Bookmark size={17} />
+            Saved
+          </button>
+        </section>
+      </details>
+      <section className="flashcard-stats grid grid-cols-3 gap-4">
         <Stat label="Studied" value={`${studied}/${cards.length}`} />
         <Stat label="Known" value={String(known)} />
         <Stat label="Quiz accuracy" value={quizAccuracy(progress)} />
@@ -442,8 +476,8 @@ function FlashcardDeck({
         </p>
       )}
       {card ? (
-        <section className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
-          <div className="rounded-3xl border bg-white p-5 shadow-sm">
+        <section className="flashcard-layout grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
+          <div className="flashcard-stage rounded-3xl border bg-white p-5 shadow-sm">
             <div
               className={`sign-flashcard ${flipped ? 'sign-flashcard-flipped' : ''}`}
             >
@@ -495,7 +529,7 @@ function FlashcardDeck({
                 </span>
               </button>
             </div>
-            <div className="mt-5 flex flex-wrap justify-center gap-2">
+            <div className="flashcard-primary-controls mt-5 flex flex-wrap justify-center gap-2">
               <button
                 className="sign-control"
                 disabled={!safeActive}
@@ -523,7 +557,7 @@ function FlashcardDeck({
                 <ChevronRight />
               </button>
             </div>
-            <div className="mt-3 flex flex-wrap justify-center gap-2">
+            <div className="flashcard-mastery-controls mt-3 flex flex-wrap justify-center gap-2">
               <button
                 className={`sign-control ${currentProgress?.bookmarked ? 'bg-sky' : ''}`}
                 onClick={() =>
@@ -551,9 +585,12 @@ function FlashcardDeck({
                 Needs practice
               </button>
             </div>
-            <p className="mt-3 text-center text-sm text-slate-500">
-              {safeActive + 1} of {filtered.length} · Arrow keys navigate ·
-              Space flips
+            <p className="flashcard-counter mt-3 text-center text-sm text-slate-500">
+              {safeActive + 1} of {filtered.length}
+              <span className="flashcard-keyboard-help">
+                {' '}
+                · Arrow keys navigate · Space flips
+              </span>
             </p>
             {cards.filter((item) => item.quizEligible).length >= 4 && (
               <button
@@ -565,9 +602,9 @@ function FlashcardDeck({
               </button>
             )}
           </div>
-          <aside className="rounded-2xl border bg-white p-5">
+          <aside className="flashcard-browser rounded-2xl border bg-white p-5">
             <h2 className="text-xl font-bold">Browse cards</h2>
-            <div className="mt-4 grid max-h-[42rem] grid-cols-2 gap-2 overflow-y-auto pr-1">
+            <div className="flashcard-browser-list mt-4 grid max-h-[42rem] grid-cols-2 gap-2 overflow-y-auto pr-1">
               {filtered.map((item, index) => (
                 <button
                   type="button"
@@ -640,7 +677,7 @@ function QuizPanel({
 }) {
   if (done)
     return (
-      <section className="rounded-3xl border bg-white p-8 text-center">
+      <section className="flashcard-quiz-panel rounded-3xl border bg-white p-8 text-center">
         <p className="font-bold text-ocean">QUIZ COMPLETE</p>
         <h2 className="mt-2 text-3xl font-bold">
           {questions.length - incorrect.length}/{questions.length} correct
@@ -650,7 +687,7 @@ function QuizPanel({
             ? 'Retry the symbols that need another look.'
             : 'Excellent — every answer was correct.'}
         </p>
-        <div className="mt-5 flex justify-center gap-2">
+        <div className="flashcard-quiz-actions mt-5 flex justify-center gap-2">
           {incorrect.length > 0 && (
             <button
               className="rounded-xl bg-sun px-5 py-3 font-bold"
@@ -672,7 +709,7 @@ function QuizPanel({
     );
   const correct = answer === question.card.id;
   return (
-    <section className="mx-auto max-w-3xl rounded-3xl border bg-white p-6 shadow-sm">
+    <section className="flashcard-quiz-panel mx-auto max-w-3xl rounded-3xl border bg-white p-6 shadow-sm">
       <div className="flex justify-between text-sm font-bold text-slate-500">
         <span>
           {deck === 'dashboard_symbols'
@@ -684,7 +721,7 @@ function QuizPanel({
         </span>
       </div>
       <img
-        className="mx-auto my-6 h-52 w-64 object-contain"
+        className="flashcard-quiz-image mx-auto my-6 h-52 w-64 object-contain"
         src={question.card.image}
         alt={
           deck === 'dashboard_symbols'

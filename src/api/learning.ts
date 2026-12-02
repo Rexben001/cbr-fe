@@ -7,6 +7,7 @@ import type {
   EmbeddedLessonQuiz,
   EmbeddedLessonQuizResult,
   Lesson,
+  LessonHighlight,
   MediaAsset,
   QuestionView,
   QuizResult,
@@ -121,10 +122,13 @@ export const learningAPI = {
       `/api/v1/lessons/${lessonID}/highlights`,
       { method: 'POST', body: JSON.stringify(value) },
     ),
-  updateHighlight: (id: string, color: string) =>
+  updateHighlight: (
+    id: string,
+    update: { color?: LessonHighlight['color']; note?: string },
+  ) =>
     request<import('./types').LessonHighlight>(`/api/v1/highlights/${id}`, {
       method: 'PUT',
-      body: JSON.stringify({ color }),
+      body: JSON.stringify(update),
     }),
   deleteHighlight: (id: string) =>
     request<void>(`/api/v1/highlights/${id}`, { method: 'DELETE' }),

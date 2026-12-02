@@ -129,14 +129,23 @@ export function PracticeSession({
   if (state.finished)
     return (
       <section
-        className={`${inline ? 'mt-6' : ''} rounded-2xl border border-teal-200 bg-teal-50 p-6`}
+        className={`${inline ? 'mt-6' : ''} practice-complete ${passed ? 'practice-complete-passed' : 'practice-complete-failed'}`}
         aria-live="polite"
       >
-        <p className="font-bold text-ocean">PRACTICE COMPLETE</p>
-        <h2 className="mt-1 text-2xl font-bold">
-          {correct} of {questions.length} correct ({percentage}%)
-        </h2>
-        <p className="mt-2 text-slate-700">
+        <div className="practice-complete-heading">
+          <span className="practice-complete-icon" aria-hidden="true">
+            {passed ? <CheckCircle2 /> : <RotateCcw />}
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="practice-complete-eyebrow">PRACTICE COMPLETE</p>
+            <h2>{passed ? 'Well done!' : 'Keep practising'}</h2>
+          </div>
+          <strong className="practice-complete-score">{percentage}%</strong>
+        </div>
+        <p className="practice-complete-summary">
+          {correct} of {questions.length} correct
+        </p>
+        <p className="practice-complete-message">
           {passed
             ? 'You passed this lesson practice.'
             : `You need at least ${passingPercentage}% to complete the lesson. Review the explanations and retry.`}
@@ -144,7 +153,7 @@ export function PracticeSession({
         <button
           type="button"
           onClick={retry}
-          className="mt-5 inline-flex items-center gap-2 rounded-xl bg-ocean px-4 py-3 font-bold text-white"
+          className="practice-complete-action"
         >
           <RotateCcw size={18} /> Retry practice
         </button>

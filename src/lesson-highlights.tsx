@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Highlighter, Trash2 } from 'lucide-react';
+import { Highlighter, Save, StickyNote, Trash2 } from 'lucide-react';
 import {
   type ClipboardEvent,
   type PropsWithChildren,
@@ -105,7 +105,9 @@ export function HighlightableLesson({
       end: number;
     } | null>(null),
     [message, setMessage] = useState(''),
-    [activeID, setActiveID] = useState('');
+    [activeID, setActiveID] = useState(''),
+    [noteOpen, setNoteOpen] = useState(false),
+    [noteDraft, setNoteDraft] = useState('');
   const highlights = useQuery({
     queryKey: ['lesson-highlights', lessonId],
     queryFn: () => learningAPI.highlights(lessonId),
@@ -120,6 +122,7 @@ export function HighlightableLesson({
         startOffset: draft!.start,
         endOffset: draft!.end,
         color,
+        note: '',
       }),
     onSuccess: (item) => {
       client.setQueryData<LessonHighlight[]>(
@@ -137,19 +140,33 @@ export function HighlightableLesson({
       ),
   });
   const update = useMutation({
-    mutationFn: ({ id, color }: { id: string; color: string }) =>
-      learningAPI.updateHighlight(id, color),
-    onSuccess: (item) => {
+    mutationFn: ({
+      id,
+      color,
+      note,
+    }: {
+      id: string;
+      color?: LessonHighlight['color'];
+      note?: string;
+    }) => learningAPI.updateHighlight(id, { color, note }),
+    onSuccess: (item, variables) => {
       client.setQueryData<LessonHighlight[]>(
         ['lesson-highlights', lessonId],
         (old) =>
           (old ?? []).map((value) =>
-            value.id === item.id ? { ...value, color: item.color } : value,
+            value.id === item.id
+              ? { ...value, color: item.color, note: item.note }
+              : value,
           ),
       );
       setActiveID('');
+      setNoteOpen(false);
       notifications.success(
-        'Highlight colour updated.',
+        variables.note === undefined
+          ? 'Highlight colour updated.'
+          : variables.note.trim()
+            ? 'Highlight note saved.'
+            : 'Highlight note removed.',
         `highlight-update:${item.id}`,
       );
     },
@@ -167,6 +184,7 @@ export function HighlightableLesson({
         (old) => (old ?? []).filter((value) => value.id !== id),
       );
       setActiveID('');
+      setNoteOpen(false);
       notifications.success('Highlight removed.', `highlight-remove:${id}`);
     },
     onError: () =>
@@ -198,7 +216,11 @@ export function HighlightableLesson({
       )) {
         const position = locate(lessonElement, item);
         if (!position) continue;
-        const activate = () => setActiveID(item.id);
+        const activate = () => {
+          setActiveID(item.id);
+          setNoteDraft(item.note ?? '');
+          setNoteOpen(false);
+        };
         wrapTextRange(lessonElement, ...position, () => {
           const mark = document.createElement('mark');
           mark.dataset.lessonHighlight = item.id;
@@ -206,7 +228,7 @@ export function HighlightableLesson({
           mark.tabIndex = 0;
           mark.setAttribute(
             'aria-label',
-            'Saved lesson highlight. Press Enter to edit.',
+            'Saved lesson highlight. Press Enter to edit colour or note.',
           );
           mark.onclick = activate;
           mark.onkeydown = (event) => {
@@ -316,6 +338,15 @@ export function HighlightableLesson({
           <>
             <button
               type="button"
+              aria-label="Edit highlight note"
+              disabled={update.isPending}
+              onClick={() => setNoteOpen((value) => !value)}
+              className={noteOpen ? 'text-sun' : 'text-white'}
+            >
+              <StickyNote size={18} />
+            </button>
+            <button
+              type="button"
               aria-label="Remove highlight"
               disabled={remove.isPending}
               onClick={() => remove.mutate(activeID)}
@@ -326,12 +357,52 @@ export function HighlightableLesson({
             <button
               type="button"
               className="text-sm"
-              onClick={() => setActiveID('')}
+              onClick={() => {
+                setActiveID('');
+                setNoteOpen(false);
+              }}
             >
               Close
             </button>
           </>,
         )}
+      {activeID && noteOpen && (
+        <div className="highlight-note-editor sticky bottom-20 z-20 mx-auto mt-3 max-w-lg">
+          <label htmlFor="lesson-highlight-note" className="font-bold">
+            Private note
+          </label>
+          <textarea
+            id="lesson-highlight-note"
+            value={noteDraft}
+            maxLength={4000}
+            rows={4}
+            onChange={(event) => setNoteDraft(event.target.value)}
+            placeholder="Why is this important?"
+          />
+          <div className="mt-2 flex items-center justify-between gap-3">
+            <span className="text-xs text-slate-500">
+              {noteDraft.length}/4000
+            </span>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                className="admin-secondary-button"
+                onClick={() => setNoteOpen(false)}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="admin-primary-button"
+                disabled={update.isPending}
+                onClick={() => update.mutate({ id: activeID, note: noteDraft })}
+              >
+                <Save size={16} /> Save note
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
       {message && (
         <p
           role="status"
@@ -347,6 +418,8 @@ export function HighlightableLesson({
 export function HighlightsPage() {
   const client = useQueryClient(),
     notifications = useNotifications();
+  const [editingNoteID, setEditingNoteID] = useState('');
+  const [noteDraft, setNoteDraft] = useState('');
   const q = useQuery({
     queryKey: ['highlights'],
     queryFn: () => learningAPI.highlights(),
@@ -361,11 +434,31 @@ export function HighlightsPage() {
     onError: () => notifications.error('Highlight could not be removed.'),
   });
   const update = useMutation({
-    mutationFn: ({ id, color }: { id: string; color: string }) =>
-      learningAPI.updateHighlight(id, color),
-    onSuccess: () => {
-      notifications.success('Highlight colour updated.');
-      void client.invalidateQueries({ queryKey: ['highlights'] });
+    mutationFn: ({
+      id,
+      color,
+      note,
+    }: {
+      id: string;
+      color?: LessonHighlight['color'];
+      note?: string;
+    }) => learningAPI.updateHighlight(id, { color, note }),
+    onSuccess: (item, variables) => {
+      client.setQueryData<LessonHighlight[]>(['highlights'], (old) =>
+        (old ?? []).map((value) =>
+          value.id === item.id
+            ? { ...value, color: item.color, note: item.note }
+            : value,
+        ),
+      );
+      if (variables.note !== undefined) {
+        setEditingNoteID('');
+        notifications.success(
+          variables.note.trim()
+            ? 'Highlight note saved.'
+            : 'Highlight note removed.',
+        );
+      } else notifications.success('Highlight colour updated.');
     },
     onError: () => notifications.error('Highlight could not be updated.'),
   });
@@ -383,20 +476,94 @@ export function HighlightsPage() {
         {q.data.map((item) => (
           <article
             key={item.id}
-            className={`rounded-2xl border p-5 ${colors[item.color]}`}
+            className={`highlight-card highlight-card-${item.color}`}
           >
             <Link
               to={`/lessons/${item.lessonId}?highlight=${item.id}`}
-              className="font-bold text-ink hover:underline"
+              className="highlight-card-title font-bold hover:underline"
             >
               {item.lessonTitle || item.lessonId}
             </Link>
-            <blockquote className="mt-2">“{item.selectedText}”</blockquote>
+            <blockquote className="highlight-card-quote mt-2">
+              “{item.selectedText}”
+            </blockquote>
             {item.lessonVersion !== item.currentLessonVersion && (
-              <p className="mt-2 text-sm font-semibold text-orange-800">
+              <p className="highlight-version-warning mt-2 text-sm font-semibold">
                 This lesson changed since you saved the highlight. RijFiks will
                 only restore it when the original text still matches.
               </p>
+            )}
+            {editingNoteID === item.id ? (
+              <div className="highlight-note-panel mt-4">
+                <label
+                  htmlFor={`highlight-note-${item.id}`}
+                  className="font-bold"
+                >
+                  Private note
+                </label>
+                <textarea
+                  id={`highlight-note-${item.id}`}
+                  value={noteDraft}
+                  rows={4}
+                  maxLength={4000}
+                  onChange={(event) => setNoteDraft(event.target.value)}
+                  placeholder="Why is this important?"
+                />
+                <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs text-slate-500">
+                    {noteDraft.length}/4000
+                  </span>
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      className="admin-secondary-button"
+                      onClick={() => setEditingNoteID('')}
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      className="admin-primary-button"
+                      disabled={update.isPending}
+                      onClick={() =>
+                        update.mutate({ id: item.id, note: noteDraft })
+                      }
+                    >
+                      <Save size={16} /> Save note
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ) : item.note ? (
+              <div className="highlight-note-panel mt-4">
+                <div className="flex items-start gap-2">
+                  <StickyNote className="mt-0.5 shrink-0" size={17} />
+                  <p className="min-w-0 flex-1 whitespace-pre-wrap">
+                    {item.note}
+                  </p>
+                  <button
+                    type="button"
+                    className="text-sm font-bold text-ocean"
+                    onClick={() => {
+                      setEditingNoteID(item.id);
+                      setNoteDraft(item.note);
+                    }}
+                  >
+                    Edit
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <button
+                type="button"
+                className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-ocean"
+                onClick={() => {
+                  setEditingNoteID(item.id);
+                  setNoteDraft('');
+                }}
+              >
+                <StickyNote size={16} /> Add note
+              </button>
             )}
             <div className="mt-3 flex items-center gap-2">
               {(['yellow', 'green', 'blue'] as const).map((color) => (

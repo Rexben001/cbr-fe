@@ -118,18 +118,26 @@ describe('dashboard flashcard navigation', () => {
         </MemoryRouter>
       </QueryClientProvider>,
     );
+    expect(screen.getByText('About flashcards')).toBeInTheDocument();
+    expect(screen.getByText('Search, categories & saved')).toBeInTheDocument();
     const card = await screen.findByRole('button', {
       name: /flip dashboard symbol card/i,
     });
-    expect(screen.getByText('High beam').closest('.sign-flashcard-back')).toHaveAttribute('aria-hidden', 'true');
+    expect(
+      screen.getByText('High beam').closest('.sign-flashcard-back'),
+    ).toHaveAttribute('aria-hidden', 'true');
     expect(
       screen.getByRole('img', { name: 'Dashboard warning symbol to identify' }),
     ).toHaveAttribute('src', '/lighting/A01_High_Beam_Indicator.svg');
     fireEvent.click(card);
     expect(card).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByText('High beam').closest('.sign-flashcard-back')).toHaveAttribute('aria-hidden', 'false');
+    expect(
+      screen.getByText('High beam').closest('.sign-flashcard-back'),
+    ).toHaveAttribute('aria-hidden', 'false');
     fireEvent.click(screen.getByRole('button', { name: /next/i }));
-    expect(screen.getByText('Dipped headlights').closest('.sign-flashcard-back')).toHaveAttribute('aria-hidden', 'true');
+    expect(
+      screen.getByText('Dipped headlights').closest('.sign-flashcard-back'),
+    ).toHaveAttribute('aria-hidden', 'true');
     fireEvent.change(screen.getByPlaceholderText(/search by code/i), {
       target: { value: 'ABS' },
     });
@@ -138,5 +146,24 @@ describe('dashboard flashcard navigation', () => {
         name: /flip dashboard symbol card/i,
       }),
     ).toBeInTheDocument();
+  });
+
+  it('opens a dashboard search result on the requested symbol', async () => {
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+    render(
+      <QueryClientProvider client={client}>
+        <MemoryRouter initialEntries={['/dashboard-symbols?card=abs']}>
+          <DashboardSymbolsPage />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+
+    const name = await screen.findByText('ABS malfunction');
+    expect(name.closest('.sign-flashcard-back')).toHaveAttribute(
+      'aria-hidden',
+      'true',
+    );
   });
 });

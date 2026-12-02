@@ -88,7 +88,12 @@ export function Shell({ children }: PropsWithChildren) {
           loggingOut={logout.isPending}
         />
       )}
-      <main className="mx-auto max-w-6xl px-4 py-8">{children}</main>
+      <main
+        className={`mx-auto max-w-6xl px-4 py-8 ${learner ? 'pb-24 md:pb-8' : ''}`}
+      >
+        {children}
+      </main>
+      {learner && <MobileBottomNav />}
     </div>
   );
 }
@@ -107,10 +112,10 @@ const primaryNav = [
     features: ['practice_hub'] as FeatureKey[],
   },
   {
-    to: '/traffic-signs',
-    label: 'Signs',
-    icon: Signpost,
-    features: ['traffic_signs', 'dashboard_symbols'] as FeatureKey[],
+    to: '/search',
+    label: 'Search',
+    icon: Search,
+    features: ['global_search'] as FeatureKey[],
   },
   {
     to: '/exams',
@@ -120,6 +125,12 @@ const primaryNav = [
   },
 ];
 const secondaryNav = [
+  {
+    to: '/traffic-signs',
+    label: 'Signs',
+    icon: Signpost,
+    features: ['traffic_signs', 'dashboard_symbols'] as FeatureKey[],
+  },
   {
     to: '/vocabulary',
     label: 'Vocabulary',
@@ -145,18 +156,77 @@ const secondaryNav = [
     features: ['saved_items'] as FeatureKey[],
   },
   {
-    to: '/search',
-    label: 'Search lessons',
-    icon: Search,
-    features: ['global_search'] as FeatureKey[],
-  },
-  {
     to: '/driving-schools',
     label: 'Driving schools',
     icon: School,
     features: ['driving_school_finder'] as FeatureKey[],
   },
 ];
+
+function MobileBottomNav() {
+  const location = useLocation();
+  const featureFlags = useFeatureFlags();
+  const signsPath =
+    featureFlags.data?.traffic_signs === false
+      ? '/dashboard-symbols'
+      : '/traffic-signs';
+  const items = [
+    {
+      to: '/',
+      label: 'Home',
+      icon: Home,
+      enabled: featureFlags.data?.learning_roadmap !== false,
+    },
+    {
+      to: '/search',
+      label: 'Search',
+      icon: Search,
+      enabled: featureFlags.data?.global_search !== false,
+    },
+    {
+      to: signsPath,
+      label: 'Signs',
+      icon: Signpost,
+      enabled:
+        featureFlags.data?.traffic_signs !== false ||
+        featureFlags.data?.dashboard_symbols !== false,
+    },
+    {
+      to: '/practice',
+      label: 'Practice',
+      icon: Target,
+      enabled: featureFlags.data?.practice_hub !== false,
+    },
+    {
+      to: '/dashboard',
+      label: 'Progress',
+      icon: LayoutDashboard,
+      enabled: featureFlags.data?.learner_dashboard !== false,
+    },
+  ].filter((item) => item.enabled);
+  return (
+    <nav className="mobile-bottom-nav md:hidden" aria-label="Quick navigation">
+      {items.map(({ to, label, icon: Icon }) => {
+        const active =
+          to === '/'
+            ? location.pathname === '/'
+            : location.pathname === to ||
+            location.pathname.startsWith(`${to}/`);
+        return (
+          <Link
+            key={to}
+            to={to}
+            className={`mobile-bottom-nav-link ${active ? 'active' : ''}`}
+            aria-current={active ? 'page' : undefined}
+          >
+            <Icon size={20} />
+            <span>{label}</span>
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
 
 function LearnerHeader({
   learner,
@@ -169,7 +239,8 @@ function LearnerHeader({
 }) {
   const featureFlags = useFeatureFlags();
   const enabled = (features: FeatureKey[]) =>
-    features.length === 0 || features.some((feature) => featureFlags.data?.[feature] !== false);
+    features.length === 0 ||
+    features.some((feature) => featureFlags.data?.[feature] !== false);
   const visiblePrimary = primaryNav
     .filter((item) => enabled(item.features))
     .map((item) =>
@@ -219,8 +290,8 @@ function LearnerHeader({
       className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur"
     >
       <div className="header-inner mx-auto max-w-6xl px-4">
-          <Link
-            to={homeDestination}
+        <Link
+          to={homeDestination}
           onClick={close}
           className="flex shrink-0 items-center gap-2 font-bold text-ocean"
         >

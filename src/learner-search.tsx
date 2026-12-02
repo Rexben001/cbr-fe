@@ -1,25 +1,362 @@
 import { useQuery } from '@tanstack/react-query';
-import { Search } from 'lucide-react';
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { BookOpen, Gauge, Languages, Search, Signpost } from 'lucide-react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import vocabularySource from '../../rijfiks-dutch-traffic-vocabulary.json';
 import { learningAPI } from './api/learning';
+import type { LearningSearchResult } from './api/types';
+import { publishedDashboardSymbols } from './dashboard-symbols';
 
-function useDebounced<T>(value:T,delay=300){const [debounced,setDebounced]=useState(value);useEffect(()=>{const timer=window.setTimeout(()=>setDebounced(value),delay);return()=>window.clearTimeout(timer)},[delay,value]);return debounced}
-function Match({text,query}:{text:string;query:string}){if(!query)return <>{text}</>;const parts=text.split(new RegExp(`(${query.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')})`,'ig'));return <>{parts.map((part,index)=>part.toLowerCase()===query.toLowerCase()?<mark className="rounded bg-yellow-200 px-0.5" key={index}>{part}</mark>:<Fragment key={index}>{part}</Fragment>)}</>}
+type SearchScope = 'all' | 'learning' | 'signs' | 'dashboard' | 'vocabulary';
+type SignManifestItem = { code: string; series: string; file: string };
+type VocabularyEntry = {
+  id: string;
+  nl: string;
+  en: string;
+  category: string;
+  noteEn?: string;
+  exampleNl?: string;
+  exampleEn?: string;
+};
+type UnifiedResult = {
+  type: 'topic' | 'lesson' | 'sign' | 'dashboard' | 'vocabulary';
+  id: string;
+  title: string;
+  description?: string;
+  href: string;
+};
 
-export function LearningSearch({compact=false}:{compact?:boolean}){
-  const [search,setSearch]=useState('');const [topic,setTopic]=useState('');const query=useDebounced(search.trim());
-  const resultsRef=useRef<HTMLDivElement>(null);
-  const topics=useQuery({queryKey:['topics'],queryFn:learningAPI.listTopics});
-  const results=useQuery({queryKey:['learning-search',query,topic],queryFn:()=>learningAPI.search(query,topic),enabled:query.length>=2});
-  return <section className={`learning-search ${compact?'':'mx-auto max-w-4xl'}`} aria-labelledby={compact ? undefined : 'learning-search-title'}>
-    {!compact&&<><p className="font-bold text-ocean">FIND YOUR NEXT LESSON</p><h1 id="learning-search-title" className="mt-1 text-3xl font-bold">Search learning content</h1></>}
-    <div className={`learning-search-controls ${compact?'':'mt-5'} grid gap-3 sm:grid-cols-[minmax(0,1fr)_13rem]`}><label className="learning-search-input relative"><span className="sr-only">Search topics and lessons</span><Search className="absolute left-4 top-3.5 text-slate-400" size={20}/><input className="w-full rounded-xl border border-slate-300 bg-white py-3 pl-11 pr-4 focus:border-ocean focus:outline-none focus:ring-2 focus:ring-sky" value={search} onChange={(event)=>setSearch(event.target.value)} onKeyDown={(event)=>{if(event.key==='ArrowDown'){event.preventDefault();resultsRef.current?.querySelector<HTMLAnchorElement>('a')?.focus()}}} placeholder="Search topics and lessons…" /></label><select aria-label="Filter lessons by topic" className="learning-search-topic-filter rounded-xl border border-slate-300 bg-white px-3 py-3" value={topic} onChange={(event)=>setTopic(event.target.value)}><option value="">All topics</option>{topics.data?.map((item)=><option key={item.id} value={item.id}>{item.title}</option>)}</select></div>
-    {query.length>0&&query.length<2&&<p className="mt-3 text-sm text-slate-500">Enter at least two characters.</p>}
-    {results.isFetching&&<p className="mt-4 text-sm text-slate-500" role="status">Searching…</p>}
-    {results.error&&<p className="mt-4 rounded-xl bg-red-50 p-3 text-red-800" role="alert">Search could not be completed.</p>}
-    {results.data&&<div ref={resultsRef} className="learning-search-results mt-4 grid gap-3">{results.data.map((item)=><Link key={`${item.type}-${item.id}`} to={item.type==='topic'?`/topics/${item.id}`:`/lessons/${item.id}`} className="rounded-xl border bg-white p-4 shadow-sm hover:border-ocean focus:outline-none focus:ring-2 focus:ring-ocean"><span className="text-xs font-bold uppercase text-ocean">{item.type}</span><h2 className="mt-1 font-bold"><Match text={item.title} query={query}/></h2>{item.description&&<p className="mt-1 line-clamp-2 text-sm text-slate-600"><Match text={item.description} query={query}/></p>}</Link>)}{results.data.length===0&&<p className="rounded-xl bg-slate-100 p-4 text-slate-600">No published topics or lessons match your search.</p>}</div>}
-  </section>
+const vocabularyEntries = vocabularySource.entries as VocabularyEntry[];
+const signCategories: Record<string, string> = {
+  A: 'Speed · Snelheid',
+  B: 'Priority · Voorrang',
+  C: 'Prohibitions · Verboden en geslotenverklaringen',
+  D: 'Mandatory directions · Verplichte rijrichting',
+  E: 'Parking and stopping · Parkeren en stilstaan',
+  F: 'Other traffic rules · Overige geboden en verboden',
+  G: 'Road information · Verkeersregels',
+  H: 'Built-up areas · Bebouwde kom',
+  J: 'Warnings · Waarschuwingen',
+  K: 'Direction signs · Bewegwijzering',
+  L: 'Information · Informatie',
+};
+const commonSignKeywords: Record<string, string> = {
+  A1: 'maximum speed speed limit maximumsnelheid',
+  A2: 'end maximum speed einde maximumsnelheid',
+  B1: 'priority road voorrangsweg',
+  B2: 'end priority road einde voorrangsweg',
+  B6: 'give way yield voorrang verlenen haaientanden',
+  B7: 'stop stop sign stoppen voorrang verlenen',
+  C1: 'closed both directions gesloten beide richtingen',
+  C2: 'no entry eenrichtingsweg inrijden verboden',
+  D1: 'roundabout rotonde verplichte rijrichting',
+  E1: 'no parking parkeerverbod parkeren verboden',
+  E2: 'no stopping stopverbod stilstaan verboden',
+  E4: 'parking parking area parkeerplaats parkeren',
+  G1: 'motorway autosnelweg snelweg',
+  G2: 'end motorway einde autosnelweg snelweg',
+  G3: 'expressway autoweg',
+  G4: 'end expressway einde autoweg',
+  G7: 'footpath pedestrian path voetpad voetganger',
+  G11: 'cycle path fietspad fietsers',
+  G12: 'end cycle path einde fietspad',
+  G13: 'optional cycle path onverplicht fietspad',
+  J22: 'pedestrian crossing zebra crossing voetgangersoversteekplaats zebrapad',
+};
+
+function useDebounced<T>(value: T, delay = 300) {
+  const [debounced, setDebounced] = useState(value);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setDebounced(value), delay);
+    return () => window.clearTimeout(timer);
+  }, [delay, value]);
+  return debounced;
 }
 
-export function SearchPage(){return <LearningSearch/>}
+function Match({ text, query }: { text: string; query: string }) {
+  if (!query) return <>{text}</>;
+  const escaped = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const parts = text.split(new RegExp(`(${escaped})`, 'ig'));
+  return (
+    <>
+      {parts.map((part, index) =>
+        part.toLowerCase() === query.toLowerCase() ? (
+          <mark className="rounded bg-yellow-200 px-0.5" key={index}>
+            {part}
+          </mark>
+        ) : (
+          <Fragment key={index}>{part}</Fragment>
+        ),
+      )}
+    </>
+  );
+}
+
+function learningResult(item: LearningSearchResult): UnifiedResult {
+  return {
+    ...item,
+    href: item.type === 'topic' ? `/topics/${item.id}` : `/lessons/${item.id}`,
+  };
+}
+
+const resultLabels: Record<UnifiedResult['type'], string> = {
+  topic: 'Topic',
+  lesson: 'Lesson',
+  sign: 'Traffic sign',
+  dashboard: 'Dashboard light or warning',
+  vocabulary: 'Vocabulary',
+};
+
+function ResultIcon({ type }: { type: UnifiedResult['type'] }) {
+  if (type === 'sign') return <Signpost size={18} />;
+  if (type === 'dashboard') return <Gauge size={18} />;
+  if (type === 'vocabulary') return <Languages size={18} />;
+  return <BookOpen size={18} />;
+}
+
+export function LearningSearch({ compact = false }: { compact?: boolean }) {
+  const [search, setSearch] = useState('');
+  const [topic, setTopic] = useState('');
+  const [scope, setScope] = useState<SearchScope>('all');
+  const query = useDebounced(search.trim());
+  const normalized = query.toLocaleLowerCase();
+  const resultsRef = useRef<HTMLDivElement>(null);
+  const canSearch = query.length >= 2;
+  const searchLearning = canSearch && (scope === 'all' || scope === 'learning');
+  const searchSigns =
+    canSearch && !topic && (scope === 'all' || scope === 'signs');
+  const searchDashboard =
+    canSearch && !topic && (scope === 'all' || scope === 'dashboard');
+  const searchVocabulary =
+    canSearch && !topic && (scope === 'all' || scope === 'vocabulary');
+
+  const topics = useQuery({
+    queryKey: ['topics'],
+    queryFn: learningAPI.listTopics,
+  });
+  const learningResults = useQuery({
+    queryKey: ['learning-search', query, topic],
+    queryFn: () => learningAPI.search(query, topic),
+    enabled: searchLearning,
+  });
+  const signs = useQuery({
+    queryKey: ['official-traffic-sign-manifest'],
+    queryFn: async () => {
+      const response = await fetch('/traffic-signs/official-manifest.json');
+      if (!response.ok) throw new Error('manifest unavailable');
+      const items = (await response.json()) as SignManifestItem[];
+      if (!Array.isArray(items)) throw new Error('invalid manifest');
+      return items;
+    },
+    enabled: searchSigns,
+    staleTime: Infinity,
+  });
+
+  const results = useMemo<UnifiedResult[]>(() => {
+    if (!canSearch) return [];
+    const combined = searchLearning
+      ? (learningResults.data ?? []).map(learningResult)
+      : [];
+    if (searchSigns) {
+      for (const sign of signs.data ?? []) {
+        const category = signCategories[sign.series] ?? sign.series;
+        if (
+          `${sign.code} traffic sign verkeersbord ${category} ${commonSignKeywords[sign.code.toUpperCase()] ?? ''}`
+            .toLocaleLowerCase()
+            .includes(normalized)
+        ) {
+          combined.push({
+            type: 'sign',
+            id: sign.code,
+            title: `Traffic sign ${sign.code}`,
+            description: `${category} · ${sign.series} series`,
+            href: `/traffic-signs?card=${encodeURIComponent(sign.code.toLocaleLowerCase())}`,
+          });
+        }
+      }
+    }
+    if (searchDashboard) {
+      for (const symbol of publishedDashboardSymbols) {
+        const searchable =
+          `${symbol.name} ${symbol.category} ${symbol.kind} ${symbol.severity} ${symbol.meaning} ${symbol.action} dashboard light lights lighting lightings warning warnings waarschuwing controlelampje`.toLocaleLowerCase();
+        if (searchable.includes(normalized)) {
+          combined.push({
+            type: 'dashboard',
+            id: symbol.id,
+            title: symbol.name,
+            description: `${symbol.category} · ${symbol.meaning}`,
+            href: `/dashboard-symbols?card=${encodeURIComponent(symbol.id)}`,
+          });
+        }
+      }
+    }
+    if (searchVocabulary) {
+      for (const entry of vocabularyEntries) {
+        const searchable =
+          `${entry.nl} ${entry.en} ${entry.noteEn ?? ''} ${entry.exampleNl ?? ''} ${entry.exampleEn ?? ''}`.toLocaleLowerCase();
+        if (searchable.includes(normalized)) {
+          combined.push({
+            type: 'vocabulary',
+            id: entry.id,
+            title: `${entry.nl} — ${entry.en}`,
+            description: entry.noteEn,
+            href: `/vocabulary?term=${encodeURIComponent(entry.id)}`,
+          });
+        }
+      }
+    }
+    return combined.slice(0, 80);
+  }, [
+    canSearch,
+    learningResults.data,
+    normalized,
+    searchLearning,
+    searchDashboard,
+    searchSigns,
+    searchVocabulary,
+    signs.data,
+  ]);
+
+  const isFetching =
+    (searchLearning && learningResults.isFetching) ||
+    (searchSigns && signs.isFetching);
+  const hasError =
+    (searchLearning && learningResults.error) || (searchSigns && signs.error);
+
+  return (
+    <section
+      className={`learning-search min-w-0 ${compact ? '' : 'mx-auto max-w-4xl'}`}
+      aria-labelledby={compact ? undefined : 'learning-search-title'}
+    >
+      {!compact && (
+        <>
+          <p className="font-bold text-ocean">FIND ANYTHING</p>
+          <h1 id="learning-search-title" className="mt-1 text-3xl font-bold">
+            Search RijFiks
+          </h1>
+          <p className="mt-2 text-slate-600">
+            Search topics, lessons, traffic signs, dashboard lights, warnings
+            and Dutch vocabulary.
+          </p>
+        </>
+      )}
+      <div
+        className={`learning-search-controls min-w-0 ${compact ? '' : 'mt-5'} grid gap-3 lg:grid-cols-[minmax(0,1fr)_12rem_13rem]`}
+      >
+        <label className="learning-search-input relative min-w-0">
+          <span className="sr-only">Search all learning content</span>
+          <Search
+            className="absolute left-4 top-3.5 text-slate-400"
+            size={20}
+          />
+          <input
+            className="w-full min-w-0 rounded-xl border border-slate-300 bg-white py-3 pl-11 pr-4 focus:border-ocean focus:outline-none focus:ring-2 focus:ring-sky"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === 'ArrowDown') {
+                event.preventDefault();
+                resultsRef.current
+                  ?.querySelector<HTMLAnchorElement>('a')
+                  ?.focus();
+              }
+            }}
+            placeholder="Search lessons, signs, lights, warnings…"
+          />
+        </label>
+        <select
+          aria-label="Filter by content type"
+          className="w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-3"
+          value={scope}
+          onChange={(event) => {
+            const next = event.target.value as SearchScope;
+            setScope(next);
+            if (
+              next === 'signs' ||
+              next === 'dashboard' ||
+              next === 'vocabulary'
+            )
+              setTopic('');
+          }}
+        >
+          <option value="all">All content</option>
+          <option value="learning">Topics &amp; lessons</option>
+          <option value="signs">Traffic signs</option>
+          <option value="dashboard">Dashboard lights &amp; warnings</option>
+          <option value="vocabulary">Vocabulary</option>
+        </select>
+        <select
+          aria-label="Filter lessons by topic"
+          className="learning-search-topic-filter w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-3 disabled:opacity-50"
+          value={topic}
+          disabled={
+            scope === 'signs' || scope === 'dashboard' || scope === 'vocabulary'
+          }
+          onChange={(event) => setTopic(event.target.value)}
+        >
+          <option value="">All topics</option>
+          {topics.data?.map((item) => (
+            <option key={item.id} value={item.id}>
+              {item.title}
+            </option>
+          ))}
+        </select>
+      </div>
+      {query.length > 0 && query.length < 2 && (
+        <p className="mt-3 text-sm text-slate-500">
+          Enter at least two characters.
+        </p>
+      )}
+      {isFetching && (
+        <p className="mt-4 text-sm text-slate-500" role="status">
+          Searching…
+        </p>
+      )}
+      {hasError && (
+        <p className="mt-4 rounded-xl bg-red-50 p-3 text-red-800" role="alert">
+          Some search results could not be loaded.
+        </p>
+      )}
+      {canSearch && !isFetching && (
+        <div
+          ref={resultsRef}
+          className="learning-search-results mt-4 grid gap-3"
+        >
+          {results.map((item) => (
+            <Link
+              key={`${item.type}-${item.id}`}
+              to={item.href}
+              className="flex min-w-0 gap-3 rounded-xl border bg-white p-4 shadow-sm hover:border-ocean focus:outline-none focus:ring-2 focus:ring-ocean"
+            >
+              <span className="mt-0.5 text-ocean" aria-hidden="true">
+                <ResultIcon type={item.type} />
+              </span>
+              <span className="min-w-0">
+                <span className="text-xs font-bold uppercase text-ocean">
+                  {resultLabels[item.type]}
+                </span>
+                <span className="mt-1 block font-bold">
+                  <Match text={item.title} query={query} />
+                </span>
+                {item.description && (
+                  <span className="mt-1 line-clamp-2 block text-sm text-slate-600">
+                    <Match text={item.description} query={query} />
+                  </span>
+                )}
+              </span>
+            </Link>
+          ))}
+          {results.length === 0 && !hasError && (
+            <p className="rounded-xl bg-slate-100 p-4 text-slate-600">
+              No accessible content matches your search.
+            </p>
+          )}
+        </div>
+      )}
+    </section>
+  );
+}
+
+export function SearchPage() {
+  return <LearningSearch />;
+}

@@ -35,9 +35,6 @@ export function TopicPage() {
     queryFn: learningAPI.listTopics,
   });
 
-  console.log({
-    topics,
-  });
   const {
     data: lessons,
     isPending,
@@ -75,20 +72,27 @@ export function TopicPage() {
       </div>
       <h2 className="mb-3 text-xl font-bold">Lessons</h2>
       <ol className="space-y-3">
-        {lessons.map((lesson, index) => (
-          <li key={lesson.id}>
-            <Link
-              to={`/lessons/${lesson.id}`}
-              className="flex items-center gap-4 rounded-2xl border bg-white p-4 hover:border-teal-300"
-            >
-              <span className="grid h-8 w-8 place-items-center rounded-full bg-slate-100 font-bold text-slate-600">
-                {index + 1}
-              </span>
-              <span className="font-semibold">{lesson.title}</span>
-              <span className="ml-auto text-ocean">Read →</span>
-            </Link>
-          </li>
-        ))}
+        {lessons.map((lesson, index) => {
+          const completed = Boolean(
+            path.data?.find((item) => item.id === lesson.id)?.completed,
+          );
+          return (
+            <li key={lesson.id}>
+              <Link
+                to={`/lessons/${lesson.id}`}
+                className={`flex items-center gap-4 rounded-2xl border p-4 transition hover:border-teal-300 ${completed ? 'border-emerald-300 bg-emerald-50' : 'bg-white'}`}
+              >
+                <span className={`grid h-8 w-8 place-items-center rounded-full font-bold ${completed ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-600'}`}>
+                  {completed ? <CheckCircle2 size={18} aria-hidden="true" /> : index + 1}
+                </span>
+                <span className="min-w-0 flex-1 break-words font-semibold">{lesson.title}</span>
+                <span className={`ml-auto text-sm font-bold ${completed ? 'text-emerald-800' : 'text-ocean'}`}>
+                  {completed ? 'Completed' : 'Read →'}
+                </span>
+              </Link>
+            </li>
+          );
+        })}
       </ol>
       {lessons.length > 0 &&
         lessons.every(
@@ -223,11 +227,19 @@ export function LessonPage() {
   );
   const completedCount =
     (topicLessons.data?.length ?? 0) - incompleteLessons.length;
+  const lessonCompleted = Boolean(pathByLesson.get(lesson.id)?.completed);
   return (
     <>
       <BackLink to={`/topics/${lesson.topicId}`}>Topic</BackLink>
       <div className="rounded-3xl bg-white p-6 shadow-sm sm:p-10">
-        <p className="font-bold text-ocean">LESSON</p>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="font-bold text-ocean">LESSON</p>
+          {lessonCompleted && (
+            <span className="inline-flex items-center gap-2 rounded-full bg-emerald-100 px-3 py-1 text-sm font-bold text-emerald-800">
+              <CheckCircle2 size={16} /> Lesson completed
+            </span>
+          )}
+        </div>
         <h1 className="mb-6 mt-1 text-3xl font-bold">{lesson.title}</h1>
         <HighlightableLesson
           lessonId={lesson.id}
@@ -281,12 +293,15 @@ export function LessonPage() {
             disabled={
               complete.isPending ||
               Boolean(complete.data) ||
+              lessonCompleted ||
               Boolean(lessonQuestions.data?.length && !practicePassed)
             }
             className="rounded-xl border border-ocean px-4 py-3 font-bold text-ocean"
           >
-            {complete.data
-              ? 'Lesson completed +10 XP'
+            {lessonCompleted
+              ? 'Lesson completed'
+              : complete.data
+                ? 'Lesson completed +10 XP'
               : lessonQuestions.data?.length && !practicePassed
                 ? 'Pass practice to complete'
                 : 'Mark lesson complete'}
