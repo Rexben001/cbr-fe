@@ -10,6 +10,7 @@ import type {
   LessonHighlight,
   MediaAsset,
   QuestionView,
+  QuestionAnswer,
   QuizResult,
   QuizView,
   Scenario,
@@ -142,19 +143,21 @@ export const learningAPI = {
     ).then(({ questions }) => questions),
   answer: (
     questionId: string,
-    answerId: string | string[],
+    answer: string | string[] | QuestionAnswer,
     lessonId?: string,
   ) =>
     request<AnswerResult>('/api/v1/answers', {
       method: 'POST',
       body: JSON.stringify(
-        Array.isArray(answerId)
+        Array.isArray(answer)
           ? {
               questionId,
-              answerIds: answerId,
+              answerIds: answer,
               ...(lessonId ? { lessonId } : {}),
             }
-          : { questionId, answerId, ...(lessonId ? { lessonId } : {}) },
+          : typeof answer === 'string'
+            ? { questionId, answerId: answer, ...(lessonId ? { lessonId } : {}) }
+            : { questionId, ...answer, ...(lessonId ? { lessonId } : {}) },
       ),
     }),
   createQuiz: (topicId: string) =>

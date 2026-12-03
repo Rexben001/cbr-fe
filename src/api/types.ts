@@ -55,18 +55,60 @@ export interface AnswerOption {
   id: string;
   text: string;
 }
+export type QuestionType =
+  | 'single_choice'
+  | 'multiple_choice'
+  | 'boolean'
+  | 'numeric_input'
+  | 'hotspot'
+  | 'drag_single'
+  | 'drag_order';
+export interface NormalizedPoint {
+  x: number;
+  y: number;
+}
+export interface InteractiveRegion {
+  id: string;
+  label?: string;
+  shape: 'rectangle' | 'circle' | 'polygon';
+  x?: number;
+  y?: number;
+  width?: number;
+  height?: number;
+  radius?: number;
+  points?: NormalizedPoint[];
+}
+export interface QuestionInteraction {
+  unit?: string;
+  regions?: InteractiveRegion[];
+  zones?: InteractiveRegion[];
+  markers?: Array<{ id: string; label: string }>;
+}
+export interface QuestionAnswer {
+  answerIds?: string[];
+  numericValue?: number;
+  point?: NormalizedPoint;
+  zoneId?: string;
+  placements?: Array<{ markerId: string; zoneId: string }>;
+}
+export interface CorrectQuestionAnswer extends QuestionAnswer {
+  tolerance?: number;
+  regionId?: string;
+}
 export interface QuestionView {
   id: string;
   topic: string;
   text: string;
   options: AnswerOption[];
   difficulty: Difficulty;
-  type?: 'single_choice' | 'multiple_choice';
+  type?: QuestionType;
+  interaction?: QuestionInteraction;
 }
 export interface AnswerResult {
   correct: boolean;
   xpEarned: number;
   explanation: string;
+  correctAnswer?: CorrectQuestionAnswer;
 }
 export interface PracticeAnalytics {
   totalAttempts: number;

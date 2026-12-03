@@ -2,15 +2,16 @@ import { useMutation } from '@tanstack/react-query';
 import { Bookmark, CheckCircle2, RotateCcw, XCircle } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { learningAPI } from './api/learning';
-import type { AnswerResult, QuestionView } from './api/types';
+import type { AnswerResult, QuestionAnswer, QuestionView } from './api/types';
 import { ErrorState } from './components';
 import { LearnerMedia } from './media';
 import { RichTextContent } from './rich-text';
 import { useNotifications } from './notifications';
+import { answerIsEmpty, QuestionInput } from './question-input';
 
 interface PracticeState {
   index: number;
-  answers: Record<string, string[]>;
+  answers: Record<string, QuestionAnswer>;
   results: Record<string, AnswerResult>;
   finished: boolean;
 }
@@ -25,9 +26,17 @@ const initialState: PracticeState = {
 function readState(key: string): PracticeState {
   try {
     const value = sessionStorage.getItem(key);
-    return value
-      ? { ...initialState, ...(JSON.parse(value) as PracticeState) }
-      : initialState;
+    if (!value) return initialState;
+    const parsed = JSON.parse(value) as PracticeState & {
+      answers?: Record<string, QuestionAnswer | string[]>;
+    };
+    const answers = Object.fromEntries(
+      Object.entries(parsed.answers ?? {}).map(([id, answer]) => [
+        id,
+        Array.isArray(answer) ? { answerIds: answer } : answer,
+      ]),
+    );
+    return { ...initialState, ...parsed, answers };
   } catch {
     return initialState;
   }
@@ -72,7 +81,7 @@ export function PracticeSession({
   });
   const index = Math.min(state.index, Math.max(questions.length - 1, 0));
   const question = questions[index];
-  const selected = state.answers[question?.id] ?? [];
+  const selected = state.answers[question?.id] ?? {};
   const result = state.results[question?.id];
   const answer = useMutation({
     mutationFn: () => learningAPI.answer(question.id, selected, lessonId),
@@ -160,21 +169,6 @@ export function PracticeSession({
       </section>
     );
 
-  const select = (id: string) =>
-    setState((current) => {
-      const currentSelection = current.answers[question.id] ?? [];
-      const next =
-        question.type === 'multiple_choice'
-          ? currentSelection.includes(id)
-            ? currentSelection.filter((value) => value !== id)
-            : [...currentSelection, id]
-          : [id];
-      return {
-        ...current,
-        answers: { ...current.answers, [question.id]: next },
-      };
-    });
-
   return (
     <section
       aria-labelledby={`${storageKey}-heading`}
@@ -234,31 +228,22 @@ export function PracticeSession({
             </span>
           </div>
         </div>
-        <LearnerMedia type="question" contentId={question.id} />
-        <div
-          className="mt-4 grid gap-3"
-          role={question.type === 'multiple_choice' ? 'group' : 'radiogroup'}
-          aria-label="Answer choices"
-        >
-          {question.options.map((option, optionIndex) => {
-            const active = selected.includes(option.id);
-            return (
-              <button
-                key={option.id}
-                type="button"
-                disabled={Boolean(result)}
-                onClick={() => select(option.id)}
-                aria-pressed={active}
-                className={`flex min-h-14 items-center gap-3 rounded-xl border-2 p-3 text-left transition sm:p-4 ${active ? 'border-ocean bg-sky' : 'border-slate-200 hover:border-teal-300'} ${result ? 'cursor-default' : ''}`}
-              >
-                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full border bg-white text-sm font-bold text-ocean">
-                  {String.fromCharCode(65 + optionIndex)}
-                </span>
-                <span>{option.text}</span>
-              </button>
-            );
-          })}
-        </div>
+        {!['hotspot', 'drag_single', 'drag_order'].includes(question.type ?? '') && (
+          <LearnerMedia type="question" contentId={question.id} />
+        )}
+        <QuestionInput
+          question={question}
+          value={selected}
+          disabled={Boolean(result)}
+          reveal={Boolean(result)}
+          correctAnswer={result?.correctAnswer}
+          onChange={(answerValue) =>
+            setState((current) => ({
+              ...current,
+              answers: { ...current.answers, [question.id]: answerValue },
+            }))
+          }
+        />
         {result && (
           <div
             className={`mt-5 flex gap-3 rounded-xl p-4 ${result.correct ? 'bg-teal-50 text-teal-900' : 'bg-orange-50 text-orange-900'}`}
@@ -300,7 +285,7 @@ export function PracticeSession({
           <button
             type="button"
             className="rounded-xl bg-ocean px-5 py-3 font-bold text-white disabled:opacity-50"
-            disabled={!selected.length || answer.isPending}
+            disabled={answerIsEmpty(selected) || answer.isPending}
             onClick={() => answer.mutate()}
           >
             {answer.isPending ? 'Checking…' : 'Check answer'}

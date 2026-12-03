@@ -67,10 +67,12 @@ export interface AdminQuestion {
   topicId: string;
   text: string;
   difficulty: 'easy' | 'medium';
-  type: 'single_choice' | 'multiple_choice';
+  type: import('./types').QuestionType;
   options: Array<{ id: string; text: string }>;
   correctAnswerId?: string;
   correctAnswerIds?: string[];
+  interaction?: import('./types').QuestionInteraction;
+  correctAnswer?: import('./types').CorrectQuestionAnswer;
   explanationNl: string;
   explanationEn: string;
   status: ContentStatus;

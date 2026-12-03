@@ -6,7 +6,6 @@ import {
   Image,
   Map,
   Plus,
-  Route,
   Settings2,
   ToggleLeft,
   MessageSquareWarning,
@@ -14,6 +13,7 @@ import {
 import { useEffect, useState } from 'react';
 import type { PropsWithChildren, ReactNode } from 'react';
 import { Link, NavLink } from 'react-router-dom';
+import { BrandLogo } from './brand';
 
 const navigation = [
   { to: '/admin', label: 'Overview', icon: BarChart3 },
@@ -50,7 +50,8 @@ export function AdminLayout({
     <div className="admin-shell">
       <aside className="admin-sidebar">
         <div className="admin-brand">
-          <Route size={19} /> RijFiks <span>Studio</span>
+          <BrandLogo className="admin-brand-logo" variant="dark" />
+          <span>Studio</span>
         </div>
         <nav aria-label="Content administration" className="admin-nav">
           {navigation.map(({ to, label, icon: Icon }) => (

@@ -2,6 +2,29 @@
 @tailwind components;
 @tailwind utilities;
 
+.brand-logo-adaptive {
+  display: inline-flex;
+  align-items: center;
+}
+
+.brand-logo-adaptive img {
+  display: block;
+  width: auto;
+  height: 100%;
+}
+
+.brand-logo-dark {
+  display: none !important;
+}
+
+.dark .brand-logo-light {
+  display: none !important;
+}
+
+.dark .brand-logo-dark {
+  display: block !important;
+}
+
 .roadmap-landscape {
   min-height: 760px;
 }
@@ -1347,6 +1370,10 @@ mark[data-lesson-highlight] {
     @apply flex items-center gap-2 border-b border-slate-600 pb-4 font-bold text-white;
   }
 
+  .admin-brand-logo {
+    @apply h-8 w-auto;
+  }
+
   .admin-brand span {
     @apply rounded-md bg-teal-700 px-1.5 py-0.5 text-xs text-teal-100;
   }
@@ -1542,11 +1569,20 @@ mark[data-lesson-highlight] {
 }
 
 .exam-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
   padding-left: 1.8rem;
   color: #fff;
   font-size: 1.15rem;
   font-weight: 700;
   text-decoration: none;
+}
+
+.exam-brand-icon {
+  width: 2rem;
+  height: 2rem;
+  flex: none;
 }
 
 .exam-topbar > p {
@@ -1841,6 +1877,10 @@ mark[data-lesson-highlight] {
 
   .exam-brand {
     padding-left: 1rem;
+  }
+
+  .exam-brand span {
+    font-size: 0.8rem;
   }
 
   .exam-workspace {

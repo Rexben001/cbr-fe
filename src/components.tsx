@@ -9,7 +9,6 @@ import {
   LoaderCircle,
   LogIn,
   LogOut,
-  Trophy,
   Target,
   Search,
   Settings,
@@ -30,6 +29,7 @@ import type { PropsWithChildren } from 'react';
 import { authAPI, type Learner } from './api/auth';
 import { useFeatureFlags } from './use-feature-flags';
 import type { FeatureKey } from './api/features';
+import { BrandLogo } from './brand';
 
 export function Shell({ children }: PropsWithChildren) {
   const queryClient = useQueryClient();
@@ -293,12 +293,10 @@ function LearnerHeader({
         <Link
           to={homeDestination}
           onClick={close}
-          className="flex shrink-0 items-center gap-2 font-bold text-ocean"
+          className="flex shrink-0 items-center"
+          aria-label="RijFiks home"
         >
-          <span className="grid h-9 w-9 place-items-center rounded-xl bg-ocean text-white">
-            <Trophy size={20} />
-          </span>
-          RijFiks
+          <BrandLogo className="h-9 w-auto" />
         </Link>
         <nav
           aria-label="Main navigation"

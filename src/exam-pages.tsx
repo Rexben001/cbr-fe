@@ -20,6 +20,9 @@ import { ErrorState, Loading } from './components';
 import { HistoricalMedia } from './media';
 import { RichTextContent } from './rich-text';
 import { ConfirmDialog } from './confirm-dialog';
+import { BrandIcon } from './brand';
+import { answerIsEmpty, QuestionInput } from './question-input';
+import type { QuestionAnswer } from './api/types';
 
 function clock(seconds: number) {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
@@ -258,11 +261,11 @@ export function ExamPage() {
   const save = useMutation({
     mutationFn: ({
       questionID,
-      answerID,
+      answer,
     }: {
       questionID: string;
-      answerID: string;
-    }) => examsAPI.answer(id, questionID, answerID),
+      answer: QuestionAnswer;
+    }) => examsAPI.answer(id, questionID, answer),
     onSuccess: (exam) => client.setQueryData(['exam', id], exam),
   });
   const submit = useMutation({
@@ -316,12 +319,22 @@ export function ExamPage() {
       <ErrorState message="This exam could not be opened. It may have expired; return to the exam page to start again." />
     );
   const question = data.questions[index];
-  const selected = question.selectedAnswerId;
+  const selected = question.selectedAnswer ??
+    (question.selectedAnswerId
+      ? { answerIds: [question.selectedAnswerId] }
+      : {});
+  const imageInteractive = ['hotspot', 'drag_single', 'drag_order'].includes(
+    question.type ?? '',
+  );
   return (
     <main className="exam-shell">
       <header className="exam-topbar">
-        <span className="exam-brand" aria-label="RijFiks active exam">
-          RijFiks · Category B Practice Exam
+        <span
+          className="exam-brand"
+          aria-label="RijFiks active exam — Category B Practice Exam"
+        >
+          <BrandIcon className="exam-brand-icon" variant="dark" />
+          <span>Category B Practice Exam</span>
         </span>
         <p aria-live="polite">
           Resterende tijd <strong>{clock(Math.max(0, seconds))}</strong>
@@ -356,13 +369,13 @@ export function ExamPage() {
                   type="button"
                   key={item.id}
                   onClick={() => setIndex(itemIndex)}
-                  aria-label={`Question ${itemIndex + 1}${item.selectedAnswerId ? ' answered' : ' unanswered'}${item.flagged ? ' flagged' : ''}`}
+                  aria-label={`Question ${itemIndex + 1}${!answerIsEmpty(item.selectedAnswer ?? (item.selectedAnswerId ? { answerIds: [item.selectedAnswerId] } : {})) ? ' answered' : ' unanswered'}${item.flagged ? ' flagged' : ''}`}
                   className={
                     index === itemIndex
                       ? 'current'
                       : item.flagged
                         ? 'flagged'
-                        : item.selectedAnswerId
+                        : !answerIsEmpty(item.selectedAnswer ?? (item.selectedAnswerId ? { answerIds: [item.selectedAnswerId] } : {}))
                           ? 'answered'
                           : ''
                   }
@@ -384,8 +397,20 @@ export function ExamPage() {
       </header>
       <section className="exam-workspace">
         <div className="exam-visual" aria-label="Question media">
-          <HistoricalMedia assets={question.media ?? []} />
-          {!question.media?.length && (
+          {imageInteractive ? (
+            <QuestionInput
+              question={question}
+              value={selected}
+              mediaID={question.media?.[0]?.id}
+              disabled={save.isPending}
+              onChange={(answer) =>
+                save.mutate({ questionID: question.id, answer })
+              }
+            />
+          ) : (
+            <HistoricalMedia assets={question.media ?? []} />
+          )}
+          {!imageInteractive && !question.media?.length && (
             <div className="exam-visual-placeholder">
               Visual for this question
             </div>
@@ -398,27 +423,16 @@ export function ExamPage() {
           <div className="exam-prompt">
             <RichTextContent value={question.text} />
           </div>
-          <div
-            className="exam-answers"
-            role="radiogroup"
-            aria-label="Answer choices"
-          >
-            {question.options.map((option) => (
-              <button
-                key={option.id}
-                onClick={() =>
-                  save.mutate({ questionID: question.id, answerID: option.id })
-                }
-                disabled={save.isPending}
-                role="radio"
-                aria-checked={selected === option.id}
-                className={`exam-answer ${selected === option.id ? 'exam-answer-selected' : ''}`}
-              >
-                <span className="exam-radio" aria-hidden="true" />
-                {option.text}
-              </button>
-            ))}
-          </div>
+          {!imageInteractive && (
+            <QuestionInput
+              question={question}
+              value={selected}
+              disabled={save.isPending}
+              onChange={(answer) =>
+                save.mutate({ questionID: question.id, answer })
+              }
+            />
+          )}
         </div>
       </section>
       <footer className="exam-footer">
@@ -518,6 +532,15 @@ export function ExamResultsPage() {
             <strong>{item.correct ? 'Correct' : 'Incorrect'}</strong>
             <RichTextContent value={item.explanation} />
           </div>
+          <QuestionInput
+            question={item.question}
+            value={item.selectedAnswer ?? (item.selectedAnswerId ? { answerIds: [item.selectedAnswerId] } : {})}
+            mediaID={item.question.media?.[0]?.id}
+            disabled
+            reveal
+            correctAnswer={item.correctAnswer ?? (item.correctAnswerId ? { answerIds: [item.correctAnswerId] } : {})}
+            onChange={() => undefined}
+          />
         </div>
       ))}
       <Link

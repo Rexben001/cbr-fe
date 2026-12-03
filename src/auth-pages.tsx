@@ -1,11 +1,11 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Trophy } from 'lucide-react';
 import { type FormEvent, type ReactNode, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { authAPI } from './api/auth';
 import { APIError } from './api/client';
 import { LearnerDashboard } from './learner-dashboard';
 import { useFeatureFlags } from './use-feature-flags';
+import { BrandLogo } from './brand';
 
 function AuthForm({ register }: { register: boolean }) {
   const navigate = useNavigate();
@@ -50,10 +50,7 @@ function AuthForm({ register }: { register: boolean }) {
   return (
     <div className="mx-auto grid max-w-4xl overflow-hidden rounded-3xl bg-white shadow-lg md:grid-cols-[.9fr_1.1fr]">
       <aside className="hidden bg-ink p-9 text-white md:block">
-        <Trophy className="text-sun" size={34} />
-        <p className="mt-8 text-sm font-bold tracking-widest text-sun">
-          RIJFIKS
-        </p>
+        <BrandLogo className="h-12 w-auto" variant="dark" />
         <h1 className="mt-3 text-3xl font-bold">
           Pass theory with calm, practical practice.
         </h1>
