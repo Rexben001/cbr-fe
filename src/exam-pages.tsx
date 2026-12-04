@@ -14,18 +14,28 @@ import {
   Play,
   Send,
 } from 'lucide-react';
-import { examsAPI } from './api/exams';
+import { examsAPI, type ExamQuestion } from './api/exams';
 import { APIError } from './api/client';
 import { ErrorState, Loading } from './components';
 import { HistoricalMedia } from './media';
 import { RichTextContent } from './rich-text';
 import { ConfirmDialog } from './confirm-dialog';
 import { BrandIcon } from './brand';
-import { answerIsEmpty, QuestionInput } from './question-input';
+import { answerIsComplete, QuestionInput } from './question-input';
 import type { QuestionAnswer } from './api/types';
 
 function clock(seconds: number) {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+}
+
+function examQuestionAnswered(question: ExamQuestion) {
+  return answerIsComplete(
+    question,
+    question.selectedAnswer ??
+      (question.selectedAnswerId
+        ? { answerIds: [question.selectedAnswerId] }
+        : undefined),
+  );
 }
 
 export function ExamIntroPage() {
@@ -319,7 +329,8 @@ export function ExamPage() {
       <ErrorState message="This exam could not be opened. It may have expired; return to the exam page to start again." />
     );
   const question = data.questions[index];
-  const selected = question.selectedAnswer ??
+  const selected =
+    question.selectedAnswer ??
     (question.selectedAnswerId
       ? { answerIds: [question.selectedAnswerId] }
       : {});
@@ -369,13 +380,13 @@ export function ExamPage() {
                   type="button"
                   key={item.id}
                   onClick={() => setIndex(itemIndex)}
-                  aria-label={`Question ${itemIndex + 1}${!answerIsEmpty(item.selectedAnswer ?? (item.selectedAnswerId ? { answerIds: [item.selectedAnswerId] } : {})) ? ' answered' : ' unanswered'}${item.flagged ? ' flagged' : ''}`}
+                  aria-label={`Question ${itemIndex + 1}${examQuestionAnswered(item) ? ' answered' : ' unanswered'}${item.flagged ? ' flagged' : ''}`}
                   className={
                     index === itemIndex
                       ? 'current'
                       : item.flagged
                         ? 'flagged'
-                        : !answerIsEmpty(item.selectedAnswer ?? (item.selectedAnswerId ? { answerIds: [item.selectedAnswerId] } : {}))
+                        : examQuestionAnswered(item)
                           ? 'answered'
                           : ''
                   }
@@ -534,11 +545,21 @@ export function ExamResultsPage() {
           </div>
           <QuestionInput
             question={item.question}
-            value={item.selectedAnswer ?? (item.selectedAnswerId ? { answerIds: [item.selectedAnswerId] } : {})}
+            value={
+              item.selectedAnswer ??
+              (item.selectedAnswerId
+                ? { answerIds: [item.selectedAnswerId] }
+                : {})
+            }
             mediaID={item.question.media?.[0]?.id}
             disabled
             reveal
-            correctAnswer={item.correctAnswer ?? (item.correctAnswerId ? { answerIds: [item.correctAnswerId] } : {})}
+            correctAnswer={
+              item.correctAnswer ??
+              (item.correctAnswerId
+                ? { answerIds: [item.correctAnswerId] }
+                : {})
+            }
             onChange={() => undefined}
           />
         </div>

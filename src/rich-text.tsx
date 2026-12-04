@@ -37,11 +37,20 @@ import {
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { htmlToMarkdown, markdownToHTML } from './rich-text-format';
-import { adminAPI, type AdminLessonQuiz, type AdminQuestion } from './api/admin';
+import {
+  adminAPI,
+  type AdminLessonQuiz,
+  type AdminQuestion,
+} from './api/admin';
 import { learningAPI } from './api/learning';
 import { MediaPreview } from './media';
 import { EmbeddedLessonQuiz } from './lesson-quiz';
 import { LessonQuizRevisions } from './lesson-quiz-revisions';
+import {
+  AdminQuestionInteractionEditor,
+  initialInteractiveQuestion,
+} from './admin-question-interaction';
+import type { QuestionType } from './api/types';
 
 const LessonQuizNode = Node.create({
   name: 'lessonQuiz',
@@ -104,13 +113,121 @@ const newID = (prefix: string) =>
 const newQuestion = () => ({
   id: newID('lesson-quiz-question'),
   text: '',
-  type: 'single_select' as const,
+  type: 'single_choice' as const,
   explanation: '',
   options: [
     { id: newID('lesson-quiz-option'), text: '', correct: true },
     { id: newID('lesson-quiz-option'), text: '', correct: false },
   ],
+  interaction: {},
+  correctAnswer: { answerIds: [] },
 });
+
+type LessonQuizQuestion = AdminLessonQuiz['questions'][number];
+
+const normalizedQuestionType = (
+  type: LessonQuizQuestion['type'],
+): QuestionType => {
+  if (type === 'single_select') return 'single_choice';
+  if (type === 'multi_select') return 'multiple_choice';
+  return type;
+};
+
+const usesAnswerOptions = (type: LessonQuizQuestion['type']) =>
+  [
+    'single_select',
+    'multi_select',
+    'single_choice',
+    'multiple_choice',
+    'boolean',
+  ].includes(type);
+
+const lessonQuizQuestionInvalid = (question: LessonQuizQuestion) => {
+  if (!question.text.trim()) return true;
+  const type = normalizedQuestionType(question.type);
+  if (usesAnswerOptions(type)) {
+    const correct = question.options.filter((option) => option.correct);
+    return (
+      question.options.length < 2 ||
+      question.options.some((option) => !option.text.trim()) ||
+      correct.length === 0 ||
+      ((type === 'single_choice' || type === 'boolean') && correct.length !== 1)
+    );
+  }
+  if (type === 'numeric_input')
+    return (
+      !Number.isFinite(question.correctAnswer?.numericValue) ||
+      (question.correctAnswer?.tolerance ?? 0) < 0
+    );
+  if (!question.mediaId) return true;
+  if (type === 'hotspot')
+    return !question.interaction?.regions?.some(
+      (region) => region.id === question.correctAnswer?.regionId,
+    );
+  if (type === 'drag_single')
+    return (
+      (question.interaction?.zones?.length ?? 0) < 2 ||
+      !question.interaction?.zones?.some(
+        (zone) => zone.id === question.correctAnswer?.zoneId,
+      )
+    );
+  const markers = question.interaction?.markers ?? [];
+  const zones = question.interaction?.zones ?? [];
+  const placements = question.correctAnswer?.placements ?? [];
+  return (
+    markers.length < 2 ||
+    markers.length !== zones.length ||
+    placements.length !== markers.length ||
+    new Set(placements.map((placement) => placement.zoneId)).size !==
+      placements.length
+  );
+};
+
+const lessonQuestionAsAdminQuestion = (
+  question: LessonQuizQuestion,
+): AdminQuestion => {
+  const answerIds =
+    question.correctAnswer?.answerIds ??
+    question.options
+      .filter((option) => option.correct)
+      .map((option) => option.id);
+  return {
+    id: question.id,
+    topicId: '',
+    text: question.text,
+    difficulty: 'medium',
+    type: normalizedQuestionType(question.type),
+    options: question.options.map(({ id, text }) => ({ id, text })),
+    correctAnswerId: answerIds[0],
+    correctAnswerIds: answerIds,
+    interaction: question.interaction,
+    correctAnswer: { ...question.correctAnswer, answerIds },
+    explanationNl: question.explanation,
+    explanationEn: '',
+    status: 'draft',
+    version: 0,
+    sourceReference: '',
+    flaggedForReview: false,
+  };
+};
+
+const applyAdminQuestion = (
+  original: LessonQuizQuestion,
+  question: AdminQuestion,
+): LessonQuizQuestion => {
+  const answerIds =
+    question.correctAnswer?.answerIds ?? question.correctAnswerIds ?? [];
+  return {
+    ...original,
+    type: question.type,
+    options: question.options.map((option) => ({
+      ...option,
+      correct: answerIds.includes(option.id),
+    })),
+    interaction: question.interaction,
+    correctAnswer: { ...question.correctAnswer, answerIds },
+  };
+};
 
 function LessonQuizDialog({
   quiz,
@@ -140,15 +257,7 @@ function LessonQuizDialog({
   const valid =
     Boolean(draft.title.trim()) &&
     draft.questions.length > 0 &&
-    !draft.questions.some(
-      (question) =>
-        !question.text.trim() ||
-        question.options.length < 2 ||
-        question.options.some((option) => !option.text.trim()) ||
-        !question.options.some((option) => option.correct) ||
-        (question.type === 'single_select' &&
-          question.options.filter((option) => option.correct).length !== 1),
-    );
+    !draft.questions.some(lessonQuizQuestionInvalid);
   const updateQuestion = (
     index: number,
     value: AdminLessonQuiz['questions'][number],
@@ -202,7 +311,8 @@ function LessonQuizDialog({
           <div>
             <h3 className="font-bold text-ink">Reuse question-bank content</h3>
             <p className="mt-1 text-sm text-slate-600">
-              Imported questions are copied into this quiz, so later question-bank edits do not change this lesson.
+              Imported questions are copied into this quiz, so later
+              question-bank edits do not change this lesson.
             </p>
           </div>
           <button
@@ -256,108 +366,167 @@ function LessonQuizDialog({
                   className="admin-field"
                   value={question.type}
                   onChange={(event) => {
-                    const type = event.target.value as
-                      'single_select' | 'multi_select';
+                    const type = event.target.value as QuestionType;
+                    const defaults = initialInteractiveQuestion(type);
+                    const correctDefaults = new Set(
+                      defaults.correctAnswer?.answerIds ?? [],
+                    );
+                    const options = defaults.options.map(
+                      (option, optionIndex) => ({
+                        id: newID('lesson-quiz-option'),
+                        text:
+                          type === 'boolean'
+                            ? option.text
+                            : (question.options[optionIndex]?.text ??
+                              option.text),
+                        correct: correctDefaults.has(option.id),
+                      }),
+                    );
                     updateQuestion(index, {
                       ...question,
                       type,
-                      options:
-                        type === 'single_select'
-                          ? question.options.map((option, optionIndex) => ({
-                              ...option,
-                              correct: optionIndex === 0,
-                            }))
-                          : question.options,
+                      options,
+                      interaction: defaults.interaction,
+                      correctAnswer: {
+                        ...defaults.correctAnswer,
+                        answerIds: options
+                          .filter((option) => option.correct)
+                          .map((option) => option.id),
+                      },
                     });
                   }}
                 >
-                  <option value="single_select">Single answer</option>
-                  <option value="multi_select">Multiple answers</option>
+                  <option value="single_choice">Single choice</option>
+                  <option value="multiple_choice">Multiple choice</option>
+                  <option value="boolean">Yes / no</option>
+                  <option value="numeric_input">Numeric input</option>
+                  <option value="hotspot">Hotspot</option>
+                  <option value="drag_single">Drag one marker</option>
+                  <option value="drag_order">Place markers in order</option>
                 </select>
               </label>
-              <div className="mt-4">
-                <p className="admin-label">Answer options</p>
-                <p className="mb-2 text-xs text-slate-500">
-                  Mark the correct answer
-                  {question.type === 'multi_select' ? 's' : ''}.
-                </p>
-                {question.options.map((option, optionIndex) => (
-                  <div key={option.id} className="mb-2 flex gap-2">
-                    <input
-                      aria-label={`Correct option ${optionIndex + 1}`}
-                      type={
-                        question.type === 'single_select' ? 'radio' : 'checkbox'
-                      }
-                      name={question.id}
-                      checked={option.correct}
-                      onChange={() =>
-                        updateQuestion(index, {
-                          ...question,
-                          options: question.options.map((value, i) => ({
-                            ...value,
-                            correct:
-                              question.type === 'single_select'
-                                ? i === optionIndex
-                                : i === optionIndex
-                                  ? !value.correct
-                                  : value.correct,
-                          })),
-                        })
-                      }
-                    />
-                    <input
-                      className="admin-field mt-0 flex-1"
-                      aria-label={`Option ${optionIndex + 1}`}
-                      value={option.text}
-                      onChange={(event) =>
-                        updateQuestion(index, {
-                          ...question,
-                          options: question.options.map((value, i) =>
-                            i === optionIndex
-                              ? { ...value, text: event.target.value }
-                              : value,
-                          ),
-                        })
-                      }
-                    />
-                    <button
-                      type="button"
-                      className="wysiwyg-tool text-red-700"
-                      aria-label={`Remove option ${optionIndex + 1}`}
-                      onClick={() =>
-                        updateQuestion(index, {
-                          ...question,
-                          options: question.options.filter(
-                            (_, i) => i !== optionIndex,
-                          ),
-                        })
-                      }
-                      disabled={question.options.length <= 2}
-                    >
-                      <Trash2 size={16} />
-                    </button>
-                  </div>
-                ))}
-                <button
-                  type="button"
-                  className="admin-secondary-button mt-2"
-                  onClick={() =>
-                    updateQuestion(index, {
-                      ...question,
-                      options: [
-                        ...question.options,
-                        {
-                          id: newID('lesson-quiz-option'),
-                          text: '',
-                          correct: false,
-                        },
-                      ],
-                    })
-                  }
-                >
-                  <Plus size={16} /> Add option
-                </button>
-              </div>
+              {usesAnswerOptions(question.type) && (
+                <div className="mt-4">
+                  <p className="admin-label">Answer options</p>
+                  <p className="mb-2 text-xs text-slate-500">
+                    Mark the correct answer
+                    {normalizedQuestionType(question.type) === 'multiple_choice'
+                      ? 's'
+                      : ''}
+                    .
+                  </p>
+                  {question.options.map((option, optionIndex) => (
+                    <div key={option.id} className="mb-2 flex gap-2">
+                      <input
+                        aria-label={`Correct option ${optionIndex + 1}`}
+                        type={
+                          normalizedQuestionType(question.type) ===
+                          'multiple_choice'
+                            ? 'checkbox'
+                            : 'radio'
+                        }
+                        name={question.id}
+                        checked={option.correct}
+                        onChange={() =>
+                          updateQuestion(index, {
+                            ...question,
+                            options: question.options.map((value, i) => ({
+                              ...value,
+                              correct:
+                                normalizedQuestionType(question.type) !==
+                                'multiple_choice'
+                                  ? i === optionIndex
+                                  : i === optionIndex
+                                    ? !value.correct
+                                    : value.correct,
+                            })),
+                            correctAnswer: {
+                              ...(question.correctAnswer ?? {}),
+                              answerIds: question.options
+                                .map((value, i) => ({
+                                  id: value.id,
+                                  correct:
+                                    normalizedQuestionType(question.type) !==
+                                    'multiple_choice'
+                                      ? i === optionIndex
+                                      : i === optionIndex
+                                        ? !value.correct
+                                        : value.correct,
+                                }))
+                                .filter((value) => value.correct)
+                                .map((value) => value.id),
+                            },
+                          })
+                        }
+                      />
+                      <input
+                        className="admin-field mt-0 flex-1"
+                        aria-label={`Option ${optionIndex + 1}`}
+                        value={option.text}
+                        onChange={(event) =>
+                          updateQuestion(index, {
+                            ...question,
+                            options: question.options.map((value, i) =>
+                              i === optionIndex
+                                ? { ...value, text: event.target.value }
+                                : value,
+                            ),
+                          })
+                        }
+                      />
+                      <button
+                        type="button"
+                        className="wysiwyg-tool text-red-700"
+                        aria-label={`Remove option ${optionIndex + 1}`}
+                        onClick={() =>
+                          updateQuestion(index, {
+                            ...question,
+                            options: question.options.filter(
+                              (_, i) => i !== optionIndex,
+                            ),
+                            correctAnswer: {
+                              ...(question.correctAnswer ?? {}),
+                              answerIds: question.options
+                                .filter((_, i) => i !== optionIndex)
+                                .filter((value) => value.correct)
+                                .map((value) => value.id),
+                            },
+                          })
+                        }
+                        disabled={question.options.length <= 2}
+                      >
+                        <Trash2 size={16} />
+                      </button>
+                    </div>
+                  ))}
+                  <button
+                    type="button"
+                    className="admin-secondary-button mt-2"
+                    onClick={() =>
+                      updateQuestion(index, {
+                        ...question,
+                        options: [
+                          ...question.options,
+                          {
+                            id: newID('lesson-quiz-option'),
+                            text: '',
+                            correct: false,
+                          },
+                        ],
+                      })
+                    }
+                  >
+                    <Plus size={16} /> Add option
+                  </button>
+                </div>
+              )}
+              <AdminQuestionInteractionEditor
+                question={lessonQuestionAsAdminQuestion(question)}
+                mediaID={question.mediaId}
+                onChange={(value) =>
+                  updateQuestion(index, applyAdminQuestion(question, value))
+                }
+              />
               <label className="admin-label mt-4">
                 Explanation and feedback
                 <textarea
@@ -481,55 +650,242 @@ function QuestionImportDialog({
   const [search, setSearch] = useState('');
   const [topic, setTopic] = useState('');
   const [selected, setSelected] = useState<Set<string>>(new Set());
-  const questions = useQuery({ queryKey: ['question-bank-import'], queryFn: () => adminAPI.listQuestions({ limit: 100 }) });
-  const visible = (questions.data?.questions ?? []).filter((question) =>
-    (!topic || question.topicId === topic) &&
-    (!search || question.text.toLowerCase().includes(search.toLowerCase())),
+  const [importing, setImporting] = useState(false);
+  const [importError, setImportError] = useState(false);
+  const questions = useQuery({
+    queryKey: ['question-bank-import'],
+    queryFn: () => adminAPI.listQuestions({ limit: 100 }),
+  });
+  const visible = (questions.data?.questions ?? []).filter(
+    (question) =>
+      (!topic || question.topicId === topic) &&
+      (!search || question.text.toLowerCase().includes(search.toLowerCase())),
   );
-  const topics = [...new Set((questions.data?.questions ?? []).map((question) => question.topicId))].sort();
-  const add = () => {
-    const chosen = (questions.data?.questions ?? []).filter((question) => selected.has(question.id));
-    onImport(chosen.map(questionToLessonQuizQuestion), chosen.map((question) => question.id));
+  const topics = [
+    ...new Set(
+      (questions.data?.questions ?? []).map((question) => question.topicId),
+    ),
+  ].sort();
+  const add = async () => {
+    setImporting(true);
+    setImportError(false);
+    const chosen = (questions.data?.questions ?? []).filter((question) =>
+      selected.has(question.id),
+    );
+    try {
+      const snapshots = await Promise.all(
+        chosen.map(async (question) => {
+          const assets = await adminAPI.contentMedia('question', question.id);
+          return questionToLessonQuizQuestion(question, assets.media[0]?.id);
+        }),
+      );
+      onImport(
+        snapshots,
+        chosen.map((question) => question.id),
+      );
+    } catch {
+      setImportError(true);
+    } finally {
+      setImporting(false);
+    }
   };
   return (
-    <div className="fixed inset-0 z-[60] overflow-y-auto bg-slate-950/60 p-4" role="dialog" aria-modal="true" aria-labelledby="import-question-title">
+    <div
+      className="fixed inset-0 z-[60] overflow-y-auto bg-slate-950/60 p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="import-question-title"
+    >
       <div className="mx-auto my-8 max-w-4xl rounded-2xl bg-white p-5 shadow-xl sm:p-7">
         <div className="flex items-start justify-between gap-4">
-          <div><h2 id="import-question-title" className="text-xl font-bold">Import question-bank questions</h2><p className="mt-1 text-sm text-slate-600">Select one or more questions to create independent snapshots in this lesson quiz.</p></div>
-          <button type="button" className="wysiwyg-tool" aria-label="Close question import" onClick={onClose}><X /></button>
+          <div>
+            <h2 id="import-question-title" className="text-xl font-bold">
+              Import question-bank questions
+            </h2>
+            <p className="mt-1 text-sm text-slate-600">
+              Select one or more questions to create independent snapshots in
+              this lesson quiz.
+            </p>
+          </div>
+          <button
+            type="button"
+            className="wysiwyg-tool"
+            aria-label="Close question import"
+            onClick={onClose}
+          >
+            <X />
+          </button>
         </div>
         <div className="mt-5 grid gap-3 sm:grid-cols-[1fr_12rem]">
-          <input className="admin-field" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search question text" aria-label="Search question bank" />
-          <select className="admin-field" value={topic} onChange={(event) => setTopic(event.target.value)} aria-label="Filter question bank by topic">
-            <option value="">All topics</option>{topics.map((value) => <option key={value} value={value}>{value}</option>)}
+          <input
+            className="admin-field"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="Search question text"
+            aria-label="Search question bank"
+          />
+          <select
+            className="admin-field"
+            value={topic}
+            onChange={(event) => setTopic(event.target.value)}
+            aria-label="Filter question bank by topic"
+          >
+            <option value="">All topics</option>
+            {topics.map((value) => (
+              <option key={value} value={value}>
+                {value}
+              </option>
+            ))}
           </select>
         </div>
         <div className="mt-4 max-h-[52vh] space-y-2 overflow-y-auto">
-          {questions.isPending && <p className="text-sm text-slate-600">Loading question bank…</p>}
-          {questions.error && <p role="alert" className="text-sm text-red-700">Question bank could not be loaded.</p>}
-          {!questions.isPending && !questions.error && visible.map((question) => {
-            const unavailable = importedQuestionIDs.has(question.id) || existing.some((item) => item.sourceQuestionId === question.id);
-            return <QuestionImportRow key={question.id} question={question} checked={selected.has(question.id)} disabled={unavailable} onChange={() => setSelected((current) => { const next = new Set(current); next.has(question.id) ? next.delete(question.id) : next.add(question.id); return next; })} />;
-          })}
-          {!questions.isPending && !questions.error && visible.length === 0 && <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-600">No matching question-bank questions.</p>}
+          {questions.isPending && (
+            <p className="text-sm text-slate-600">Loading question bank…</p>
+          )}
+          {questions.error && (
+            <p role="alert" className="text-sm text-red-700">
+              Question bank could not be loaded.
+            </p>
+          )}
+          {!questions.isPending &&
+            !questions.error &&
+            visible.map((question) => {
+              const unavailable =
+                importedQuestionIDs.has(question.id) ||
+                existing.some((item) => item.sourceQuestionId === question.id);
+              return (
+                <QuestionImportRow
+                  key={question.id}
+                  question={question}
+                  checked={selected.has(question.id)}
+                  disabled={unavailable}
+                  onChange={() =>
+                    setSelected((current) => {
+                      const next = new Set(current);
+                      next.has(question.id)
+                        ? next.delete(question.id)
+                        : next.add(question.id);
+                      return next;
+                    })
+                  }
+                />
+              );
+            })}
+          {!questions.isPending && !questions.error && visible.length === 0 && (
+            <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-600">
+              No matching question-bank questions.
+            </p>
+          )}
         </div>
-        <div className="mt-5 flex justify-end gap-3"><button type="button" className="admin-secondary-button" onClick={onClose}>Cancel</button><button type="button" className="admin-primary-button" disabled={selected.size === 0} onClick={add}>Import {selected.size || ''} question{selected.size === 1 ? '' : 's'}</button></div>
+        {importError && (
+          <p role="alert" className="mt-4 text-sm text-red-700">
+            The selected question media could not be copied. Try again.
+          </p>
+        )}
+        <div className="mt-5 flex justify-end gap-3">
+          <button
+            type="button"
+            className="admin-secondary-button"
+            onClick={onClose}
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            className="admin-primary-button"
+            disabled={selected.size === 0 || importing}
+            onClick={() => void add()}
+          >
+            {importing
+              ? 'Importing…'
+              : `Import ${selected.size || ''} question${selected.size === 1 ? '' : 's'}`}
+          </button>
+        </div>
       </div>
     </div>
   );
 }
 
-function QuestionImportRow({ question, checked, disabled, onChange }: { question: AdminQuestion; checked: boolean; disabled: boolean; onChange: () => void }) {
-  const media = useQuery({ queryKey: ['question-import-media', question.id], queryFn: () => adminAPI.contentMedia('question', question.id), staleTime: 60_000 });
-  return <label className={`flex gap-3 rounded-xl border p-3 ${disabled ? 'bg-slate-50 opacity-60' : 'cursor-pointer hover:border-ocean/40'}`}>
-    <input type="checkbox" checked={checked} disabled={disabled} onChange={onChange} className="mt-1" />
-    <div className="min-w-0 flex-1"><div className="flex flex-wrap gap-2 text-xs text-slate-500"><span>{question.topicId}</span><span>·</span><span>{question.type === 'multiple_choice' ? 'Multiple select' : 'Single select'}</span>{disabled && <span>· Already imported</span>}</div><p className="mt-1 line-clamp-2 font-semibold">{question.text.replace(/[#*_]/g, '')}</p>{media.data?.media[0] && <div className="mt-2 max-w-40"><MediaPreview asset={media.data.media[0]} /></div>}</div>
-  </label>;
+function QuestionImportRow({
+  question,
+  checked,
+  disabled,
+  onChange,
+}: {
+  question: AdminQuestion;
+  checked: boolean;
+  disabled: boolean;
+  onChange: () => void;
+}) {
+  const media = useQuery({
+    queryKey: ['question-import-media', question.id],
+    queryFn: () => adminAPI.contentMedia('question', question.id),
+    staleTime: 60_000,
+  });
+  return (
+    <label
+      className={`flex gap-3 rounded-xl border p-3 ${disabled ? 'bg-slate-50 opacity-60' : 'cursor-pointer hover:border-ocean/40'}`}
+    >
+      <input
+        type="checkbox"
+        checked={checked}
+        disabled={disabled}
+        onChange={onChange}
+        className="mt-1"
+      />
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap gap-2 text-xs text-slate-500">
+          <span>{question.topicId}</span>
+          <span>·</span>
+          <span>{question.type.replaceAll('_', ' ')}</span>
+          {disabled && <span>· Already imported</span>}
+        </div>
+        <p className="mt-1 line-clamp-2 font-semibold">
+          {question.text.replace(/[#*_]/g, '')}
+        </p>
+        {media.data?.media[0] && (
+          <div className="mt-2 max-w-40">
+            <MediaPreview asset={media.data.media[0]} />
+          </div>
+        )}
+      </div>
+    </label>
+  );
 }
 
-function questionToLessonQuizQuestion(question: AdminQuestion): AdminLessonQuiz['questions'][number] {
-  const correct = new Set(question.type === 'multiple_choice' ? question.correctAnswerIds : [question.correctAnswerId]);
-  return { id: newID('lesson-quiz-question'), sourceQuestionId: question.id, text: question.text, type: question.type === 'multiple_choice' ? 'multi_select' : 'single_select', explanation: question.explanationNl, options: question.options.map((option) => ({ id: newID('lesson-quiz-option'), text: option.text, correct: correct.has(option.id) })) };
+function questionToLessonQuizQuestion(
+  question: AdminQuestion,
+  mediaId?: string,
+): AdminLessonQuiz['questions'][number] {
+  const sourceCorrect = new Set(
+    question.correctAnswer?.answerIds ??
+      (question.type === 'multiple_choice'
+        ? (question.correctAnswerIds ?? [])
+        : [question.correctAnswerId]
+      ).filter((id): id is string => Boolean(id)),
+  );
+  const answerIDMap = new Map<string, string>();
+  const options = question.options.map((option) => {
+    const id = newID('lesson-quiz-option');
+    answerIDMap.set(option.id, id);
+    return { id, text: option.text, correct: sourceCorrect.has(option.id) };
+  });
+  return {
+    id: newID('lesson-quiz-question'),
+    sourceQuestionId: question.id,
+    text: question.text,
+    type: question.type,
+    explanation: question.explanationNl,
+    mediaId,
+    options,
+    interaction: structuredClone(question.interaction ?? {}),
+    correctAnswer: {
+      ...structuredClone(question.correctAnswer ?? {}),
+      answerIds: [...sourceCorrect]
+        .map((id) => answerIDMap.get(id))
+        .filter((id): id is string => Boolean(id)),
+    },
+  };
 }
 
 const MediaAssetNode = Node.create({

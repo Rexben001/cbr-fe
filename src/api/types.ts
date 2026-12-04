@@ -24,10 +24,11 @@ export interface EmbeddedLessonQuiz {
   questions: Array<{
     id: string;
     text: string;
-    type: 'single_select' | 'multi_select';
+    type: QuestionType | 'single_select' | 'multi_select';
     options: AnswerOption[];
     explanation: string;
     mediaId?: string;
+    interaction?: QuestionInteraction;
   }>;
 }
 export interface EmbeddedLessonQuizResult {
@@ -39,6 +40,7 @@ export interface EmbeddedLessonQuizResult {
     correct: boolean;
     explanation: string;
     correctAnswerIds: string[];
+    correctAnswer?: CorrectQuestionAnswer;
   }>;
 }
 export interface LessonBlock {
@@ -183,6 +185,7 @@ export interface QuizResult {
     questionId: string;
     correct: boolean;
     explanation?: string;
+    correctAnswer?: CorrectQuestionAnswer;
   }>;
 }
 export interface TopicCheckpointStatus {

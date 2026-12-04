@@ -47,6 +47,7 @@ export function NotificationProvider({ children }: PropsWithChildren) {
       {children}
       <div
         className="pointer-events-none fixed inset-x-3 top-3 z-[100] flex flex-col items-end gap-2 sm:inset-x-auto sm:right-5 sm:top-5 sm:w-96"
+        role="region"
         aria-label="Notifications"
       >
         {notices.map((notice) => (

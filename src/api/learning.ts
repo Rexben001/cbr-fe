@@ -75,7 +75,7 @@ export const learningAPI = {
   submitEmbeddedLessonQuiz: (
     lessonID: string,
     quizID: string,
-    answers: Array<{ questionId: string; answerIds: string[] }>,
+    answers: Array<{ questionId: string } & QuestionAnswer>,
   ) =>
     request<EmbeddedLessonQuizResult>(
       `/api/v1/lessons/${lessonID}/embedded-quizzes/${quizID}/attempts`,
@@ -156,7 +156,11 @@ export const learningAPI = {
               ...(lessonId ? { lessonId } : {}),
             }
           : typeof answer === 'string'
-            ? { questionId, answerId: answer, ...(lessonId ? { lessonId } : {}) }
+            ? {
+                questionId,
+                answerId: answer,
+                ...(lessonId ? { lessonId } : {}),
+              }
             : { questionId, ...answer, ...(lessonId ? { lessonId } : {}) },
       ),
     }),
@@ -173,7 +177,7 @@ export const learningAPI = {
     request<TopicCheckpointStatus>(`/api/v1/topics/${topicId}/checkpoint`),
   submitQuiz: (
     quizID: string,
-    answers: Array<{ questionId: string; answerId: string }>,
+    answers: Array<{ questionId: string } & QuestionAnswer>,
   ) =>
     request<QuizResult>(`/api/v1/quizzes/${quizID}/submit`, {
       method: 'POST',

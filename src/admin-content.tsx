@@ -9,12 +9,24 @@ import {
   ContentAction,
 } from './api/admin';
 import { authAPI } from './api/auth';
-import { AdminLayout, AdminListControls, NewItemButton, StatusBadge, useDebouncedValue } from './admin-ui';
+import {
+  AdminLayout,
+  AdminListControls,
+  NewItemButton,
+  StatusBadge,
+  useDebouncedValue,
+} from './admin-ui';
 import { ErrorState, Loading } from './components';
 import { AdminMediaPicker } from './media';
 import { RichTextContent, RichTextEditor } from './rich-text';
 import { ScenarioEditor } from './scenario-editor';
 import { AdminFullscreenPreview } from './admin-preview';
+import {
+  AdminQuestionInteractionEditor,
+  initialInteractiveQuestion,
+} from './admin-question-interaction';
+import { QuestionInput } from './question-input';
+import type { QuestionAnswer } from './api/types';
 
 const questionBlank = (): AdminQuestion => ({
   id: '',
@@ -28,6 +40,8 @@ const questionBlank = (): AdminQuestion => ({
   ],
   correctAnswerId: 'a',
   correctAnswerIds: ['a'],
+  interaction: {},
+  correctAnswer: { answerIds: ['a'] },
   explanationNl: '',
   explanationEn: '',
   status: 'draft',
@@ -109,7 +123,14 @@ export function AdminQuestionsPage() {
   });
   const questions = useQuery({
     queryKey: ['admin-questions', committedSearch, status, topic, offset],
-    queryFn: () => adminAPI.listQuestions({ limit: pageSize, offset, status: status as import('./api/admin').ContentStatus | '', topic, search: committedSearch }),
+    queryFn: () =>
+      adminAPI.listQuestions({
+        limit: pageSize,
+        offset,
+        status: status as import('./api/admin').ContentStatus | '',
+        topic,
+        search: committedSearch,
+      }),
     placeholderData: (previous) => previous,
     enabled: me.data?.role === 'admin',
   });
@@ -119,7 +140,9 @@ export function AdminQuestionsPage() {
   useEffect(() => {
     if (deepLinkApplied.current || !questions.data) return;
     const requestedID = searchParams.get('question');
-    const existing = questions.data.questions.find((question) => question.id === requestedID);
+    const existing = questions.data.questions.find(
+      (question) => question.id === requestedID,
+    );
     if (existing) {
       setItem(existing);
       setEditorOpen(true);
@@ -153,29 +176,36 @@ export function AdminQuestionsPage() {
       }));
     },
   });
-  if (me.isPending || questions.isPending || topics.isPending) return <Loading />;
+  if (me.isPending || questions.isPending || topics.isPending)
+    return <Loading />;
   if (!me.data || me.data.role !== 'admin')
     return <Navigate to="/dashboard" replace />;
   if (!questions.data || !topics.data)
     return <ErrorState message="Questions could not be loaded." />;
   const selectedCorrectAnswerIDs =
     item.type === 'multiple_choice'
-      ? item.correctAnswerIds ?? []
+      ? (item.correctAnswerIds ?? [])
       : item.correctAnswerId
         ? [item.correctAnswerId]
         : [];
   const submit = (event: FormEvent) => {
     event.preventDefault();
+    const usesOptions = [
+      'single_choice',
+      'multiple_choice',
+      'boolean',
+    ].includes(item.type);
     const hasValidCorrectAnswer =
-      item.type === 'multiple_choice'
+      !usesOptions ||
+      (item.type === 'multiple_choice'
         ? selectedCorrectAnswerIDs.length > 0
-        : selectedCorrectAnswerIDs.length === 1;
+        : selectedCorrectAnswerIDs.length === 1);
     if (
       !item.id ||
       !item.topicId ||
       !item.text ||
       !item.explanationNl ||
-      item.options.some((option) => !option.text) ||
+      (usesOptions && item.options.some((option) => !option.text)) ||
       !hasValidCorrectAnswer
     ) {
       setValidation(
@@ -194,335 +224,458 @@ export function AdminQuestionsPage() {
       action={
         <NewItemButton
           label="New question"
-          onClick={() => { setItem(questionBlank()); setEditorOpen(true); }}
+          onClick={() => {
+            setItem(questionBlank());
+            setEditorOpen(true);
+          }}
         />
       }
     >
       <div className={`mt-6 ${editorOpen ? '' : 'grid gap-6'}`}>
-        {!editorOpen && <section className="admin-card max-h-[75vh] overflow-y-auto p-2">
-          <AdminListControls search={search} onSearch={(value) => { setSearch(value); setOffset(0); }} status={status} onStatus={(value) => { setStatus(value); setOffset(0); }} count={questions.data.questions.length} offset={offset} pageSize={pageSize} onPrevious={() => setOffset((value) => Math.max(0, value - pageSize))} onNext={() => setOffset((value) => value + pageSize)} />
-          <label className="admin-label px-3 pt-2">
-            Topic
-            <select className="admin-field" value={topic} onChange={(event) => { setTopic(event.target.value); setOffset(0); }} aria-label="Filter questions by topic">
-              <option value="">All topics</option>
-              {topics.data.topics.map((availableTopic) => <option key={availableTopic.id} value={availableTopic.id}>{availableTopic.titleNl}</option>)}
-            </select>
-          </label>
-          {questions.data.questions.map((question) => (
-            <button
-              type="button"
-              key={question.id}
-              onClick={() => { setItem(question); setEditorOpen(true); }}
-              className={`mb-1 block w-full rounded-xl p-3 text-left ${item.id === question.id ? 'bg-sky ring-1 ring-ocean' : 'hover:bg-slate-50'}`}
-            >
-              <div className="flex gap-2">
-                <strong className="line-clamp-2 flex-1">
-                  {question.text.replace(/[#*_]/g, '')}
-                </strong>
-                <StatusBadge status={question.status} />
-              </div>
-              <p className="mt-1 text-xs text-slate-500">
-                {question.topicId} · v{question.version}
-              </p>
-            </button>
-          ))}
-          {!questions.data.questions.length && <p className="p-6 text-center text-sm text-slate-500">No questions match these filters.</p>}
-        </section>}
-        {editorOpen && <form onSubmit={submit} className="admin-card space-y-5">
-          <div className="flex items-center justify-between border-b pb-4">
-            <div>
-              <h2 className="text-xl font-bold">
-                {item.version ? 'Edit question' : 'Create question'}
-              </h2>
-              <p className="mt-1 text-sm text-slate-600">
-                Formatting and media preview exactly as learners will see them.
-              </p>
-            </div>
-            {item.version > 0 && <StatusBadge status={item.status} />}
-            {item.topicId && <Link className="admin-secondary-button" to={`/admin/topics/${item.topicId}`}>Back to topic</Link>}
-            <button type="button" className="admin-secondary-button" onClick={() => setEditorOpen(false)}>Back to questions</button>
-            <button type="button" className="admin-secondary-button" onClick={() => setPreviewOpen(true)}>Preview</button>
-          </div>
-          <div className="grid gap-4 md:grid-cols-2">
-            <label className="admin-label">
-              Question ID
-              <input
-                required
-                disabled={!!item.version}
-                value={item.id}
-                onChange={(e) => setItem({ ...item, id: e.target.value })}
-                className="admin-field"
-              />
-            </label>
-            <label className="admin-label">
-              Topic
-              <TopicSelect
-                value={item.topicId}
-                onChange={(topicId) => setItem({ ...item, topicId })}
-              />
-            </label>
-            <label className="admin-label">
-              Difficulty
-              <select
-                value={item.difficulty}
-                onChange={(e) =>
-                  setItem({
-                    ...item,
-                    difficulty: e.target.value as AdminQuestion['difficulty'],
-                  })
-                }
-                className="admin-field"
-              >
-                <option value="easy">Easy</option>
-                <option value="medium">Medium</option>
-              </select>
-            </label>
-            <label className="admin-label">
-              Question type
-              <select
-                value={item.type}
-                onChange={(e) => {
-                  const nextType = e.target.value as AdminQuestion['type'];
-                  const nextCorrectAnswerIds =
-                    nextType === 'multiple_choice'
-                      ? item.correctAnswerIds?.length
-                        ? item.correctAnswerIds
-                        : item.correctAnswerId
-                          ? [item.correctAnswerId]
-                          : []
-                      : item.correctAnswerId
-                        ? [item.correctAnswerId]
-                        : [];
-                  setItem({
-                    ...item,
-                    type: nextType,
-                    correctAnswerId:
-                      nextType === 'single_choice' ? nextCorrectAnswerIds[0] ?? '' : '',
-                    correctAnswerIds: nextCorrectAnswerIds,
-                  });
-                }}
-                className="admin-field"
-              >
-                <option value="single_choice">Single choice</option>
-                <option value="multiple_choice">Multiple choice</option>
-              </select>
-            </label>
-            <label className="admin-label">
-              Source / legal reference
-              <input
-                value={item.sourceReference}
-                onChange={(e) =>
-                  setItem({ ...item, sourceReference: e.target.value })
-                }
-                className="admin-field"
-              />
-            </label>
-          </div>
-          <div>
-            <label className="admin-label mb-1">Question prompt</label>
-            <RichTextEditor
-              label="Question prompt"
-              minHeight="8rem"
-              value={item.text}
-              onChange={(text) => setItem({ ...item, text })}
+        {!editorOpen && (
+          <section className="admin-card max-h-[75vh] overflow-y-auto p-2">
+            <AdminListControls
+              search={search}
+              onSearch={(value) => {
+                setSearch(value);
+                setOffset(0);
+              }}
+              status={status}
+              onStatus={(value) => {
+                setStatus(value);
+                setOffset(0);
+              }}
+              count={questions.data.questions.length}
+              offset={offset}
+              pageSize={pageSize}
+              onPrevious={() =>
+                setOffset((value) => Math.max(0, value - pageSize))
+              }
+              onNext={() => setOffset((value) => value + pageSize)}
             />
-          </div>
-          <fieldset>
-            <div className="flex items-center justify-between">
-              <legend className="admin-label">
-                {item.type === 'multiple_choice'
-                  ? 'Answer options — select all correct answers'
-                  : 'Answer options — select the correct answer'}
-              </legend>
+            <label className="admin-label px-3 pt-2">
+              Topic
+              <select
+                className="admin-field"
+                value={topic}
+                onChange={(event) => {
+                  setTopic(event.target.value);
+                  setOffset(0);
+                }}
+                aria-label="Filter questions by topic"
+              >
+                <option value="">All topics</option>
+                {topics.data.topics.map((availableTopic) => (
+                  <option key={availableTopic.id} value={availableTopic.id}>
+                    {availableTopic.titleNl}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {questions.data.questions.map((question) => (
+              <button
+                type="button"
+                key={question.id}
+                onClick={() => {
+                  setItem(question);
+                  setEditorOpen(true);
+                }}
+                className={`mb-1 block w-full rounded-xl p-3 text-left ${item.id === question.id ? 'bg-sky ring-1 ring-ocean' : 'hover:bg-slate-50'}`}
+              >
+                <div className="flex gap-2">
+                  <strong className="line-clamp-2 flex-1">
+                    {question.text.replace(/[#*_]/g, '')}
+                  </strong>
+                  <StatusBadge status={question.status} />
+                </div>
+                <p className="mt-1 text-xs text-slate-500">
+                  {question.topicId} · v{question.version}
+                </p>
+              </button>
+            ))}
+            {!questions.data.questions.length && (
+              <p className="p-6 text-center text-sm text-slate-500">
+                No questions match these filters.
+              </p>
+            )}
+          </section>
+        )}
+        {editorOpen && (
+          <form onSubmit={submit} className="admin-card space-y-5">
+            <div className="flex items-center justify-between border-b pb-4">
+              <div>
+                <h2 className="text-xl font-bold">
+                  {item.version ? 'Edit question' : 'Create question'}
+                </h2>
+                <p className="mt-1 text-sm text-slate-600">
+                  Formatting and media preview exactly as learners will see
+                  them.
+                </p>
+              </div>
+              {item.version > 0 && <StatusBadge status={item.status} />}
+              {item.topicId && (
+                <Link
+                  className="admin-secondary-button"
+                  to={`/admin/topics/${item.topicId}`}
+                >
+                  Back to topic
+                </Link>
+              )}
               <button
                 type="button"
                 className="admin-secondary-button"
-                onClick={() =>
-                  setItem({
-                    ...item,
-                    options: [
-                      ...item.options,
-                      {
-                        id: `option_${crypto.randomUUID().slice(0, 8)}`,
-                        text: '',
-                      },
-                    ],
-                  })
-                }
+                onClick={() => setEditorOpen(false)}
               >
-                <Plus className="mr-1 inline" size={15} />
-                Add option
+                Back to questions
+              </button>
+              <button
+                type="button"
+                className="admin-secondary-button"
+                onClick={() => setPreviewOpen(true)}
+              >
+                Preview
               </button>
             </div>
-            <div className="mt-2 space-y-2">
-              {item.options.map((option, index) => {
-                const isCorrect =
-                  item.type === 'multiple_choice'
-                    ? (item.correctAnswerIds ?? []).includes(option.id)
-                    : item.correctAnswerId === option.id;
-                const toggleCorrect = () => {
-                  if (item.type === 'multiple_choice') {
-                    const nextCorrectAnswerIds = (item.correctAnswerIds ?? []).includes(
-                      option.id,
-                    )
-                      ? (item.correctAnswerIds ?? []).filter((id) => id !== option.id)
-                      : [...(item.correctAnswerIds ?? []), option.id];
+            <div className="grid gap-4 md:grid-cols-2">
+              <label className="admin-label">
+                Question ID
+                <input
+                  required
+                  disabled={!!item.version}
+                  value={item.id}
+                  onChange={(e) => setItem({ ...item, id: e.target.value })}
+                  className="admin-field"
+                />
+              </label>
+              <label className="admin-label">
+                Topic
+                <TopicSelect
+                  value={item.topicId}
+                  onChange={(topicId) => setItem({ ...item, topicId })}
+                />
+              </label>
+              <label className="admin-label">
+                Difficulty
+                <select
+                  value={item.difficulty}
+                  onChange={(e) =>
                     setItem({
                       ...item,
-                      correctAnswerIds: nextCorrectAnswerIds,
-                      correctAnswerId: nextCorrectAnswerIds[0] ?? '',
-                    });
-                    return;
+                      difficulty: e.target.value as AdminQuestion['difficulty'],
+                    })
                   }
-                  setItem({
-                    ...item,
-                    correctAnswerId: option.id,
-                    correctAnswerIds: [option.id],
-                  });
-                };
-                return (
-                  <label
-                    key={option.id}
-                    className="flex items-center gap-2 rounded-xl border p-3"
-                  >
-                    <input
-                      type={item.type === 'multiple_choice' ? 'checkbox' : 'radio'}
-                      name={item.type === 'multiple_choice' ? `correct-${item.id || 'new'}` : 'correct'}
-                      checked={isCorrect}
-                      onChange={toggleCorrect}
-                    />
-                    <input
-                      required
-                      value={option.text}
-                      onChange={(e) =>
-                        setItem({
-                          ...item,
-                          options: item.options.map((value, position) =>
-                            position === index
-                              ? { ...value, text: e.target.value }
-                              : value,
-                          ),
-                        })
-                      }
-                      placeholder={`Option ${index + 1}`}
-                      className="min-w-0 flex-1 outline-none"
-                    />
-                    <button
-                      type="button"
-                      aria-label={`Remove option ${index + 1}`}
-                      disabled={item.options.length <= 2}
-                      onClick={() => {
-                        const options = item.options.filter(
-                          (_, position) => position !== index,
-                        );
-                        const nextCorrectAnswerIds = (item.correctAnswerIds ?? []).filter(
-                          (answerId) => answerId !== option.id,
-                        );
-                        setItem({
-                          ...item,
-                          options,
-                          correctAnswerIds:
-                            item.type === 'multiple_choice'
-                              ? nextCorrectAnswerIds
-                              : nextCorrectAnswerIds.length > 0
-                                ? [nextCorrectAnswerIds[0]]
-                                : [],
-                          correctAnswerId:
-                            item.type === 'multiple_choice'
-                              ? (nextCorrectAnswerIds[0] ?? '')
-                              : item.correctAnswerId === option.id
-                                ? (options[0]?.id ?? '')
-                                : item.correctAnswerId,
-                        });
-                      }}
-                      className="text-red-700 disabled:opacity-30"
-                    >
-                      <Trash2 size={17} />
-                    </button>
-                  </label>
-                );
-              })}
+                  className="admin-field"
+                >
+                  <option value="easy">Easy</option>
+                  <option value="medium">Medium</option>
+                </select>
+              </label>
+              <label className="admin-label">
+                Question type
+                <select
+                  value={item.type}
+                  onChange={(e) => {
+                    const nextType = e.target.value as AdminQuestion['type'];
+                    setItem({
+                      ...item,
+                      type: nextType,
+                      ...initialInteractiveQuestion(nextType),
+                    });
+                  }}
+                  className="admin-field"
+                >
+                  <option value="single_choice">Single choice</option>
+                  <option value="multiple_choice">Multiple choice</option>
+                  <option value="boolean">Yes / no</option>
+                  <option value="numeric_input">Numeric input</option>
+                  <option value="hotspot">Image hotspot</option>
+                  <option value="drag_single">Single drag</option>
+                  <option value="drag_order">Drag order</option>
+                </select>
+              </label>
+              <label className="admin-label">
+                Source / legal reference
+                <input
+                  value={item.sourceReference}
+                  onChange={(e) =>
+                    setItem({ ...item, sourceReference: e.target.value })
+                  }
+                  className="admin-field"
+                />
+              </label>
             </div>
-          </fieldset>
-          <div>
-            <label className="admin-label mb-1">Answer explanation</label>
-            <RichTextEditor
-              label="Question answer explanation"
-              minHeight="8rem"
-              value={item.explanationNl}
-              onChange={(explanationNl) => setItem({ ...item, explanationNl })}
-            />
-          </div>
-          <details open className="rounded-xl border bg-slate-50 p-4">
-            <summary className="cursor-pointer font-bold">
-              Live learner preview
-            </summary>
-            <div className="mt-4 rounded-xl bg-white p-5 shadow-sm">
-              <RichTextContent
-                value={item.text || 'Question prompt appears here'}
+            <div>
+              <label className="admin-label mb-1">Question prompt</label>
+              <RichTextEditor
+                label="Question prompt"
+                minHeight="8rem"
+                value={item.text}
+                onChange={(text) => setItem({ ...item, text })}
               />
-              <div className="mt-4 space-y-2">
-                {item.options.map((option) => (
-                  <div key={option.id} className="rounded-lg border p-3">
-                    {option.text || 'Answer option'}
-                  </div>
-                ))}
-              </div>
             </div>
-          </details>
-          <AdminMediaPicker
-            type="question"
-            contentId={item.version ? item.id : ''}
-          />
-          <div className="flex flex-wrap gap-2">
-            <button className="admin-primary-button" disabled={save.isPending}>
-              {save.isPending
-                ? 'Saving…'
-                : item.version
-                  ? 'Save changes'
-                  : 'Create draft'}
-            </button>
-            {item.version > 0 && (
-              <>
-                <button
-                  type="button"
-                  onClick={() => transition.mutate('submit-review')}
-                  className="admin-secondary-button"
-                >
-                  Send to review
-                </button>
-                <button
-                  type="button"
-                  onClick={() => transition.mutate('publish')}
-                  className="admin-secondary-button"
-                >
-                  Publish
-                </button>
-                <button
-                  type="button"
-                  onClick={() => transition.mutate('archive')}
-                  className="admin-secondary-button"
-                >
-                  Archive
-                </button>
-                <Link
-                  to={`/admin/questions/${item.id}/revisions`}
-                  className="admin-secondary-button"
-                >
-                  Revision history
-                </Link>
-              </>
+            {['single_choice', 'multiple_choice', 'boolean'].includes(
+              item.type,
+            ) && (
+              <fieldset>
+                <div className="flex items-center justify-between">
+                  <legend className="admin-label">
+                    {item.type === 'multiple_choice'
+                      ? 'Answer options — select all correct answers'
+                      : 'Answer options — select the correct answer'}
+                  </legend>
+                  <button
+                    type="button"
+                    className="admin-secondary-button"
+                    onClick={() =>
+                      setItem({
+                        ...item,
+                        options: [
+                          ...item.options,
+                          {
+                            id: `option_${crypto.randomUUID().slice(0, 8)}`,
+                            text: '',
+                          },
+                        ],
+                      })
+                    }
+                  >
+                    <Plus className="mr-1 inline" size={15} />
+                    Add option
+                  </button>
+                </div>
+                <div className="mt-2 space-y-2">
+                  {item.options.map((option, index) => {
+                    const isCorrect =
+                      item.type === 'multiple_choice'
+                        ? (item.correctAnswerIds ?? []).includes(option.id)
+                        : item.correctAnswerId === option.id;
+                    const toggleCorrect = () => {
+                      if (item.type === 'multiple_choice') {
+                        const nextCorrectAnswerIds = (
+                          item.correctAnswerIds ?? []
+                        ).includes(option.id)
+                          ? (item.correctAnswerIds ?? []).filter(
+                              (id) => id !== option.id,
+                            )
+                          : [...(item.correctAnswerIds ?? []), option.id];
+                        setItem({
+                          ...item,
+                          correctAnswerIds: nextCorrectAnswerIds,
+                          correctAnswerId: nextCorrectAnswerIds[0] ?? '',
+                          correctAnswer: {
+                            ...(item.correctAnswer ?? {}),
+                            answerIds: nextCorrectAnswerIds,
+                          },
+                        });
+                        return;
+                      }
+                      setItem({
+                        ...item,
+                        correctAnswerId: option.id,
+                        correctAnswerIds: [option.id],
+                        correctAnswer: {
+                          ...(item.correctAnswer ?? {}),
+                          answerIds: [option.id],
+                        },
+                      });
+                    };
+                    return (
+                      <label
+                        key={option.id}
+                        className="flex items-center gap-2 rounded-xl border p-3"
+                      >
+                        <input
+                          type={
+                            item.type === 'multiple_choice'
+                              ? 'checkbox'
+                              : 'radio'
+                          }
+                          name={
+                            item.type === 'multiple_choice'
+                              ? `correct-${item.id || 'new'}`
+                              : 'correct'
+                          }
+                          checked={isCorrect}
+                          onChange={toggleCorrect}
+                        />
+                        <input
+                          required
+                          value={option.text}
+                          onChange={(e) =>
+                            setItem({
+                              ...item,
+                              options: item.options.map((value, position) =>
+                                position === index
+                                  ? { ...value, text: e.target.value }
+                                  : value,
+                              ),
+                            })
+                          }
+                          placeholder={`Option ${index + 1}`}
+                          className="min-w-0 flex-1 outline-none"
+                        />
+                        <button
+                          type="button"
+                          aria-label={`Remove option ${index + 1}`}
+                          disabled={item.options.length <= 2}
+                          onClick={() => {
+                            const options = item.options.filter(
+                              (_, position) => position !== index,
+                            );
+                            const nextCorrectAnswerIds = (
+                              item.correctAnswerIds ?? []
+                            ).filter((answerId) => answerId !== option.id);
+                            setItem({
+                              ...item,
+                              options,
+                              correctAnswerIds:
+                                item.type === 'multiple_choice'
+                                  ? nextCorrectAnswerIds
+                                  : nextCorrectAnswerIds.length > 0
+                                    ? [nextCorrectAnswerIds[0]]
+                                    : [],
+                              correctAnswerId:
+                                item.type === 'multiple_choice'
+                                  ? (nextCorrectAnswerIds[0] ?? '')
+                                  : item.correctAnswerId === option.id
+                                    ? (options[0]?.id ?? '')
+                                    : item.correctAnswerId,
+                              correctAnswer: {
+                                ...(item.correctAnswer ?? {}),
+                                answerIds:
+                                  item.type === 'multiple_choice'
+                                    ? nextCorrectAnswerIds
+                                    : item.correctAnswerId === option.id
+                                      ? options[0]?.id
+                                        ? [options[0].id]
+                                        : []
+                                      : (item.correctAnswer?.answerIds ?? []),
+                              },
+                            });
+                          }}
+                          className="text-red-700 disabled:opacity-30"
+                        >
+                          <Trash2 size={17} />
+                        </button>
+                      </label>
+                    );
+                  })}
+                </div>
+              </fieldset>
             )}
-          </div>
-          {(validation || save.error || transition.error) && (
-            <ErrorState
-              message={validation || 'Question could not be saved.'}
+            <AdminQuestionInteractionEditor
+              question={item}
+              onChange={setItem}
             />
-          )}
-        </form>}
+            <div>
+              <label className="admin-label mb-1">Answer explanation</label>
+              <RichTextEditor
+                label="Question answer explanation"
+                minHeight="8rem"
+                value={item.explanationNl}
+                onChange={(explanationNl) =>
+                  setItem({ ...item, explanationNl })
+                }
+              />
+            </div>
+            <details open className="rounded-xl border bg-slate-50 p-4">
+              <summary className="cursor-pointer font-bold">
+                Live learner preview
+              </summary>
+              <div className="mt-4 rounded-xl bg-white p-5 shadow-sm">
+                <RichTextContent
+                  value={item.text || 'Question prompt appears here'}
+                />
+                <AdminQuestionLearnerPreview question={item} />
+              </div>
+            </details>
+            <AdminMediaPicker
+              type="question"
+              contentId={item.version ? item.id : ''}
+            />
+            <div className="flex flex-wrap gap-2">
+              <button
+                className="admin-primary-button"
+                disabled={save.isPending}
+              >
+                {save.isPending
+                  ? 'Saving…'
+                  : item.version
+                    ? 'Save changes'
+                    : 'Create draft'}
+              </button>
+              {item.version > 0 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => transition.mutate('submit-review')}
+                    className="admin-secondary-button"
+                  >
+                    Send to review
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => transition.mutate('publish')}
+                    className="admin-secondary-button"
+                  >
+                    Publish
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => transition.mutate('archive')}
+                    className="admin-secondary-button"
+                  >
+                    Archive
+                  </button>
+                  <Link
+                    to={`/admin/questions/${item.id}/revisions`}
+                    className="admin-secondary-button"
+                  >
+                    Revision history
+                  </Link>
+                </>
+              )}
+            </div>
+            {(validation || save.error || transition.error) && (
+              <ErrorState
+                message={validation || 'Question could not be saved.'}
+              />
+            )}
+          </form>
+        )}
       </div>
-      {previewOpen && <AdminFullscreenPreview title={item.text || 'Untitled question'} content={item.text} onClose={() => setPreviewOpen(false)} />}
+      {previewOpen && (
+        <AdminFullscreenPreview
+          title={item.text || 'Untitled question'}
+          content={item.text}
+          onClose={() => setPreviewOpen(false)}
+        >
+          <AdminQuestionLearnerPreview question={item} />
+        </AdminFullscreenPreview>
+      )}
     </AdminLayout>
+  );
+}
+
+function AdminQuestionLearnerPreview({
+  question,
+}: {
+  question: AdminQuestion;
+}) {
+  const [answer, setAnswer] = useState<QuestionAnswer>({});
+  const media = useQuery({
+    queryKey: ['admin-question-preview-media', question.id, question.version],
+    queryFn: () => adminAPI.contentMedia('question', question.id),
+    enabled: question.version > 0,
+  });
+  useEffect(() => setAnswer({}), [question.id, question.type]);
+  return (
+    <QuestionInput
+      question={question}
+      value={answer}
+      onChange={setAnswer}
+      mediaID={media.data?.media.find((asset) => asset.kind !== 'video')?.id}
+    />
   );
 }
 
@@ -539,7 +692,14 @@ export function AdminScenariosPage() {
   const me = useQuery({ queryKey: ['me'], queryFn: authAPI.me, retry: false });
   const scenarios = useQuery({
     queryKey: ['admin-scenarios', committedSearch, status, topic, offset],
-    queryFn: () => adminAPI.listScenarios({ limit: pageSize, offset, status: status as import('./api/admin').ContentStatus | '', topic, search: committedSearch }),
+    queryFn: () =>
+      adminAPI.listScenarios({
+        limit: pageSize,
+        offset,
+        status: status as import('./api/admin').ContentStatus | '',
+        topic,
+        search: committedSearch,
+      }),
     placeholderData: (previous) => previous,
     enabled: me.data?.role === 'admin',
   });
@@ -549,7 +709,9 @@ export function AdminScenariosPage() {
   useEffect(() => {
     if (deepLinkApplied.current || !scenarios.data) return;
     const requestedID = searchParams.get('scenario');
-    const existing = scenarios.data.scenarios.find((scenario) => scenario.id === requestedID);
+    const existing = scenarios.data.scenarios.find(
+      (scenario) => scenario.id === requestedID,
+    );
     if (existing) {
       setItem(existing);
       setEditorOpen(true);
@@ -598,8 +760,10 @@ export function AdminScenariosPage() {
       !item.questionText ||
       !item.explanation ||
       !(item.options?.length ?? 0) ||
-      (item.questionType === 'single_select' && item.correctAnswerIds?.length !== 1) ||
-      (item.questionType === 'multi_select' && (item.correctAnswerIds?.length ?? 0) < 1)
+      (item.questionType === 'single_select' &&
+        item.correctAnswerIds?.length !== 1) ||
+      (item.questionType === 'multi_select' &&
+        (item.correctAnswerIds?.length ?? 0) < 1)
     ) {
       setValidation(
         'Add a title, topic, media asset, question, answer options, correct answer(s), and explanation.',
@@ -615,148 +779,213 @@ export function AdminScenariosPage() {
       action={
         <NewItemButton
           label="New scenario"
-          onClick={() => { setItem(scenarioBlank()); setEditorOpen(true); }}
+          onClick={() => {
+            setItem(scenarioBlank());
+            setEditorOpen(true);
+          }}
         />
       }
     >
       <div className={`mt-6 ${editorOpen ? '' : 'grid gap-6'}`}>
-        {!editorOpen && <section className="admin-card max-h-[75vh] overflow-y-auto p-2">
-          <AdminListControls search={search} onSearch={(value) => { setSearch(value); setOffset(0); }} status={status} onStatus={(value) => { setStatus(value); setOffset(0); }} count={scenarios.data.scenarios.length} offset={offset} pageSize={pageSize} onPrevious={() => setOffset((value) => Math.max(0, value - pageSize))} onNext={() => setOffset((value) => value + pageSize)} />
-          <label className="admin-label px-3 pt-2">Topic<input className="admin-field" value={topic} onChange={(event) => { setTopic(event.target.value); setOffset(0); }} placeholder="Filter by topic ID" /></label>
-          {scenarios.data.scenarios.map((scenario) => (
-            <button
-              type="button"
-              key={scenario.id}
-              onClick={() => {
-                setItem(scenario); setEditorOpen(true);
-                setValidation('');
+        {!editorOpen && (
+          <section className="admin-card max-h-[75vh] overflow-y-auto p-2">
+            <AdminListControls
+              search={search}
+              onSearch={(value) => {
+                setSearch(value);
+                setOffset(0);
               }}
-              className={`mb-1 block w-full rounded-xl p-3 text-left ${item.id === scenario.id ? 'bg-sky ring-1 ring-ocean' : 'hover:bg-slate-50'}`}
-            >
-              <div className="flex gap-2">
-                <strong className="flex-1">{scenario.title}</strong>
-                <StatusBadge status={scenario.status} />
-              </div>
-              <p className="mt-1 text-xs text-slate-500">
-                {scenario.topicId} · v{scenario.version}
-              </p>
-            </button>
-          ))}
-        </section>}
-        {editorOpen && <form onSubmit={submit} className="admin-card space-y-6">
-          <div className="flex items-center justify-between border-b pb-4">
-            <div>
-              <h2 className="text-xl font-bold">
-                {item.version ? 'Edit scenario' : 'Create scenario'}
-              </h2>
-              <p className="mt-1 text-sm text-slate-600">
-                Choose one media asset, author the question, and keep the
-                scenario ready for publishing.
-              </p>
-            </div>
-            {item.version > 0 && <StatusBadge status={item.status} />}
-            {item.topicId && <Link className="admin-secondary-button" to={`/admin/topics/${item.topicId}`}>Back to topic</Link>}
-            <button type="button" className="admin-secondary-button" onClick={() => setEditorOpen(false)}>Back to scenarios</button>
-            <button type="button" className="admin-secondary-button" onClick={() => setPreviewOpen(true)}>Preview</button>
-          </div>
-          <div className="grid gap-4 md:grid-cols-2">
-            <label className="admin-label">
-              Scenario ID
-              <input
-                required
-                disabled={!!item.version}
-                value={item.id}
-                onChange={(e) => setItem({ ...item, id: e.target.value })}
-                className="admin-field"
-              />
-            </label>
-            <label className="admin-label">
-              Topic
-              <TopicSelect
-                value={item.topicId}
-                onChange={(topicId) => setItem({ ...item, topicId })}
-              />
-            </label>
-            <label className="admin-label md:col-span-2">
-              Title
-              <input
-                required
-                value={item.title}
-                onChange={(e) => setItem({ ...item, title: e.target.value })}
-                className="admin-field"
-              />
-            </label>
-            <label className="admin-label">
-              Difficulty
-              <select
-                value={item.difficulty}
-                onChange={(event) =>
-                  setItem({
-                    ...item,
-                    difficulty: event.target
-                      .value as AdminScenario['difficulty'],
-                  })
-                }
-                className="admin-field"
-              >
-                <option value="easy">Easy</option>
-                <option value="medium">Medium</option>
-              </select>
-            </label>
-          </div>
-          <ScenarioEditor value={item} onChange={setItem} />
-          <AdminMediaPicker
-            type="scenario"
-            contentId={item.version ? item.id : ''}
-          />
-          <div className="sticky bottom-3 flex flex-wrap gap-2 rounded-xl border bg-white/95 p-3 shadow-lg backdrop-blur">
-            <button className="admin-primary-button" disabled={save.isPending}>
-              {save.isPending
-                ? 'Saving…'
-                : item.version
-                  ? 'Save changes'
-                  : 'Create draft'}
-            </button>
-            {item.version > 0 && (
-              <>
-                <button
-                  type="button"
-                  onClick={() => transition.mutate('submit-review')}
-                  className="admin-secondary-button"
-                >
-                  Send to review
-                </button>
-                <button
-                  type="button"
-                  onClick={() => transition.mutate('publish')}
-                  className="admin-secondary-button"
-                >
-                  Publish
-                </button>
-                <button
-                  type="button"
-                  onClick={() => transition.mutate('archive')}
-                  className="admin-secondary-button"
-                >
-                  Archive
-                </button>
-                <Link
-                  to={`/admin/scenarios/${item.id}/revisions`}
-                  className="admin-secondary-button"
-                >
-                  Revision history
-                </Link>
-              </>
-            )}
-          </div>
-          {(validation || save.error || transition.error) && (
-            <ErrorState
-              message={validation || 'Scenario could not be saved.'}
+              status={status}
+              onStatus={(value) => {
+                setStatus(value);
+                setOffset(0);
+              }}
+              count={scenarios.data.scenarios.length}
+              offset={offset}
+              pageSize={pageSize}
+              onPrevious={() =>
+                setOffset((value) => Math.max(0, value - pageSize))
+              }
+              onNext={() => setOffset((value) => value + pageSize)}
             />
-          )}
-        </form>}
+            <label className="admin-label px-3 pt-2">
+              Topic
+              <input
+                className="admin-field"
+                value={topic}
+                onChange={(event) => {
+                  setTopic(event.target.value);
+                  setOffset(0);
+                }}
+                placeholder="Filter by topic ID"
+              />
+            </label>
+            {scenarios.data.scenarios.map((scenario) => (
+              <button
+                type="button"
+                key={scenario.id}
+                onClick={() => {
+                  setItem(scenario);
+                  setEditorOpen(true);
+                  setValidation('');
+                }}
+                className={`mb-1 block w-full rounded-xl p-3 text-left ${item.id === scenario.id ? 'bg-sky ring-1 ring-ocean' : 'hover:bg-slate-50'}`}
+              >
+                <div className="flex gap-2">
+                  <strong className="flex-1">{scenario.title}</strong>
+                  <StatusBadge status={scenario.status} />
+                </div>
+                <p className="mt-1 text-xs text-slate-500">
+                  {scenario.topicId} · v{scenario.version}
+                </p>
+              </button>
+            ))}
+          </section>
+        )}
+        {editorOpen && (
+          <form onSubmit={submit} className="admin-card space-y-6">
+            <div className="flex items-center justify-between border-b pb-4">
+              <div>
+                <h2 className="text-xl font-bold">
+                  {item.version ? 'Edit scenario' : 'Create scenario'}
+                </h2>
+                <p className="mt-1 text-sm text-slate-600">
+                  Choose one media asset, author the question, and keep the
+                  scenario ready for publishing.
+                </p>
+              </div>
+              {item.version > 0 && <StatusBadge status={item.status} />}
+              {item.topicId && (
+                <Link
+                  className="admin-secondary-button"
+                  to={`/admin/topics/${item.topicId}`}
+                >
+                  Back to topic
+                </Link>
+              )}
+              <button
+                type="button"
+                className="admin-secondary-button"
+                onClick={() => setEditorOpen(false)}
+              >
+                Back to scenarios
+              </button>
+              <button
+                type="button"
+                className="admin-secondary-button"
+                onClick={() => setPreviewOpen(true)}
+              >
+                Preview
+              </button>
+            </div>
+            <div className="grid gap-4 md:grid-cols-2">
+              <label className="admin-label">
+                Scenario ID
+                <input
+                  required
+                  disabled={!!item.version}
+                  value={item.id}
+                  onChange={(e) => setItem({ ...item, id: e.target.value })}
+                  className="admin-field"
+                />
+              </label>
+              <label className="admin-label">
+                Topic
+                <TopicSelect
+                  value={item.topicId}
+                  onChange={(topicId) => setItem({ ...item, topicId })}
+                />
+              </label>
+              <label className="admin-label md:col-span-2">
+                Title
+                <input
+                  required
+                  value={item.title}
+                  onChange={(e) => setItem({ ...item, title: e.target.value })}
+                  className="admin-field"
+                />
+              </label>
+              <label className="admin-label">
+                Difficulty
+                <select
+                  value={item.difficulty}
+                  onChange={(event) =>
+                    setItem({
+                      ...item,
+                      difficulty: event.target
+                        .value as AdminScenario['difficulty'],
+                    })
+                  }
+                  className="admin-field"
+                >
+                  <option value="easy">Easy</option>
+                  <option value="medium">Medium</option>
+                </select>
+              </label>
+            </div>
+            <ScenarioEditor value={item} onChange={setItem} />
+            <AdminMediaPicker
+              type="scenario"
+              contentId={item.version ? item.id : ''}
+            />
+            <div className="sticky bottom-3 flex flex-wrap gap-2 rounded-xl border bg-white/95 p-3 shadow-lg backdrop-blur">
+              <button
+                className="admin-primary-button"
+                disabled={save.isPending}
+              >
+                {save.isPending
+                  ? 'Saving…'
+                  : item.version
+                    ? 'Save changes'
+                    : 'Create draft'}
+              </button>
+              {item.version > 0 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => transition.mutate('submit-review')}
+                    className="admin-secondary-button"
+                  >
+                    Send to review
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => transition.mutate('publish')}
+                    className="admin-secondary-button"
+                  >
+                    Publish
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => transition.mutate('archive')}
+                    className="admin-secondary-button"
+                  >
+                    Archive
+                  </button>
+                  <Link
+                    to={`/admin/scenarios/${item.id}/revisions`}
+                    className="admin-secondary-button"
+                  >
+                    Revision history
+                  </Link>
+                </>
+              )}
+            </div>
+            {(validation || save.error || transition.error) && (
+              <ErrorState
+                message={validation || 'Scenario could not be saved.'}
+              />
+            )}
+          </form>
+        )}
       </div>
-      {previewOpen && <AdminFullscreenPreview title={item.title || 'Untitled scenario'} content={item.questionText || item.description || ''} onClose={() => setPreviewOpen(false)} />}
+      {previewOpen && (
+        <AdminFullscreenPreview
+          title={item.title || 'Untitled scenario'}
+          content={item.questionText || item.description || ''}
+          onClose={() => setPreviewOpen(false)}
+        />
+      )}
     </AdminLayout>
   );
 }

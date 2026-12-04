@@ -15,7 +15,13 @@ export interface AdminDashboard {
   completedQuizzes: number;
   completedExams: number;
   examPassRate: number;
-  recentContent: Array<{type:string;id:string;title:string;status:string;updatedAt:string}>;
+  recentContent: Array<{
+    type: string;
+    id: string;
+    title: string;
+    status: string;
+    updatedAt: string;
+  }>;
 }
 export interface FeatureFlag {
   key: string;
@@ -24,7 +30,17 @@ export interface FeatureFlag {
   enabled: boolean;
   updatedAt: string;
 }
-export interface QuestionReport { id:string; questionId:string; questionText:string; userId:string; category:string; description?:string; status:'open'|'in_review'|'resolved'|'dismissed'; createdAt:string; updatedAt:string }
+export interface QuestionReport {
+  id: string;
+  questionId: string;
+  questionText: string;
+  userId: string;
+  category: string;
+  description?: string;
+  status: 'open' | 'in_review' | 'resolved' | 'dismissed';
+  createdAt: string;
+  updatedAt: string;
+}
 export type ContentStatus = 'draft' | 'in_review' | 'published' | 'archived';
 export interface AdminTopic {
   id: string;
@@ -152,11 +168,13 @@ export interface AdminLessonQuiz {
   questions: Array<{
     id: string;
     text: string;
-    type: 'single_select' | 'multi_select';
+    type: import('./types').QuestionType | 'single_select' | 'multi_select';
     options: Array<{ id: string; text: string; correct: boolean }>;
     explanation: string;
     mediaId?: string;
     sourceQuestionId?: string;
+    interaction?: import('./types').QuestionInteraction;
+    correctAnswer?: import('./types').CorrectQuestionAnswer;
   }>;
 }
 export interface AdminLessonQuizRevision {
@@ -214,9 +232,9 @@ const transition = (
 
 export const adminAPI = {
   featureFlags: () =>
-    request<{ featureFlags: FeatureFlag[] }>('/api/v1/admin/feature-flags').then(
-      (response) => response.featureFlags,
-    ),
+    request<{ featureFlags: FeatureFlag[] }>(
+      '/api/v1/admin/feature-flags',
+    ).then((response) => response.featureFlags),
   updateFeatureFlag: (key: string, enabled: boolean) =>
     request<FeatureFlag>(`/api/v1/admin/feature-flags/${key}`, {
       method: 'PATCH',
@@ -239,9 +257,20 @@ export const adminAPI = {
       body: JSON.stringify({ version }),
     }),
   dashboard: () => request<AdminDashboard>('/api/v1/admin/dashboard'),
-  analytics: () => request<{mostMissedQuestions:Array<{questionId:string;misses:number}>;lowestScoringTopics:Array<{topicId:string;averageScore:number}>}>('/api/v1/admin/analytics'),
-  questionReports: (limit=25,offset=0) => request<{reports:QuestionReport[]}>(`/api/v1/admin/question-reports?limit=${limit}&offset=${offset}`).then(value=>value.reports),
-  updateQuestionReport: (id:string,status:QuestionReport['status']) => request<QuestionReport>(`/api/v1/admin/question-reports/${id}`,{method:'PATCH',body:JSON.stringify({status})}),
+  analytics: () =>
+    request<{
+      mostMissedQuestions: Array<{ questionId: string; misses: number }>;
+      lowestScoringTopics: Array<{ topicId: string; averageScore: number }>;
+    }>('/api/v1/admin/analytics'),
+  questionReports: (limit = 25, offset = 0) =>
+    request<{ reports: QuestionReport[] }>(
+      `/api/v1/admin/question-reports?limit=${limit}&offset=${offset}`,
+    ).then((value) => value.reports),
+  updateQuestionReport: (id: string, status: QuestionReport['status']) =>
+    request<QuestionReport>(`/api/v1/admin/question-reports/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ status }),
+    }),
   media: (
     options: { search?: string; kind?: string; status?: string } = {},
   ) => {
@@ -271,7 +300,9 @@ export const adminAPI = {
     }),
   topics: () => request<{ topics: AdminTopic[] }>('/api/v1/admin/topics'),
   listTopics: (options: AdminListOptions = {}) =>
-    request<{ topics: AdminTopic[] }>(`/api/v1/admin/topics${adminListQuery(options)}`),
+    request<{ topics: AdminTopic[] }>(
+      `/api/v1/admin/topics${adminListQuery(options)}`,
+    ),
   createTopic: (value: AdminTopic) =>
     request<AdminTopic>('/api/v1/admin/topics', {
       method: 'POST',
@@ -289,7 +320,9 @@ export const adminAPI = {
     request<{ revisions: Revision[] }>(`/api/v1/admin/${type}/${id}/revisions`),
   lessons: () => request<{ lessons: AdminLesson[] }>('/api/v1/admin/lessons'),
   listLessons: (options: AdminListOptions = {}) =>
-    request<{ lessons: AdminLesson[] }>(`/api/v1/admin/lessons${adminListQuery(options)}`),
+    request<{ lessons: AdminLesson[] }>(
+      `/api/v1/admin/lessons${adminListQuery(options)}`,
+    ),
   createLesson: (value: AdminLesson) =>
     request<AdminLesson>('/api/v1/admin/lessons', {
       method: 'POST',
@@ -300,11 +333,21 @@ export const adminAPI = {
       method: 'PATCH',
       body: JSON.stringify(value),
     }),
-  lessonPracticeQuestions: (lessonID: string) => request<{ ids: string[] }>(`/api/v1/admin/lessons/${lessonID}/practice-questions`).then((value) => value.ids),
-  setLessonPracticeQuestions: (lessonID: string, ids: string[]) => request<void>(`/api/v1/admin/lessons/${lessonID}/practice-questions`, { method: 'PUT', body: JSON.stringify({ ids }) }),
-  questions: () => request<{ questions: AdminQuestion[] }>('/api/v1/admin/questions'),
+  lessonPracticeQuestions: (lessonID: string) =>
+    request<{ ids: string[] }>(
+      `/api/v1/admin/lessons/${lessonID}/practice-questions`,
+    ).then((value) => value.ids),
+  setLessonPracticeQuestions: (lessonID: string, ids: string[]) =>
+    request<void>(`/api/v1/admin/lessons/${lessonID}/practice-questions`, {
+      method: 'PUT',
+      body: JSON.stringify({ ids }),
+    }),
+  questions: () =>
+    request<{ questions: AdminQuestion[] }>('/api/v1/admin/questions'),
   listQuestions: (options: AdminListOptions = {}) =>
-    request<{ questions: AdminQuestion[] }>(`/api/v1/admin/questions${adminListQuery(options)}`),
+    request<{ questions: AdminQuestion[] }>(
+      `/api/v1/admin/questions${adminListQuery(options)}`,
+    ),
   createQuestion: (value: AdminQuestion) =>
     request<AdminQuestion>('/api/v1/admin/questions', {
       method: 'POST',
@@ -315,9 +358,12 @@ export const adminAPI = {
       method: 'PATCH',
       body: JSON.stringify(value),
     }),
-  scenarios: () => request<{ scenarios: AdminScenario[] }>('/api/v1/admin/scenarios'),
+  scenarios: () =>
+    request<{ scenarios: AdminScenario[] }>('/api/v1/admin/scenarios'),
   listScenarios: (options: AdminListOptions = {}) =>
-    request<{ scenarios: AdminScenario[] }>(`/api/v1/admin/scenarios${adminListQuery(options)}`),
+    request<{ scenarios: AdminScenario[] }>(
+      `/api/v1/admin/scenarios${adminListQuery(options)}`,
+    ),
   createScenario: (value: AdminScenario) =>
     request<AdminScenario>('/api/v1/admin/scenarios', {
       method: 'POST',

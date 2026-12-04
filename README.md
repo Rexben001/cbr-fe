@@ -84,6 +84,24 @@ continues validating and scoring that structure.
 
 The lesson WYSIWYG toolbar includes **Insert quiz**. It creates a separate,
 structured lesson quiz and inserts a stable `[[lesson-quiz:...]]` reference at
-the cursor. Learners answer accessible single-select or multi-select questions
-in place; backend scoring returns feedback, explanations, and a retryable
-score. These quizzes remain independent from practice and mock exams.
+the cursor. Learners answer all seven supported formats in place: single
+choice, multiple choice, yes/no, numeric keypad, hotspot, single-marker drag,
+and ordered-marker placement. Backend scoring returns feedback, explanations,
+and a retryable score. These quizzes remain independent from practice and mock
+exams.
+
+## Shared question renderer
+
+`src/question-input.tsx` renders the same structured model in practice, topic
+quizzes, embedded lesson quizzes, mock exams, exam review, and admin preview.
+Hotspot coordinates and drop zones scale with the source image. Drag questions
+also provide tap-to-place controls; hotspot selection supports pointer and
+arrow-key positioning. Active mock-exam answers are saved to PostgreSQL and
+restored when learners revisit a question. Correct answers appear only after a
+practice submission or in completed exam review.
+
+`src/admin-question-interaction.tsx` provides visual rectangle, circle, and
+polygon editing with move, resize, vertex, delete, undo, redo, and keyboard
+nudge controls. Admins attach uploaded or reusable library media through the
+existing question media picker. Interactive image questions cannot be
+published without an available image or GIF.

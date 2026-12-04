@@ -10,7 +10,7 @@ import {
 import { learningAPI } from './api/learning';
 import { authAPI } from './api/auth';
 import { APIError } from './api/client';
-import type { QuizResult, QuizView } from './api/types';
+import type { QuestionAnswer, QuizResult, QuizView } from './api/types';
 import { BackLink, ErrorState, Loading, PrimaryLink } from './components';
 import { LessonRenderer } from './lesson-blocks';
 import { LearnerMedia } from './media';
@@ -20,6 +20,7 @@ import { HighlightableLesson } from './lesson-highlights';
 import { RoadmapPage } from './learning-roadmap';
 import { TrafficSign, referencedTrafficSignCodes } from './traffic-sign';
 import { useNotifications } from './notifications';
+import { answerIsComplete, QuestionInput } from './question-input';
 
 const quizKey = (id: string) => `roadready.quiz.${id}`;
 const resultKey = (id: string) => `roadready.result.${id}`;
@@ -82,11 +83,21 @@ export function TopicPage() {
                 to={`/lessons/${lesson.id}`}
                 className={`flex items-center gap-4 rounded-2xl border p-4 transition hover:border-teal-300 ${completed ? 'border-emerald-300 bg-emerald-50' : 'bg-white'}`}
               >
-                <span className={`grid h-8 w-8 place-items-center rounded-full font-bold ${completed ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-600'}`}>
-                  {completed ? <CheckCircle2 size={18} aria-hidden="true" /> : index + 1}
+                <span
+                  className={`grid h-8 w-8 place-items-center rounded-full font-bold ${completed ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-600'}`}
+                >
+                  {completed ? (
+                    <CheckCircle2 size={18} aria-hidden="true" />
+                  ) : (
+                    index + 1
+                  )}
                 </span>
-                <span className="min-w-0 flex-1 break-words font-semibold">{lesson.title}</span>
-                <span className={`ml-auto text-sm font-bold ${completed ? 'text-emerald-800' : 'text-ocean'}`}>
+                <span className="min-w-0 flex-1 break-words font-semibold">
+                  {lesson.title}
+                </span>
+                <span
+                  className={`ml-auto text-sm font-bold ${completed ? 'text-emerald-800' : 'text-ocean'}`}
+                >
                   {completed ? 'Completed' : 'Read →'}
                 </span>
               </Link>
@@ -217,7 +228,8 @@ export function LessonPage() {
   const nextLesson =
     lessonIndex >= 0 ? topicLessons.data?.[lessonIndex + 1] : undefined;
   const topic = topics.data?.find((item) => item.id === lesson.topicId);
-  const topicIndex = topics.data?.findIndex((item) => item.id === lesson.topicId) ?? -1;
+  const topicIndex =
+    topics.data?.findIndex((item) => item.id === lesson.topicId) ?? -1;
   const nextTopic = topicIndex >= 0 ? topics.data?.[topicIndex + 1] : undefined;
   const pathByLesson = new Map(
     (learningPath.data ?? []).map((item) => [item.id, item]),
@@ -302,9 +314,9 @@ export function LessonPage() {
               ? 'Lesson completed'
               : complete.data
                 ? 'Lesson completed +10 XP'
-              : lessonQuestions.data?.length && !practicePassed
-                ? 'Pass practice to complete'
-                : 'Mark lesson complete'}
+                : lessonQuestions.data?.length && !practicePassed
+                  ? 'Pass practice to complete'
+                  : 'Mark lesson complete'}
           </button>
         </div>
         {(previousLesson || nextLesson) && (
@@ -359,12 +371,15 @@ export function LessonPage() {
               />
             </div>
             {learningPath.isPending || checkpointStatus.isPending ? (
-              <p className="mt-4 text-sm text-slate-600">Checking topic progress…</p>
+              <p className="mt-4 text-sm text-slate-600">
+                Checking topic progress…
+              </p>
             ) : incompleteLessons.length > 0 ? (
               <div className="mt-5">
                 <p className="text-sm text-slate-700">
                   Complete the remaining {incompleteLessons.length}{' '}
-                  {incompleteLessons.length === 1 ? 'lesson' : 'lessons'} before the checkpoint.
+                  {incompleteLessons.length === 1 ? 'lesson' : 'lessons'} before
+                  the checkpoint.
                 </p>
                 <Link
                   to={`/lessons/${incompleteLessons[0].id}`}
@@ -389,9 +404,14 @@ export function LessonPage() {
               <div className="mt-5 rounded-xl border border-amber-300 bg-white p-4">
                 <p className="font-semibold">Checkpoint not available yet</p>
                 <p className="mt-1 text-sm text-slate-600">
-                  This topic has {checkpointStatus.data?.questionCount ?? 0} eligible questions; five are required. Your lesson progress is saved.
+                  This topic has {checkpointStatus.data?.questionCount ?? 0}{' '}
+                  eligible questions; five are required. Your lesson progress is
+                  saved.
                 </p>
-                <Link className="mt-3 inline-flex font-bold text-ocean" to="/roadmap">
+                <Link
+                  className="mt-3 inline-flex font-bold text-ocean"
+                  to="/roadmap"
+                >
                   Return to roadmap
                 </Link>
               </div>
@@ -400,13 +420,20 @@ export function LessonPage() {
                 {checkpointStatus.data?.attempted && (
                   <div className="mb-4 rounded-xl bg-white p-4">
                     <p className="font-semibold text-coral">
-                      Latest score: {checkpointStatus.data.latestScore}% — {checkpointStatus.data.passingScore}% required
+                      Latest score: {checkpointStatus.data.latestScore}% —{' '}
+                      {checkpointStatus.data.passingScore}% required
                     </p>
                     <div className="mt-3 flex flex-wrap gap-3">
-                      <Link className="font-bold text-ocean" to="/practice/revision">
+                      <Link
+                        className="font-bold text-ocean"
+                        to="/practice/revision"
+                      >
                         Review mistakes
                       </Link>
-                      <Link className="font-bold text-ocean" to={`/topics/${lesson.topicId}/checkpoint`}>
+                      <Link
+                        className="font-bold text-ocean"
+                        to={`/topics/${lesson.topicId}/checkpoint`}
+                      >
                         Retry test
                       </Link>
                     </div>
@@ -487,12 +514,12 @@ export function PracticePage() {
 
 function QuestionCard({
   question,
-  selected,
-  onSelect,
+  answer,
+  onChange,
 }: {
   question: import('./api/types').QuestionView;
-  selected?: string;
-  onSelect: (id: string) => void;
+  answer?: QuestionAnswer;
+  onChange: (answer: QuestionAnswer) => void;
 }) {
   const signCodes = referencedTrafficSignCodes(question.text);
   return (
@@ -516,19 +543,10 @@ function QuestionCard({
           ))}
         </div>
       )}
-      <LearnerMedia type="question" contentId={question.id} />
-      <div className="mt-4 space-y-2">
-        {question.options.map((option) => (
-          <button
-            key={option.id}
-            type="button"
-            onClick={() => onSelect(option.id)}
-            className={`w-full rounded-xl border p-3 text-left transition ${selected === option.id ? 'border-ocean bg-sky' : 'hover:border-teal-300'}`}
-          >
-            {option.text}
-          </button>
-        ))}
-      </div>
+      {!['hotspot', 'drag_single', 'drag_order'].includes(
+        question.type ?? '',
+      ) && <LearnerMedia type="question" contentId={question.id} />}
+      <QuestionInput question={question} value={answer} onChange={onChange} />
     </div>
   );
 }
@@ -603,14 +621,14 @@ export function QuizPage() {
   const quiz = JSON.parse(
     sessionStorage.getItem(quizKey(quizId)) ?? 'null',
   ) as QuizView | null;
-  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [answers, setAnswers] = useState<Record<string, QuestionAnswer>>({});
   const submit = useMutation({
     mutationFn: () =>
       learningAPI.submitQuiz(
         quizId,
-        Object.entries(answers).map(([questionId, answerId]) => ({
+        Object.entries(answers).map(([questionId, answer]) => ({
           questionId,
-          answerId,
+          ...answer,
         })),
       ),
     onSuccess: (result) => {
@@ -623,7 +641,9 @@ export function QuizPage() {
     return (
       <ErrorState message="This quiz is no longer in this browser. Start a new quiz from the topic page." />
     );
-  const current = Object.keys(answers).length;
+  const current = quiz.questions.filter((question) =>
+    answerIsComplete(question, answers[question.id]),
+  ).length;
   return (
     <>
       <div className="mb-5 flex items-center justify-between">
@@ -645,9 +665,9 @@ export function QuizPage() {
             </p>
             <QuestionCard
               question={question}
-              selected={answers[question.id]}
-              onSelect={(optionID) =>
-                setAnswers({ ...answers, [question.id]: optionID })
+              answer={answers[question.id]}
+              onChange={(answer) =>
+                setAnswers({ ...answers, [question.id]: answer })
               }
             />
           </div>

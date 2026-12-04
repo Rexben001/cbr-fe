@@ -7,7 +7,7 @@ import { ErrorState } from './components';
 import { LearnerMedia } from './media';
 import { RichTextContent } from './rich-text';
 import { useNotifications } from './notifications';
-import { answerIsEmpty, QuestionInput } from './question-input';
+import { answerIsComplete, QuestionInput } from './question-input';
 
 interface PracticeState {
   index: number;
@@ -285,7 +285,7 @@ export function PracticeSession({
           <button
             type="button"
             className="rounded-xl bg-ocean px-5 py-3 font-bold text-white disabled:opacity-50"
-            disabled={answerIsEmpty(selected) || answer.isPending}
+            disabled={!answerIsComplete(question, selected) || answer.isPending}
             onClick={() => answer.mutate()}
           >
             {answer.isPending ? 'Checking…' : 'Check answer'}
