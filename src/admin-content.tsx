@@ -32,11 +32,12 @@ const questionBlank = (): AdminQuestion => ({
   id: '',
   topicId: '',
   text: '',
+  textEn: '',
   difficulty: 'easy',
   type: 'single_choice',
   options: [
-    { id: 'a', text: '' },
-    { id: 'b', text: '' },
+    { id: 'a', text: '', textEn: '' },
+    { id: 'b', text: '', textEn: '' },
   ],
   correctAnswerId: 'a',
   correctAnswerIds: ['a'],
@@ -44,6 +45,14 @@ const questionBlank = (): AdminQuestion => ({
   correctAnswer: { answerIds: ['a'] },
   explanationNl: '',
   explanationEn: '',
+  learningObjective: '',
+  sourceUrl: '',
+  legalArticle: '',
+  lastVerifiedAt: '',
+  variantGroup: '',
+  examEligible: false,
+  lessonIds: [],
+  mediaIds: [],
   status: 'draft',
   version: 0,
   sourceReference: '',
@@ -110,9 +119,17 @@ export function AdminQuestionsPage() {
   const [searchParams] = useSearchParams();
   const [search, setSearch] = useState(searchParams.get('search') ?? '');
   const committedSearch = useDebouncedValue(search);
-  const [status, setStatus] = useState('');
+  const [status, setStatus] = useState(searchParams.get('status') ?? '');
   const [topic, setTopic] = useState(searchParams.get('topic') ?? '');
+  const [questionType, setQuestionType] = useState(
+    searchParams.get('type') ?? '',
+  );
+  const [difficulty, setDifficulty] = useState(
+    searchParams.get('difficulty') ?? '',
+  );
+  const [quality, setQuality] = useState(searchParams.get('quality') ?? '');
   const [offset, setOffset] = useState(0);
+  const [selected, setSelected] = useState<string[]>([]);
   const [editorOpen, setEditorOpen] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(false);
   const me = useQuery({ queryKey: ['me'], queryFn: authAPI.me, retry: false });
@@ -122,7 +139,16 @@ export function AdminQuestionsPage() {
     enabled: me.data?.role === 'admin',
   });
   const questions = useQuery({
-    queryKey: ['admin-questions', committedSearch, status, topic, offset],
+    queryKey: [
+      'admin-questions',
+      committedSearch,
+      status,
+      topic,
+      questionType,
+      difficulty,
+      quality,
+      offset,
+    ],
     queryFn: () =>
       adminAPI.listQuestions({
         limit: pageSize,
@@ -130,6 +156,9 @@ export function AdminQuestionsPage() {
         status: status as import('./api/admin').ContentStatus | '',
         topic,
         search: committedSearch,
+        type: questionType as import('./api/types').QuestionType | '',
+        difficulty: difficulty as AdminQuestion['difficulty'] | '',
+        quality: quality as 'translation' | 'asset' | 'error' | '',
       }),
     placeholderData: (previous) => previous,
     enabled: me.data?.role === 'admin',
@@ -175,6 +204,20 @@ export function AdminQuestionsPage() {
         version: value.version + 1,
       }));
     },
+  });
+  const bulkTransition = useMutation({
+    mutationFn: (nextStatus: 'in_review' | 'published' | 'archived') =>
+      adminAPI.bulkQuestionStatus(selected, nextStatus),
+    onSuccess: () => {
+      setSelected([]);
+      client.invalidateQueries({ queryKey: ['admin-questions'] });
+      client.invalidateQueries({ queryKey: ['question-bank-dashboard'] });
+    },
+  });
+  const qualityReport = useQuery({
+    queryKey: ['admin-question-validation', item.id, item.version],
+    queryFn: () => adminAPI.questionValidation(item.id),
+    enabled: editorOpen && item.version > 0,
   });
   if (me.isPending || questions.isPending || topics.isPending)
     return <Loading />;
@@ -272,27 +315,143 @@ export function AdminQuestionsPage() {
                 ))}
               </select>
             </label>
-            {questions.data.questions.map((question) => (
-              <button
-                type="button"
-                key={question.id}
-                onClick={() => {
-                  setItem(question);
-                  setEditorOpen(true);
-                }}
-                className={`mb-1 block w-full rounded-xl p-3 text-left ${item.id === question.id ? 'bg-sky ring-1 ring-ocean' : 'hover:bg-slate-50'}`}
+            <div className="grid gap-2 px-3 pb-3 sm:grid-cols-2">
+              <label className="admin-label">
+                Type
+                <select
+                  className="admin-field"
+                  value={questionType}
+                  onChange={(event) => {
+                    setQuestionType(event.target.value);
+                    setOffset(0);
+                  }}
+                >
+                  <option value="">All types</option>
+                  <option value="single_choice">Single choice</option>
+                  <option value="multiple_choice">Multiple choice</option>
+                  <option value="boolean">Yes / no</option>
+                  <option value="numeric_input">Numeric input</option>
+                  <option value="hotspot">Hotspot</option>
+                  <option value="drag_single">Single drag</option>
+                  <option value="drag_order">Drag order</option>
+                </select>
+              </label>
+              <label className="admin-label">
+                Difficulty
+                <select
+                  className="admin-field"
+                  value={difficulty}
+                  onChange={(event) => {
+                    setDifficulty(event.target.value);
+                    setOffset(0);
+                  }}
+                >
+                  <option value="">All difficulties</option>
+                  <option value="easy">Easy</option>
+                  <option value="medium">Medium</option>
+                  <option value="hard">Hard</option>
+                </select>
+              </label>
+              <label className="admin-label sm:col-span-2">
+                Quality signal
+                <select
+                  className="admin-field"
+                  value={quality}
+                  onChange={(event) => {
+                    setQuality(event.target.value);
+                    setOffset(0);
+                  }}
+                >
+                  <option value="">All quality states</option>
+                  <option value="error">Critical signals</option>
+                  <option value="translation">Missing translations</option>
+                  <option value="asset">Missing interactive assets</option>
+                </select>
+              </label>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 border-y px-3 py-3">
+              <Link
+                className="admin-secondary-button"
+                to="/admin/question-bank"
               >
-                <div className="flex gap-2">
-                  <strong className="line-clamp-2 flex-1">
-                    {question.text.replace(/[#*_]/g, '')}
-                  </strong>
-                  <StatusBadge status={question.status} />
-                </div>
-                <p className="mt-1 text-xs text-slate-500">
-                  {question.topicId} · v{question.version}
-                </p>
-              </button>
+                Quality dashboard
+              </Link>
+              <span className="text-xs text-slate-500">
+                {selected.length} selected
+              </span>
+              {selected.length > 0 && (
+                <>
+                  <button
+                    type="button"
+                    className="admin-secondary-button"
+                    disabled={bulkTransition.isPending}
+                    onClick={() => bulkTransition.mutate('in_review')}
+                  >
+                    Send to review
+                  </button>
+                  <button
+                    type="button"
+                    className="admin-secondary-button"
+                    disabled={bulkTransition.isPending}
+                    onClick={() => bulkTransition.mutate('published')}
+                  >
+                    Publish
+                  </button>
+                  <button
+                    type="button"
+                    className="admin-secondary-button"
+                    disabled={bulkTransition.isPending}
+                    onClick={() => bulkTransition.mutate('archived')}
+                  >
+                    Archive
+                  </button>
+                </>
+              )}
+            </div>
+            {questions.data.questions.map((question) => (
+              <div
+                key={question.id}
+                className={`mb-1 flex items-start gap-3 rounded-xl p-3 ${item.id === question.id ? 'bg-sky ring-1 ring-ocean' : 'hover:bg-slate-50'}`}
+              >
+                <input
+                  type="checkbox"
+                  className="mt-1"
+                  aria-label={`Select ${question.id}`}
+                  checked={selected.includes(question.id)}
+                  onChange={() =>
+                    setSelected((current) =>
+                      current.includes(question.id)
+                        ? current.filter((id) => id !== question.id)
+                        : [...current, question.id],
+                    )
+                  }
+                />
+                <button
+                  type="button"
+                  className="min-w-0 flex-1 text-left"
+                  onClick={() => {
+                    setItem(question);
+                    setEditorOpen(true);
+                  }}
+                >
+                  <span className="flex gap-2">
+                    <strong className="line-clamp-2 flex-1">
+                      {question.text.replace(/[#*_]/g, '')}
+                    </strong>
+                    <StatusBadge status={question.status} />
+                  </span>
+                  <span className="mt-1 block text-xs text-slate-500">
+                    {question.topicId} · {question.type.replaceAll('_', ' ')} ·{' '}
+                    {question.difficulty} · v{question.version}
+                  </span>
+                </button>
+              </div>
             ))}
+            {bulkTransition.error && (
+              <div className="p-3">
+                <ErrorState message={bulkTransition.error.message} />
+              </div>
+            )}
             {!questions.data.questions.length && (
               <p className="p-6 text-center text-sm text-slate-500">
                 No questions match these filters.
@@ -368,6 +527,7 @@ export function AdminQuestionsPage() {
                 >
                   <option value="easy">Easy</option>
                   <option value="medium">Medium</option>
+                  <option value="hard">Hard</option>
                 </select>
               </label>
               <label className="admin-label">
@@ -403,14 +563,92 @@ export function AdminQuestionsPage() {
                   className="admin-field"
                 />
               </label>
+              <label className="admin-label">
+                Source URL
+                <input
+                  type="url"
+                  value={item.sourceUrl}
+                  onChange={(e) =>
+                    setItem({ ...item, sourceUrl: e.target.value })
+                  }
+                  className="admin-field"
+                  placeholder="https://wetten.overheid.nl/…"
+                />
+              </label>
+              <label className="admin-label">
+                Legal article
+                <input
+                  value={item.legalArticle}
+                  onChange={(e) =>
+                    setItem({ ...item, legalArticle: e.target.value })
+                  }
+                  className="admin-field"
+                  placeholder="RVV 1990, article …"
+                />
+              </label>
+              <label className="admin-label">
+                Last verified
+                <input
+                  type="date"
+                  value={item.lastVerifiedAt ?? ''}
+                  onChange={(e) =>
+                    setItem({ ...item, lastVerifiedAt: e.target.value })
+                  }
+                  className="admin-field"
+                />
+              </label>
+              <label className="admin-label">
+                Variant group
+                <input
+                  value={item.variantGroup}
+                  onChange={(e) =>
+                    setItem({ ...item, variantGroup: e.target.value })
+                  }
+                  className="admin-field"
+                  placeholder="priority-junction-v1"
+                />
+              </label>
+              <label className="admin-label md:col-span-2">
+                Learning objective
+                <input
+                  value={item.learningObjective}
+                  onChange={(e) =>
+                    setItem({ ...item, learningObjective: e.target.value })
+                  }
+                  className="admin-field"
+                />
+              </label>
+              <label className="flex items-center gap-2 text-sm font-semibold">
+                <input
+                  type="checkbox"
+                  checked={item.examEligible}
+                  onChange={(e) =>
+                    setItem({ ...item, examEligible: e.target.checked })
+                  }
+                />
+                Eligible for mock exams
+              </label>
             </div>
             <div>
-              <label className="admin-label mb-1">Question prompt</label>
+              <label className="admin-label mb-1">
+                Question prompt — Dutch
+              </label>
               <RichTextEditor
-                label="Question prompt"
+                label="Dutch question prompt"
                 minHeight="8rem"
                 value={item.text}
                 onChange={(text) => setItem({ ...item, text })}
+              />
+            </div>
+            <div>
+              <label className="admin-label mb-1">
+                Question prompt — English
+              </label>
+              <RichTextEditor
+                label="English question prompt"
+                minHeight="8rem"
+                value={item.textEn}
+                onChange={(textEn) => setItem({ ...item, textEn })}
               />
             </div>
             {['single_choice', 'multiple_choice', 'boolean'].includes(
@@ -434,6 +672,7 @@ export function AdminQuestionsPage() {
                           {
                             id: `option_${crypto.randomUUID().slice(0, 8)}`,
                             text: '',
+                            textEn: '',
                           },
                         ],
                       })
@@ -498,22 +737,40 @@ export function AdminQuestionsPage() {
                           checked={isCorrect}
                           onChange={toggleCorrect}
                         />
-                        <input
-                          required
-                          value={option.text}
-                          onChange={(e) =>
-                            setItem({
-                              ...item,
-                              options: item.options.map((value, position) =>
-                                position === index
-                                  ? { ...value, text: e.target.value }
-                                  : value,
-                              ),
-                            })
-                          }
-                          placeholder={`Option ${index + 1}`}
-                          className="min-w-0 flex-1 outline-none"
-                        />
+                        <span className="grid min-w-0 flex-1 gap-2 md:grid-cols-2">
+                          <input
+                            required
+                            value={option.text}
+                            onChange={(e) =>
+                              setItem({
+                                ...item,
+                                options: item.options.map((value, position) =>
+                                  position === index
+                                    ? { ...value, text: e.target.value }
+                                    : value,
+                                ),
+                              })
+                            }
+                            placeholder={`Dutch option ${index + 1}`}
+                            className="min-w-0 rounded-lg border px-3 py-2 outline-none"
+                          />
+                          <input
+                            required
+                            value={option.textEn ?? ''}
+                            onChange={(e) =>
+                              setItem({
+                                ...item,
+                                options: item.options.map((value, position) =>
+                                  position === index
+                                    ? { ...value, textEn: e.target.value }
+                                    : value,
+                                ),
+                              })
+                            }
+                            placeholder={`English option ${index + 1}`}
+                            className="min-w-0 rounded-lg border px-3 py-2 outline-none"
+                          />
+                        </span>
                         <button
                           type="button"
                           aria-label={`Remove option ${index + 1}`}
@@ -568,13 +825,28 @@ export function AdminQuestionsPage() {
               onChange={setItem}
             />
             <div>
-              <label className="admin-label mb-1">Answer explanation</label>
+              <label className="admin-label mb-1">
+                Answer explanation — Dutch
+              </label>
               <RichTextEditor
                 label="Question answer explanation"
                 minHeight="8rem"
                 value={item.explanationNl}
                 onChange={(explanationNl) =>
                   setItem({ ...item, explanationNl })
+                }
+              />
+            </div>
+            <div>
+              <label className="admin-label mb-1">
+                Answer explanation — English
+              </label>
+              <RichTextEditor
+                label="English answer explanation"
+                minHeight="8rem"
+                value={item.explanationEn}
+                onChange={(explanationEn) =>
+                  setItem({ ...item, explanationEn })
                 }
               />
             </div>
@@ -593,6 +865,44 @@ export function AdminQuestionsPage() {
               type="question"
               contentId={item.version ? item.id : ''}
             />
+            {item.version > 0 && (
+              <section className="rounded-xl border border-slate-200 p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h3 className="font-bold">Quality assurance</h3>
+                    <p className="text-sm text-slate-600">
+                      Critical errors must be resolved before publication.
+                    </p>
+                  </div>
+                  {qualityReport.data && (
+                    <span className="text-sm font-semibold">
+                      {qualityReport.data.errors} errors ·{' '}
+                      {qualityReport.data.warnings} warnings
+                    </span>
+                  )}
+                </div>
+                {qualityReport.isPending && (
+                  <p className="mt-3 text-sm text-slate-500">Validating…</p>
+                )}
+                {qualityReport.data?.issues.length ? (
+                  <ul className="mt-3 space-y-2">
+                    {qualityReport.data.issues.map((issue, index) => (
+                      <li
+                        key={`${issue.code}-${index}`}
+                        className={`rounded-lg p-3 text-sm ${issue.severity === 'error' ? 'bg-red-50 text-red-900' : 'bg-amber-50 text-amber-900'}`}
+                      >
+                        <strong>{issue.field || issue.code}:</strong>{' '}
+                        {issue.message}
+                      </li>
+                    ))}
+                  </ul>
+                ) : qualityReport.data ? (
+                  <p className="mt-3 text-sm font-semibold text-emerald-700">
+                    No quality issues found.
+                  </p>
+                ) : null}
+              </section>
+            )}
             <div className="flex flex-wrap gap-2">
               <button
                 className="admin-primary-button"

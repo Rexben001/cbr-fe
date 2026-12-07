@@ -8,6 +8,7 @@ import {
   useState,
   type PropsWithChildren,
 } from 'react';
+import { useTranslation } from './i18n';
 
 export type NotificationKind = 'success' | 'error' | 'warning' | 'info';
 type Notice = {
@@ -24,6 +25,7 @@ type Notify = (
 const NotificationContext = createContext<Notify>(() => undefined);
 
 export function NotificationProvider({ children }: PropsWithChildren) {
+  const { t } = useTranslation();
   const [notices, setNotices] = useState<Notice[]>([]);
   const sequence = useRef(0);
   const notify = useCallback<Notify>((kind, message, options) => {
@@ -48,7 +50,7 @@ export function NotificationProvider({ children }: PropsWithChildren) {
       <div
         className="pointer-events-none fixed inset-x-3 top-3 z-[100] flex flex-col items-end gap-2 sm:inset-x-auto sm:right-5 sm:top-5 sm:w-96"
         role="region"
-        aria-label="Notifications"
+        aria-label={t('notifications.region')}
       >
         {notices.map((notice) => (
           <div
@@ -79,7 +81,7 @@ export function NotificationProvider({ children }: PropsWithChildren) {
                   current.filter((item) => item.id !== notice.id),
                 )
               }
-              aria-label="Dismiss notification"
+              aria-label={t('notifications.dismiss')}
               className="rounded p-1 hover:bg-black/10"
             >
               <X size={16} />

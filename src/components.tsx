@@ -30,6 +30,7 @@ import { authAPI, type Learner } from './api/auth';
 import { useFeatureFlags } from './use-feature-flags';
 import type { FeatureKey } from './api/features';
 import { BrandLogo } from './brand';
+import { useTranslation } from './i18n';
 
 export function Shell({ children }: PropsWithChildren) {
   const queryClient = useQueryClient();
@@ -101,25 +102,25 @@ export function Shell({ children }: PropsWithChildren) {
 const primaryNav = [
   {
     to: '/',
-    label: 'Learn',
+    labelKey: 'nav.learn',
     icon: Home,
     features: ['learning_roadmap'] as FeatureKey[],
   },
   {
     to: '/practice',
-    label: 'Practice',
+    labelKey: 'nav.practice',
     icon: Target,
     features: ['practice_hub'] as FeatureKey[],
   },
   {
     to: '/search',
-    label: 'Search',
+    labelKey: 'nav.search',
     icon: Search,
     features: ['global_search'] as FeatureKey[],
   },
   {
     to: '/exams',
-    label: 'Exam',
+    labelKey: 'nav.exam',
     icon: ClipboardCheck,
     features: ['mock_exams'] as FeatureKey[],
   },
@@ -127,43 +128,44 @@ const primaryNav = [
 const secondaryNav = [
   {
     to: '/traffic-signs',
-    label: 'Signs',
+    labelKey: 'nav.signs',
     icon: Signpost,
     features: ['traffic_signs', 'dashboard_symbols'] as FeatureKey[],
   },
   {
     to: '/vocabulary',
-    label: 'Vocabulary',
+    labelKey: 'nav.vocabulary',
     icon: Languages,
     features: [] as FeatureKey[],
   },
   {
     to: '/scenarios',
-    label: 'Scenarios',
+    labelKey: 'nav.scenarios',
     icon: CarFront,
     features: ['scenarios'] as FeatureKey[],
   },
   {
     to: '/dashboard',
-    label: 'My progress',
+    labelKey: 'nav.progress',
     icon: LayoutDashboard,
     features: ['learner_dashboard'] as FeatureKey[],
   },
   {
     to: '/highlights',
-    label: 'Saved items',
+    labelKey: 'nav.saved',
     icon: Bookmark,
     features: ['saved_items'] as FeatureKey[],
   },
   {
     to: '/driving-schools',
-    label: 'Driving schools',
+    labelKey: 'nav.schools',
     icon: School,
     features: ['driving_school_finder'] as FeatureKey[],
   },
 ];
 
 function MobileBottomNav() {
+  const { t } = useTranslation();
   const location = useLocation();
   const featureFlags = useFeatureFlags();
   const signsPath =
@@ -173,19 +175,19 @@ function MobileBottomNav() {
   const items = [
     {
       to: '/',
-      label: 'Home',
+      labelKey: 'nav.home',
       icon: Home,
       enabled: featureFlags.data?.learning_roadmap !== false,
     },
     {
       to: '/search',
-      label: 'Search',
+      labelKey: 'nav.search',
       icon: Search,
       enabled: featureFlags.data?.global_search !== false,
     },
     {
       to: signsPath,
-      label: 'Signs',
+      labelKey: 'nav.signs',
       icon: Signpost,
       enabled:
         featureFlags.data?.traffic_signs !== false ||
@@ -193,20 +195,20 @@ function MobileBottomNav() {
     },
     {
       to: '/practice',
-      label: 'Practice',
+      labelKey: 'nav.practice',
       icon: Target,
       enabled: featureFlags.data?.practice_hub !== false,
     },
     {
       to: '/dashboard',
-      label: 'Progress',
+      labelKey: 'nav.progress',
       icon: LayoutDashboard,
       enabled: featureFlags.data?.learner_dashboard !== false,
     },
   ].filter((item) => item.enabled);
   return (
-    <nav className="mobile-bottom-nav md:hidden" aria-label="Quick navigation">
-      {items.map(({ to, label, icon: Icon }) => {
+    <nav className="mobile-bottom-nav md:hidden" aria-label={t('nav.quick')}>
+      {items.map(({ to, labelKey, icon: Icon }) => {
         const active =
           to === '/'
             ? location.pathname === '/'
@@ -220,7 +222,7 @@ function MobileBottomNav() {
             aria-current={active ? 'page' : undefined}
           >
             <Icon size={20} />
-            <span>{label}</span>
+            <span>{t(labelKey)}</span>
           </Link>
         );
       })}
@@ -237,6 +239,7 @@ function LearnerHeader({
   logout: () => void;
   loggingOut: boolean;
 }) {
+  const { t } = useTranslation();
   const featureFlags = useFeatureFlags();
   const enabled = (features: FeatureKey[]) =>
     features.length === 0 ||
@@ -294,15 +297,15 @@ function LearnerHeader({
           to={homeDestination}
           onClick={close}
           className="flex shrink-0 items-center"
-          aria-label="RijFiks home"
+          aria-label={`RijFiks ${t('nav.home')}`}
         >
           <BrandLogo className="h-9 w-auto" />
         </Link>
         <nav
-          aria-label="Main navigation"
+          aria-label={t('nav.main')}
           className="hidden items-center gap-1 md:flex"
         >
-          {visiblePrimary.map(({ to, label, icon: Icon }) => (
+          {visiblePrimary.map(({ to, labelKey, icon: Icon }) => (
             <NavLink
               key={to}
               to={to}
@@ -312,7 +315,7 @@ function LearnerHeader({
               }
             >
               <Icon size={16} />
-              {label}
+              {t(labelKey)}
             </NavLink>
           ))}
           {visibleSecondary.length > 0 && (
@@ -328,12 +331,12 @@ function LearnerHeader({
                 }}
               >
                 <MoreHorizontal size={17} />
-                More
+                {t('nav.more')}
                 <ChevronDown size={14} />
               </button>
               {moreOpen && (
                 <div role="menu" className="header-menu">
-                  {visibleSecondary.map(({ to, label, icon: Icon }) => (
+                  {visibleSecondary.map(({ to, labelKey, icon: Icon }) => (
                     <NavLink
                       role="menuitem"
                       key={to}
@@ -342,7 +345,7 @@ function LearnerHeader({
                       className="header-menu-item"
                     >
                       <Icon size={16} />
-                      {label}
+                      {t(labelKey)}
                     </NavLink>
                   ))}
                 </div>
@@ -383,7 +386,7 @@ function LearnerHeader({
                         className="header-menu-item"
                       >
                         <User size={16} />
-                        My profile
+                        {t('nav.profile')}
                       </Link>
                       <Link
                         role="menuitem"
@@ -392,7 +395,7 @@ function LearnerHeader({
                         className="header-menu-item"
                       >
                         <Settings size={16} />
-                        Settings
+                        {t('nav.settings')}
                       </Link>
                     </>
                   )}
@@ -417,7 +420,7 @@ function LearnerHeader({
                     disabled={loggingOut}
                   >
                     <LogOut size={16} />
-                    Log out
+                    {t('nav.logout')}
                   </button>
                 </div>
               )}
@@ -426,20 +429,20 @@ function LearnerHeader({
             <>
               <Link to="/login" className="header-nav-link">
                 <LogIn size={16} />
-                Log in
+                {t('nav.login')}
               </Link>
               <Link
                 to="/register"
                 className="rounded-lg bg-ocean px-3 py-2 text-sm font-bold text-white"
               >
-                Sign up
+                {t('nav.signup')}
               </Link>
             </>
           )}
         </div>
         <button
           type="button"
-          aria-label="Open navigation"
+          aria-label={t('nav.open')}
           aria-expanded={mobileOpen}
           onClick={() => setMobileOpen((v) => !v)}
           className="grid h-10 w-10 place-items-center rounded-lg text-ocean md:hidden"
@@ -449,12 +452,12 @@ function LearnerHeader({
       </div>
       {mobileOpen && (
         <nav
-          aria-label="Mobile navigation"
+          aria-label={t('nav.mobile')}
           className="border-t bg-white px-4 pb-4 pt-2 md:hidden"
         >
           <div className="mx-auto grid max-w-6xl gap-1">
             {[...visiblePrimary, ...visibleSecondary].map(
-              ({ to, label, icon: Icon }) => (
+              ({ to, labelKey, icon: Icon }) => (
                 <NavLink
                   key={to}
                   to={to}
@@ -465,7 +468,7 @@ function LearnerHeader({
                   }
                 >
                   <Icon size={18} />
-                  {label}
+                  {t(labelKey)}
                 </NavLink>
               ),
             )}
@@ -478,7 +481,7 @@ function LearnerHeader({
                     className="header-mobile-link"
                   >
                     <User size={18} />
-                    My profile & settings
+                    {t('nav.profileSettings')}
                   </Link>
                 )}
                 {learner.role === 'admin' && (
@@ -500,7 +503,7 @@ function LearnerHeader({
                   disabled={loggingOut}
                 >
                   <LogOut size={18} />
-                  Log out
+                  {t('nav.logout')}
                 </button>
               </>
             )}
@@ -512,10 +515,11 @@ function LearnerHeader({
 }
 
 export function Loading() {
+  const { t } = useTranslation();
   return (
     <div className="grid min-h-48 place-items-center text-slate-500">
       <LoaderCircle className="animate-spin" />{' '}
-      <span className="sr-only">Loading</span>
+      <span className="sr-only">{t('common.loading')}</span>
     </div>
   );
 }
@@ -532,15 +536,16 @@ export function ErrorState({ message }: { message: string }) {
 }
 export function BackLink({
   to,
-  children = 'Back',
+  children,
 }: PropsWithChildren<{ to: string }>) {
+  const { t } = useTranslation();
   return (
     <Link
       to={to}
       className="mb-5 inline-flex items-center gap-1 text-sm font-semibold text-ocean hover:underline"
     >
       <ChevronLeft size={17} />
-      {children}
+      {children ?? t('common.back')}
     </Link>
   );
 }

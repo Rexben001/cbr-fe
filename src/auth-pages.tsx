@@ -6,8 +6,10 @@ import { APIError } from './api/client';
 import { LearnerDashboard } from './learner-dashboard';
 import { useFeatureFlags } from './use-feature-flags';
 import { BrandLogo } from './brand';
+import { useTranslation } from './i18n';
 
 function AuthForm({ register }: { register: boolean }) {
+  const { locale, setLocale, t } = useTranslation();
   const navigate = useNavigate();
   const client = useQueryClient();
   const flags = useFeatureFlags();
@@ -19,7 +21,7 @@ function AuthForm({ register }: { register: boolean }) {
   const mutation = useMutation({
     mutationFn: () =>
       register
-        ? authAPI.register(email, name, password)
+        ? authAPI.register(email, name, password, locale)
         : authAPI.login(email, password),
     onSuccess: (user) => {
       client.setQueryData(['me'], user);
@@ -41,7 +43,7 @@ function AuthForm({ register }: { register: boolean }) {
   const submit = (event: FormEvent) => {
     event.preventDefault();
     if (register && password !== confirm) {
-      setMessage('Passwords do not match.');
+      setMessage(t('auth.passwordMismatch'));
       return;
     }
     setMessage('');
@@ -52,34 +54,35 @@ function AuthForm({ register }: { register: boolean }) {
       <aside className="hidden bg-ink p-9 text-white md:block">
         <BrandLogo className="h-12 w-auto" variant="dark" />
         <h1 className="mt-3 text-3xl font-bold">
-          Pass theory with calm, practical practice.
+          {t('auth.heroTitle')}
         </h1>
         <p className="mt-4 leading-7 text-slate-300">
-          Learn road rules, make decisions in scenarios, and prepare with timed
-          exams.
+          {t('auth.heroDescription')}
         </p>
         <ul className="mt-8 space-y-3 text-sm text-slate-200">
-          <li>✓ Structured learning path</li>
-          <li>✓ Clear rule explanations</li>
-          <li>✓ XP, streaks and practice exams</li>
+          <li>✓ {t('auth.featurePath')}</li>
+          <li>✓ {t('auth.featureRules')}</li>
+          <li>✓ {t('auth.featureXP')}</li>
         </ul>
       </aside>
       <div className="p-7 sm:p-10">
         <p className="font-bold text-ocean">
-          {register ? 'CREATE ACCOUNT' : 'WELCOME BACK'}
+          {register
+            ? t('auth.createAccount').toUpperCase()
+            : t('auth.welcomeBack').toUpperCase()}
         </p>
         <h1 className="mt-2 text-3xl font-bold">
-          {register ? 'Start your learning path' : 'Continue learning'}
+          {register ? t('auth.startPath') : t('auth.continueLearning')}
         </h1>
         <p className="mt-2 text-slate-600">
           {register
-            ? 'Create an account to save progress and earn XP.'
-            : 'Log in to pick up where you left off.'}
+            ? t('auth.createDescription')
+            : t('auth.loginDescription')}
         </p>
         <form className="mt-7 space-y-4" onSubmit={submit}>
           {register && (
             <label className="admin-label">
-              Display name
+              {t('auth.displayName')}
               <input
                 required
                 minLength={2}
@@ -90,7 +93,7 @@ function AuthForm({ register }: { register: boolean }) {
             </label>
           )}
           <label className="admin-label">
-            Email
+            {t('auth.email')}
             <input
               required
               type="email"
@@ -101,7 +104,7 @@ function AuthForm({ register }: { register: boolean }) {
             />
           </label>
           <label className="admin-label">
-            Password
+            {t('auth.password')}
             <input
               required
               minLength={12}
@@ -114,7 +117,7 @@ function AuthForm({ register }: { register: boolean }) {
           </label>
           {register && (
             <label className="admin-label">
-              Confirm password
+              {t('auth.confirmPassword')}
               <input
                 required
                 type="password"
@@ -133,7 +136,7 @@ function AuthForm({ register }: { register: boolean }) {
               {message ||
                 (mutation.error instanceof APIError
                   ? mutation.error.message
-                  : 'Something went wrong.')}
+                  : t('auth.error'))}
             </p>
           )}
           <button
@@ -141,22 +144,35 @@ function AuthForm({ register }: { register: boolean }) {
             className="admin-primary-button w-full justify-center"
           >
             {mutation.isPending
-              ? 'Please wait…'
+              ? t('auth.wait')
               : register
-                ? 'Create account'
-                : 'Log in'}
+                ? t('auth.createAccount')
+                : t('nav.login')}
           </button>
         </form>
+        <label className="admin-label mt-4">
+          {t('auth.language')}
+          <select
+            className="admin-field"
+            value={locale}
+            onChange={(event) =>
+              setLocale(event.target.value as 'nl' | 'en')
+            }
+          >
+            <option value="nl">{t('language.dutch')}</option>
+            <option value="en">{t('language.english')}</option>
+          </select>
+        </label>
         <p className="mt-6 text-sm text-slate-600">
-          {register ? 'Already have an account? ' : 'New to RijFiks? '}
+          {register ? `${t('auth.haveAccount')} ` : `${t('auth.newToRijFiks')} `}
           <Link
             className="font-bold text-ocean hover:underline"
             to={register ? '/login' : '/register'}
           >
-            {register ? 'Log in' : 'Create an account'}
+            {register ? t('nav.login') : t('auth.createAccount')}
           </Link>
         </p>
-        {!register&&<Link className="mt-3 block text-sm font-bold text-ocean hover:underline" to="/forgot-password">Forgot password?</Link>}
+        {!register&&<Link className="mt-3 block text-sm font-bold text-ocean hover:underline" to="/forgot-password">{t('auth.forgotPassword')}</Link>}
       </div>
     </div>
   );

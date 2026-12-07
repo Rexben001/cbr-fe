@@ -82,15 +82,24 @@ export interface AdminQuestion {
   id: string;
   topicId: string;
   text: string;
-  difficulty: 'easy' | 'medium';
+  textEn: string;
+  difficulty: 'easy' | 'medium' | 'hard';
   type: import('./types').QuestionType;
-  options: Array<{ id: string; text: string }>;
+  options: Array<{ id: string; text: string; textEn?: string }>;
   correctAnswerId?: string;
   correctAnswerIds?: string[];
   interaction?: import('./types').QuestionInteraction;
   correctAnswer?: import('./types').CorrectQuestionAnswer;
   explanationNl: string;
   explanationEn: string;
+  learningObjective: string;
+  sourceUrl: string;
+  legalArticle: string;
+  lastVerifiedAt?: string;
+  variantGroup: string;
+  examEligible: boolean;
+  lessonIds?: string[];
+  mediaIds?: string[];
   status: ContentStatus;
   version: number;
   sourceReference: string;
@@ -153,6 +162,50 @@ export interface AdminListOptions {
   status?: ContentStatus | '';
   topic?: string;
   search?: string;
+  type?: import('./types').QuestionType | '';
+  difficulty?: AdminQuestion['difficulty'] | '';
+  quality?: 'translation' | 'asset' | 'error' | '';
+}
+
+export interface QuestionValidationIssue {
+  questionId: string;
+  index: number;
+  severity: 'error' | 'warning';
+  code: string;
+  field?: string;
+  message: string;
+}
+export interface QuestionValidationReport {
+  total: number;
+  valid: number;
+  errors: number;
+  warnings: number;
+  issues: QuestionValidationIssue[];
+}
+export interface QuestionBatch {
+  schemaVersion: 1;
+  questions: AdminQuestion[];
+}
+export interface QuestionImportPreview extends QuestionBatch {
+  report: QuestionValidationReport;
+}
+export interface QuestionBankMetric {
+  key: string;
+  label?: string;
+  count: number;
+}
+export interface QuestionBankDashboard {
+  total: number;
+  publishedExamQuestions: number;
+  missingTranslations: number;
+  missingAssets: number;
+  validationErrors: number;
+  topicsNeedingMoreQuestions: QuestionBankMetric[];
+  byStatus: QuestionBankMetric[];
+  byType: QuestionBankMetric[];
+  byDifficulty: QuestionBankMetric[];
+  byTopic: QuestionBankMetric[];
+  byLesson: QuestionBankMetric[];
 }
 export interface MediaUploadMetadata {
   altText: string;
@@ -348,6 +401,37 @@ export const adminAPI = {
     request<{ questions: AdminQuestion[] }>(
       `/api/v1/admin/questions${adminListQuery(options)}`,
     ),
+  questionBankDashboard: () =>
+    request<QuestionBankDashboard>('/api/v1/admin/question-bank/dashboard'),
+  previewQuestionImport: (batch: QuestionBatch) =>
+    request<QuestionImportPreview>('/api/v1/admin/questions/import/preview', {
+      method: 'POST',
+      body: JSON.stringify(batch),
+    }),
+  importQuestions: (batch: QuestionBatch) =>
+    request<{
+      imported: number;
+      ids: string[];
+      report: QuestionValidationReport;
+    }>('/api/v1/admin/questions/import', {
+      method: 'POST',
+      body: JSON.stringify(batch),
+    }),
+  bulkQuestionStatus: (
+    ids: string[],
+    status: Exclude<ContentStatus, 'draft'>,
+  ) =>
+    request<void>('/api/v1/admin/questions/bulk-status', {
+      method: 'POST',
+      body: JSON.stringify({ ids, status }),
+    }),
+  questionValidation: (id: string) =>
+    request<QuestionValidationReport>(
+      `/api/v1/admin/questions/${id}/validation`,
+    ),
+  questionExportURL: (options: AdminListOptions = {}) =>
+    `${apiBaseURL}/api/v1/admin/questions/export${adminListQuery(options)}`,
+  questionSchemaURL: `${apiBaseURL}/api/v1/admin/questions/schema`,
   createQuestion: (value: AdminQuestion) =>
     request<AdminQuestion>('/api/v1/admin/questions', {
       method: 'POST',

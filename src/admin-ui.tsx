@@ -9,6 +9,7 @@ import {
   Settings2,
   ToggleLeft,
   MessageSquareWarning,
+  ShieldCheck,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { PropsWithChildren, ReactNode } from 'react';
@@ -20,9 +21,14 @@ const navigation = [
   { to: '/admin/topics', label: 'Topics', icon: FolderKanban },
   { to: '/admin/lessons', label: 'Lessons', icon: BookOpen },
   { to: '/admin/questions', label: 'Questions', icon: HelpCircle },
+  { to: '/admin/question-bank', label: 'Question quality', icon: ShieldCheck },
   { to: '/admin/scenarios', label: 'Scenarios', icon: Map },
   { to: '/admin/media', label: 'Media library', icon: Image },
-  { to: '/admin/reports', label: 'Question reports', icon: MessageSquareWarning },
+  {
+    to: '/admin/reports',
+    label: 'Question reports',
+    icon: MessageSquareWarning,
+  },
   { to: '/admin/feature-flags', label: 'Feature flags', icon: ToggleLeft },
 ];
 
@@ -134,9 +140,52 @@ export function AdminListControls({
   onPrevious: () => void;
   onNext: () => void;
 }) {
-  return <div className="border-b border-slate-200 p-3">
-    {onSearch && <input className="admin-field mb-2" value={search} onChange={(event) => onSearch(event.target.value)} placeholder="Search this list" aria-label="Search content" />}
-    <div className="flex items-center gap-2"><select className="admin-field mt-0 flex-1" value={status} onChange={(event) => onStatus(event.target.value)} aria-label="Filter by status"><option value="">All statuses</option><option value="draft">Draft</option><option value="in_review">In review</option><option value="published">Published</option><option value="archived">Archived</option></select><span className="text-xs text-slate-500">{offset + 1}–{offset + count}</span></div>
-    <div className="mt-2 flex gap-2"><button type="button" className="admin-secondary-button" disabled={offset === 0} onClick={onPrevious}>Previous</button><button type="button" className="admin-secondary-button" disabled={count < pageSize} onClick={onNext}>Next</button></div>
-  </div>;
+  return (
+    <div className="border-b border-slate-200 p-3">
+      {onSearch && (
+        <input
+          className="admin-field mb-2"
+          value={search}
+          onChange={(event) => onSearch(event.target.value)}
+          placeholder="Search this list"
+          aria-label="Search content"
+        />
+      )}
+      <div className="flex items-center gap-2">
+        <select
+          className="admin-field mt-0 flex-1"
+          value={status}
+          onChange={(event) => onStatus(event.target.value)}
+          aria-label="Filter by status"
+        >
+          <option value="">All statuses</option>
+          <option value="draft">Draft</option>
+          <option value="in_review">In review</option>
+          <option value="published">Published</option>
+          <option value="archived">Archived</option>
+        </select>
+        <span className="text-xs text-slate-500">
+          {offset + 1}–{offset + count}
+        </span>
+      </div>
+      <div className="mt-2 flex gap-2">
+        <button
+          type="button"
+          className="admin-secondary-button"
+          disabled={offset === 0}
+          onClick={onPrevious}
+        >
+          Previous
+        </button>
+        <button
+          type="button"
+          className="admin-secondary-button"
+          disabled={count < pageSize}
+          onClick={onNext}
+        >
+          Next
+        </button>
+      </div>
+    </div>
+  );
 }

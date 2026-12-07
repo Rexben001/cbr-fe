@@ -105,3 +105,13 @@ polygon editing with move, resize, vertex, delete, undo, redo, and keyboard
 nudge controls. Admins attach uploaded or reusable library media through the
 existing question media picker. Interactive image questions cannot be
 published without an available image or GIF.
+
+## Question-bank administration
+
+`/admin/question-bank` shows lifecycle, type, difficulty, topic, lesson,
+translation, media, and coverage metrics. Admins can download the live JSON
+schema and a seven-format example, preview externally generated batches, fix a
+field-level validation report, then import only clean batches. Imported content
+always remains draft. The regular question list supports type/difficulty/topic
+filters and bulk review, publish, and archive actions; publication remains
+server-enforced.

@@ -6,6 +6,7 @@ import { Navigate } from 'react-router-dom';
 import { authAPI } from './api/auth';
 import { Loading } from './components';
 import { useNotifications } from './notifications';
+import { useTranslation } from './i18n';
 
 type Preferences = {
   theme: 'light' | 'dark' | 'system';
@@ -44,6 +45,7 @@ export function applyPreferences(p: Preferences) {
   document.documentElement.dataset.readingMode = String(p.readingMode);
 }
 export function SettingsPage() {
+  const { setLocale, t } = useTranslation();
   const client = useQueryClient();
   const notifications = useNotifications();
   const me = useQuery({ queryKey: ['me'], queryFn: authAPI.me, retry: false });
@@ -66,9 +68,10 @@ export function SettingsPage() {
     mutationFn: () => authAPI.updateProfile(name, language),
     onSuccess: (user) => {
       client.setQueryData(['me'], user);
-      notifications.success('Profile updated.');
+      setLocale(user.preferredLanguage === 'en' ? 'en' : 'nl');
+      notifications.success(t('settings.profileUpdated'));
     },
-    onError: () => notifications.error('Profile could not be saved.'),
+    onError: () => notifications.error(t('settings.profileError')),
   });
   const password = useMutation({
     mutationFn: () => authAPI.changePassword(current, next),
@@ -96,11 +99,11 @@ export function SettingsPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <header>
-        <p className="font-bold text-ocean">ACCOUNT & LEARNING</p>
-        <h1 className="mt-1 text-3xl font-bold">Settings</h1>
+        <p className="font-bold text-ocean">{t('settings.eyebrow')}</p>
+        <h1 className="mt-1 text-3xl font-bold">{t('settings.title')}</h1>
       </header>
       <section className="rounded-2xl border bg-white p-5">
-        <h2 className="text-xl font-bold">Profile</h2>
+        <h2 className="text-xl font-bold">{t('settings.profile')}</h2>
         <form
           className="mt-4 grid gap-4 sm:grid-cols-2"
           onSubmit={(e) => {
@@ -109,7 +112,7 @@ export function SettingsPage() {
           }}
         >
           <label className="admin-label">
-            Display name
+            {t('settings.displayName')}
             <input
               className="admin-field"
               minLength={2}
@@ -120,18 +123,22 @@ export function SettingsPage() {
             />
           </label>
           <label className="admin-label">
-            Language
+            {t('settings.language')}
             <select
               className="admin-field"
               value={language}
-              onChange={(e) => setLanguage(e.target.value as 'nl' | 'en')}
+              onChange={(e) => {
+                const nextLanguage = e.target.value as 'nl' | 'en';
+                setLanguage(nextLanguage);
+                setLocale(nextLanguage);
+              }}
             >
               <option value="nl">Nederlands</option>
-              <option value="en">English</option>
+              <option value="en">{t('language.english')}</option>
             </select>
           </label>
           <label className="admin-label sm:col-span-2">
-            Email
+            {t('settings.email')}
             <input
               className="admin-field bg-slate-50"
               value={me.data.email}
@@ -143,16 +150,16 @@ export function SettingsPage() {
               className="admin-primary-button"
               disabled={profile.isPending}
             >
-              Save profile
+              {t('settings.saveProfile')}
             </button>
             {profile.isSuccess && (
               <p role="status" className="mt-2 text-sm text-emerald-700">
-                Profile saved.
+                {t('settings.profileSaved')}
               </p>
             )}
             {profile.error && (
               <p role="alert" className="mt-2 text-sm text-red-700">
-                Profile could not be saved.
+                {t('settings.profileError')}
               </p>
             )}
           </div>
@@ -191,9 +198,9 @@ export function SettingsPage() {
         )}
       </section>
       <section className="rounded-2xl border bg-white p-5">
-        <h2 className="text-xl font-bold">Change password</h2>
+        <h2 className="text-xl font-bold">{t('settings.changePassword')}</h2>
         <p className="mt-1 text-sm text-slate-600">
-          Changing password signs out every active device.
+          {t('settings.passwordInfo')}
         </p>
         <form
           className="mt-4 space-y-4"
@@ -203,7 +210,7 @@ export function SettingsPage() {
           }}
         >
           <label className="admin-label">
-            Current password
+            {t('settings.currentPassword')}
             <input
               className="admin-field"
               type="password"
@@ -214,7 +221,7 @@ export function SettingsPage() {
             />
           </label>
           <label className="admin-label">
-            New password
+            {t('settings.newPassword')}
             <input
               className="admin-field"
               type="password"
@@ -226,7 +233,7 @@ export function SettingsPage() {
             />
           </label>
           <label className="admin-label">
-            Confirm new password
+            {t('settings.confirmPassword')}
             <input
               className="admin-field"
               type="password"
@@ -239,7 +246,7 @@ export function SettingsPage() {
           </label>
           {confirm && next !== confirm && (
             <p role="alert" className="text-sm text-red-700">
-              Passwords do not match.
+              {t('auth.passwordMismatch')}
             </p>
           )}
           {password.error && (
@@ -251,17 +258,17 @@ export function SettingsPage() {
             className="admin-primary-button"
             disabled={password.isPending || next !== confirm}
           >
-            Change password
+            {t('settings.changePassword')}
           </button>
         </form>
       </section>
       <section className="rounded-2xl border bg-white p-5">
         <h2 className="flex items-center gap-2 text-xl font-bold">
           <Palette size={20} className="text-ocean" />
-          Appearance
+          {t('settings.appearance')}
         </h2>
         <p className="mt-1 text-sm text-slate-600">
-          Choose how RijFiks looks on this device.
+          {t('settings.appearanceInfo')}
         </p>
         <div className="mt-4 flex flex-wrap gap-2">
           {(['light', 'dark', 'system'] as const).map((value) => (
@@ -270,7 +277,7 @@ export function SettingsPage() {
               selected={prefs.theme === value}
               onClick={() => update({ theme: value })}
             >
-              {value[0].toUpperCase() + value.slice(1)}
+              {t(`settings.${value}`)}
             </Choice>
           ))}
         </div>
@@ -278,11 +285,11 @@ export function SettingsPage() {
       <section className="rounded-2xl border bg-white p-5">
         <h2 className="flex items-center gap-2 text-xl font-bold">
           <Text size={20} className="text-ocean" />
-          Reading preferences
+          {t('settings.reading')}
         </h2>
         <div className="mt-4 grid gap-4 sm:grid-cols-3">
           <label className="admin-label">
-            Font size
+            {t('settings.fontSize')}
             <select
               className="admin-field"
               value={prefs.fontSize}
@@ -290,13 +297,13 @@ export function SettingsPage() {
                 update({ fontSize: e.target.value as Preferences['fontSize'] })
               }
             >
-              <option value="small">Small</option>
-              <option value="medium">Medium</option>
-              <option value="large">Large</option>
+              <option value="small">{t('settings.small')}</option>
+              <option value="medium">{t('settings.medium')}</option>
+              <option value="large">{t('settings.large')}</option>
             </select>
           </label>
           <label className="admin-label">
-            Line spacing
+            {t('settings.lineSpacing')}
             <select
               className="admin-field"
               value={prefs.lineSpacing}
@@ -306,12 +313,12 @@ export function SettingsPage() {
                 })
               }
             >
-              <option value="normal">Normal</option>
-              <option value="relaxed">Relaxed</option>
+              <option value="normal">{t('settings.normal')}</option>
+              <option value="relaxed">{t('settings.relaxed')}</option>
             </select>
           </label>
           <label className="admin-label">
-            Reading width
+            {t('settings.readingWidth')}
             <select
               className="admin-field"
               value={prefs.readingWidth}
@@ -321,8 +328,8 @@ export function SettingsPage() {
                 })
               }
             >
-              <option value="normal">Normal</option>
-              <option value="wide">Wide</option>
+              <option value="normal">{t('settings.normal')}</option>
+              <option value="wide">{t('settings.wide')}</option>
             </select>
           </label>
         </div>
@@ -332,7 +339,9 @@ export function SettingsPage() {
           className={`mt-5 inline-flex items-center gap-2 rounded-xl border px-4 py-3 font-bold ${prefs.readingMode ? 'border-teal-600 bg-emerald-50 text-teal-800' : 'border-slate-300'}`}
         >
           <Eye size={18} />
-          {prefs.readingMode ? 'Reading mode enabled' : 'Enable reading mode'}
+          {prefs.readingMode
+            ? t('settings.readingEnabled')
+            : t('settings.enableReading')}
           {prefs.readingMode && <Check size={18} />}
         </button>
       </section>
