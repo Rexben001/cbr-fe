@@ -19,6 +19,7 @@ import {
   type FlashcardProgressUpdate,
 } from './api/flashcards';
 import { ErrorState, Loading } from './components';
+import { useTranslation } from './i18n';
 
 type VocabularyEntry = {
   id: string;
@@ -51,6 +52,7 @@ export function filterVocabulary(
 }
 
 export function VocabularyPage() {
+  const { t, locale } = useTranslation();
   const client = useQueryClient();
   const [searchParams] = useSearchParams();
   const requestedTerm = searchParams.get('term');
@@ -110,8 +112,10 @@ export function VocabularyPage() {
     setFlipped(false);
   }, [search, category, savedOnly]);
   const current = filtered[active];
-  const categoryName = (id: string) =>
-    categories.find((item) => item.id === id)?.nameEn ?? id;
+  const categoryName = (id: string) => {
+    const item = categories.find((value) => value.id === id);
+    return (locale === 'nl' ? item?.nameNl : item?.nameEn) ?? id;
+  };
   const mark = (entry: VocabularyEntry, value: FlashcardProgressUpdate) =>
     update.mutate({ id: entry.id, value });
   const startQuiz = () => {
@@ -143,12 +147,9 @@ export function VocabularyPage() {
     }
   };
   if (me.isPending || progressQuery.isPending) return <Loading />;
-  if (!me.data)
-    return (
-      <ErrorState message="Log in to study vocabulary and save your progress." />
-    );
+  if (!me.data) return <ErrorState message={t('vocabulary.login')} />;
   if (progressQuery.error)
-    return <ErrorState message="Vocabulary progress could not be loaded." />;
+    return <ErrorState message={t('vocabulary.loadError')} />;
   const quizItem = quiz[quizIndex];
   const quizOptions = quizItem
     ? [
@@ -166,26 +167,23 @@ export function VocabularyPage() {
       <header className="study-page-header vocabulary-study-header rounded-3xl bg-ink p-6 text-white sm:p-8">
         <div>
           <p className="study-page-eyebrow font-bold text-sun">
-            DUTCH TRAFFIC LANGUAGE
+            {t('vocabulary.eyebrow')}
           </p>
-          <h1 className="mt-1 text-3xl font-bold">Traffic vocabulary</h1>
+          <h1 className="mt-1 text-3xl font-bold">{t('vocabulary.title')}</h1>
         </div>
         <p className="study-page-description mt-2 max-w-3xl text-slate-200">
-          Browse Dutch terms, study flashcards and test their English meanings.
-          Vocabulary progress does not affect topic unlocking.
+          {t('vocabulary.description')}
         </p>
         <details className="mobile-study-info dark-info">
-          <summary>About vocabulary</summary>
-          <p>
-            Browse Dutch terms, use flashcards, or test their English meanings.
-          </p>
+          <summary>{t('vocabulary.about')}</summary>
+          <p>{t('vocabulary.description')}</p>
         </details>
       </header>
       <div className="flex flex-wrap items-center gap-3">
         <div
           className="inline-flex rounded-xl border bg-white p-1"
           role="tablist"
-          aria-label="Vocabulary study mode"
+          aria-label={t('vocabulary.mode')}
         >
           {(['browse', 'flashcards', 'quiz'] as const).map((value) => (
             <button
@@ -195,24 +193,26 @@ export function VocabularyPage() {
               className={`flashcard-deck-tab capitalize ${mode === value ? 'active' : ''}`}
               onClick={() => (value === 'quiz' ? startQuiz() : setMode(value))}
             >
-              {value}
+              {t(`vocabulary.${value}`)}
             </button>
           ))}
         </div>
         <span className="text-sm text-slate-600">
-          {progress.size} studied ·{' '}
-          {
-            [...progress.values()].filter((item) => item.status === 'known')
-              .length
-          }{' '}
-          known
+          {t('vocabulary.studied', { count: progress.size })} ·{' '}
+          {t('vocabulary.knownCount', {
+            count: [...progress.values()].filter(
+              (item) => item.status === 'known',
+            ).length,
+          })}
         </span>
       </div>
       {mode !== 'quiz' && (
         <details className="mobile-filter-disclosure">
           <summary>
-            Search, categories &amp; saved
-            {(search || category || savedOnly) && <span>Active</span>}
+            {t('vocabulary.filters')}
+            {(search || category || savedOnly) && (
+              <span>{t('vocabulary.active')}</span>
+            )}
           </summary>
           <section className="vocabulary-filters grid min-w-0 gap-3 rounded-2xl border bg-white p-4 md:grid-cols-[minmax(0,1fr)_18rem_auto]">
             <label className="relative">
@@ -220,24 +220,22 @@ export function VocabularyPage() {
                 className="absolute left-3 top-3 text-slate-400"
                 size={18}
               />
-              <span className="sr-only">
-                Search Dutch or English vocabulary
-              </span>
+              <span className="sr-only">{t('vocabulary.search')}</span>
               <input
                 className="admin-field pl-10"
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
-                placeholder="Search Dutch or English"
+                placeholder={t('vocabulary.placeholder')}
               />
             </label>
             <label className="min-w-0">
-              <span className="sr-only">Vocabulary category</span>
+              <span className="sr-only">{t('vocabulary.category')}</span>
               <select
                 className="admin-field min-w-0"
                 value={category}
                 onChange={(event) => setCategory(event.target.value)}
               >
-                <option value="">All categories</option>
+                <option value="">{t('vocabulary.allCategories')}</option>
                 {categories.map((item) => (
                   <option key={item.id} value={item.id}>
                     {item.nameNl} · {item.nameEn}
@@ -251,7 +249,7 @@ export function VocabularyPage() {
               className={`rounded-xl border px-4 font-bold ${savedOnly ? 'border-ocean bg-sky text-ocean' : ''}`}
               onClick={() => setSavedOnly((value) => !value)}
             >
-              <Bookmark size={16} className="inline" /> Saved
+              <Bookmark size={16} className="inline" /> {t('vocabulary.saved')}
             </button>
           </section>
         </details>
@@ -259,7 +257,7 @@ export function VocabularyPage() {
       {mode === 'browse' && (
         <section>
           <p className="mb-3 text-sm text-slate-600">
-            {filtered.length} matching terms
+            {t('vocabulary.matches', { count: filtered.length })}
           </p>
           <div className="grid gap-3 md:grid-cols-2">
             {filtered.slice(0, visible).map((entry) => {
@@ -311,7 +309,8 @@ export function VocabularyPage() {
                         mark(entry, { status: 'known', studied: true })
                       }
                     >
-                      <Check size={15} className="inline" /> Known
+                      <Check size={15} className="inline" />{' '}
+                      {t('vocabulary.known')}
                     </button>
                     <button
                       className={`rounded-lg border px-3 py-2 text-sm font-bold ${state?.status === 'needs_practice' ? 'bg-amber-50 text-amber-900' : ''}`}
@@ -319,7 +318,8 @@ export function VocabularyPage() {
                         mark(entry, { status: 'needs_practice', studied: true })
                       }
                     >
-                      <RotateCcw size={15} className="inline" /> Needs practice
+                      <RotateCcw size={15} className="inline" />{' '}
+                      {t('vocabulary.needsPractice')}
                     </button>
                   </div>
                 </article>
@@ -328,7 +328,7 @@ export function VocabularyPage() {
           </div>
           {!filtered.length && (
             <p className="rounded-2xl border bg-white p-8 text-center text-slate-500">
-              No vocabulary matches your search and filters.
+              {t('vocabulary.empty')}
             </p>
           )}
           {visible < filtered.length && (
@@ -336,7 +336,7 @@ export function VocabularyPage() {
               className="mx-auto mt-5 block rounded-xl border border-ocean px-5 py-3 font-bold text-ocean"
               onClick={() => setVisible((value) => value + 40)}
             >
-              Load more terms
+              {t('vocabulary.loadMore')}
             </button>
           )}
         </section>
@@ -344,7 +344,10 @@ export function VocabularyPage() {
       {mode === 'flashcards' && current && (
         <section className="mx-auto max-w-2xl">
           <p className="mb-3 text-center text-sm font-semibold text-slate-500">
-            Card {active + 1} of {filtered.length}
+            {t('vocabulary.cardProgress', {
+              current: active + 1,
+              total: filtered.length,
+            })}
           </p>
           <button
             className="min-h-80 w-full rounded-3xl border-2 border-ocean bg-white p-8 text-center shadow-sm"
@@ -357,10 +360,12 @@ export function VocabularyPage() {
               <>
                 <Languages className="mx-auto text-ocean" size={34} />
                 <p className="mt-8 text-sm font-bold uppercase text-slate-500">
-                  What does this Dutch term mean?
+                  {t('vocabulary.question')}
                 </p>
                 <h2 className="mt-3 text-4xl font-bold">{current.nl}</h2>
-                <p className="mt-8 text-sm text-ocean">Tap to reveal</p>
+                <p className="mt-8 text-sm text-ocean">
+                  {t('vocabulary.reveal')}
+                </p>
               </>
             ) : (
               <>
@@ -399,13 +404,14 @@ export function VocabularyPage() {
                   className="rounded-xl bg-amber-100 px-4 py-3 font-bold text-amber-900"
                   onClick={() => mark(current, { status: 'needs_practice' })}
                 >
-                  <X size={16} className="inline" /> Needs practice
+                  <X size={16} className="inline" />{' '}
+                  {t('vocabulary.needsPractice')}
                 </button>
                 <button
                   className="rounded-xl bg-emerald-100 px-4 py-3 font-bold text-emerald-900"
                   onClick={() => mark(current, { status: 'known' })}
                 >
-                  <Check size={16} className="inline" /> Known
+                  <Check size={16} className="inline" /> {t('vocabulary.known')}
                 </button>
               </div>
             )}
@@ -424,7 +430,7 @@ export function VocabularyPage() {
       )}
       {mode === 'flashcards' && !current && (
         <p className="rounded-2xl border bg-white p-8 text-center text-slate-500">
-          No cards match these filters.
+          {t('vocabulary.noCards')}
         </p>
       )}
       {mode === 'quiz' && (
@@ -432,15 +438,17 @@ export function VocabularyPage() {
           {quizFinished ? (
             <div className="text-center">
               <Check className="mx-auto text-ocean" size={42} />
-              <h2 className="mt-3 text-3xl font-bold">Quiz complete</h2>
+              <h2 className="mt-3 text-3xl font-bold">
+                {t('vocabulary.quizComplete')}
+              </h2>
               <p className="mt-2 text-lg">
-                You knew {correct} of {quiz.length} terms.
+                {t('vocabulary.quizScore', { correct, total: quiz.length })}
               </p>
               <button
                 className="mt-6 rounded-xl bg-ocean px-5 py-3 font-bold text-white"
                 onClick={startQuiz}
               >
-                Try another quiz
+                {t('vocabulary.tryQuiz')}
               </button>
             </div>
           ) : quizItem ? (
@@ -449,7 +457,7 @@ export function VocabularyPage() {
                 QUESTION {quizIndex + 1} OF {quiz.length}
               </p>
               <h2 className="mt-4 text-3xl font-bold">
-                What does “{quizItem.nl}” mean?
+                {t('vocabulary.meaningQuestion', { term: quizItem.nl })}
               </h2>
               <div className="mt-6 grid gap-3">
                 {quizOptions.map((option) => (
@@ -467,8 +475,8 @@ export function VocabularyPage() {
                 <div className="mt-5">
                   <p className="font-bold">
                     {answer === quizItem.id
-                      ? 'Correct'
-                      : `Not quite — the answer is ${quizItem.en}.`}
+                      ? t('vocabulary.correct')
+                      : t('vocabulary.incorrect', { answer: quizItem.en })}
                   </p>
                   <p className="mt-1 text-sm text-slate-600">
                     {quizItem.noteEn}
@@ -478,8 +486,8 @@ export function VocabularyPage() {
                     onClick={nextQuiz}
                   >
                     {quizIndex === quiz.length - 1
-                      ? 'See results'
-                      : 'Next question'}
+                      ? t('vocabulary.results')
+                      : t('common.nextQuestion')}
                   </button>
                 </div>
               )}

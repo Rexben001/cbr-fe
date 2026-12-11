@@ -21,6 +21,7 @@ import { RoadmapPage } from './learning-roadmap';
 import { TrafficSign, referencedTrafficSignCodes } from './traffic-sign';
 import { useNotifications } from './notifications';
 import { answerIsComplete, QuestionInput } from './question-input';
+import { useTranslation } from './i18n';
 
 const quizKey = (id: string) => `roadready.quiz.${id}`;
 const resultKey = (id: string) => `roadready.result.${id}`;
@@ -30,6 +31,7 @@ export function Dashboard() {
 }
 
 export function TopicPage() {
+  const { t } = useTranslation();
   const { topicId = '' } = useParams();
   const { data: topics } = useQuery({
     queryKey: ['topics'],
@@ -51,27 +53,28 @@ export function TopicPage() {
     retry: false,
   });
   if (isPending) return <Loading />;
-  if (error || !lessons)
-    return <ErrorState message="This topic could not be loaded." />;
+  if (error || !lessons) return <ErrorState message={t('topic.loadError')} />;
   return (
     <>
-      <BackLink to="/">All topics</BackLink>
-      <p className="font-bold text-ocean">TOPIC</p>
-      <h1 className="text-3xl font-bold">{topic?.title ?? 'Learning topic'}</h1>
+      <BackLink to="/">{t('topic.all')}</BackLink>
+      <p className="font-bold text-ocean">{t('topic.label')}</p>
+      <h1 className="text-3xl font-bold">
+        {topic?.title ?? t('topic.fallback')}
+      </h1>
       <p className="mt-2 max-w-2xl text-slate-600">{topic?.description}</p>
       <div className="my-7 grid gap-3 sm:grid-cols-2">
         <PrimaryLink to={`/topics/${topicId}/practice`}>
-          Practice questions
+          {t('topic.practice')}
         </PrimaryLink>
         <Link
           to={`/topics/${topicId}/quiz`}
           className="inline-flex items-center justify-center gap-2 rounded-xl border border-ocean px-4 py-3 font-bold text-ocean hover:bg-sky"
         >
           <Play size={18} />
-          Start a 5-question quiz
+          {t('topic.quiz')}
         </Link>
       </div>
-      <h2 className="mb-3 text-xl font-bold">Lessons</h2>
+      <h2 className="mb-3 text-xl font-bold">{t('topic.lessons')}</h2>
       <ol className="space-y-3">
         {lessons.map((lesson, index) => {
           const completed = Boolean(
@@ -98,7 +101,7 @@ export function TopicPage() {
                 <span
                   className={`ml-auto text-sm font-bold ${completed ? 'text-emerald-800' : 'text-ocean'}`}
                 >
-                  {completed ? 'Completed' : 'Read →'}
+                  {completed ? t('common.completed') : `${t('common.read')} →`}
                 </span>
               </Link>
             </li>
@@ -131,6 +134,7 @@ export function TopicPage() {
 }
 
 export function LessonPage() {
+  const { t } = useTranslation();
   const { lessonId = '' } = useParams();
   const notifications = useNotifications();
   const queryClient = useQueryClient();
@@ -203,7 +207,7 @@ export function LessonPage() {
     mutationFn: () => authAPI.completeLesson(lessonId),
     onSuccess: () => {
       notifications.success(
-        'Lesson completed. You earned 10 XP.',
+        t('lesson.completeSuccess'),
         `lesson-complete:${lessonId}`,
       );
       void queryClient.invalidateQueries({ queryKey: ['progress'] });
@@ -216,13 +220,12 @@ export function LessonPage() {
       notifications.error(
         completionError instanceof Error
           ? completionError.message
-          : 'Lesson could not be completed.',
+          : t('lesson.completeError'),
         `lesson-complete-error:${lessonId}`,
       ),
   });
   if (isPending) return <Loading />;
-  if (error || !lesson)
-    return <ErrorState message="This lesson could not be loaded." />;
+  if (error || !lesson) return <ErrorState message={t('lesson.loadError')} />;
   const previousLesson =
     lessonIndex > 0 ? topicLessons.data?.[lessonIndex - 1] : undefined;
   const nextLesson =
@@ -242,13 +245,15 @@ export function LessonPage() {
   const lessonCompleted = Boolean(pathByLesson.get(lesson.id)?.completed);
   return (
     <>
-      <BackLink to={`/topics/${lesson.topicId}`}>Topic</BackLink>
+      <BackLink to={`/topics/${lesson.topicId}`}>
+        {t('search.result.topic')}
+      </BackLink>
       <div className="rounded-3xl bg-white p-6 shadow-sm sm:p-10">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="font-bold text-ocean">LESSON</p>
+          <p className="font-bold text-ocean">{t('lesson.label')}</p>
           {lessonCompleted && (
             <span className="inline-flex items-center gap-2 rounded-full bg-emerald-100 px-3 py-1 text-sm font-bold text-emerald-800">
-              <CheckCircle2 size={16} /> Lesson completed
+              <CheckCircle2 size={16} /> {t('lesson.completed')}
             </span>
           )}
         </div>
@@ -268,16 +273,16 @@ export function LessonPage() {
           className="mt-10 border-t pt-7"
           aria-labelledby="lesson-practice-heading"
         >
-          <p className="font-bold text-ocean">PUT IT INTO PRACTICE</p>
+          <p className="font-bold text-ocean">{t('lesson.practiceEyebrow')}</p>
           <h2 id="lesson-practice-heading" className="mt-1 text-2xl font-bold">
-            Lesson practice questions
+            {t('lesson.practiceTitle')}
           </h2>
           {lessonQuestions.isPending ? (
             <p className="mt-3 text-sm text-slate-500">
-              Loading practice questions…
+              {t('lesson.practiceLoading')}
             </p>
           ) : lessonQuestions.error ? (
-            <ErrorState message="Lesson practice could not be loaded." />
+            <ErrorState message={t('lesson.practiceError')} />
           ) : (
             <PracticeSession
               questions={lessonQuestions.data ?? []}
@@ -285,9 +290,9 @@ export function LessonPage() {
               heading={lesson.title}
               context={[
                 topics.data?.find((item) => item.id === lesson.topicId)
-                  ?.title ?? 'Topic',
+                  ?.title ?? t('search.result.topic'),
                 lesson.title,
-                'Practice',
+                t('nav.practice'),
               ]}
               lessonId={lesson.id}
               passingPercentage={50}
@@ -311,17 +316,17 @@ export function LessonPage() {
             className="rounded-xl border border-ocean px-4 py-3 font-bold text-ocean"
           >
             {lessonCompleted
-              ? 'Lesson completed'
+              ? t('lesson.completed')
               : complete.data
-                ? 'Lesson completed +10 XP'
+                ? t('lesson.completeXp')
                 : lessonQuestions.data?.length && !practicePassed
-                  ? 'Pass practice to complete'
-                  : 'Mark lesson complete'}
+                  ? t('lesson.passPractice')
+                  : t('lesson.markComplete')}
           </button>
         </div>
         {(previousLesson || nextLesson) && (
           <nav
-            aria-label="Lesson navigation"
+            aria-label={t('lesson.navigation')}
             className="mt-6 flex justify-between gap-4 border-t pt-5"
           >
             {previousLesson ? (
@@ -329,7 +334,7 @@ export function LessonPage() {
                 className="font-bold text-ocean"
                 to={`/lessons/${previousLesson.id}`}
               >
-                ← Previous lesson
+                ← {t('lesson.previous')}
               </Link>
             ) : (
               <span />
@@ -339,7 +344,7 @@ export function LessonPage() {
                 className="font-bold text-ocean"
                 to={`/lessons/${nextLesson.id}`}
               >
-                Next lesson →
+                {t('lesson.next')} →
               </Link>
             ) : (
               <span />
@@ -463,6 +468,7 @@ export function LessonPage() {
 }
 
 export function PracticePage() {
+  const { t } = useTranslation();
   const { topicId = '' } = useParams();
   const [searchParams] = useSearchParams();
   const lessonID = searchParams.get('lesson') ?? '';
@@ -488,23 +494,24 @@ export function PracticePage() {
   });
   if (isPending) return <Loading />;
   if (error || !questions?.length)
-    return <ErrorState message="Practice questions could not be loaded." />;
+    return <ErrorState message={t('lesson.practiceError')} />;
   const topicName =
-    topics.data?.find((item) => item.id === topicId)?.title ?? 'Topic';
+    topics.data?.find((item) => item.id === topicId)?.title ??
+    t('search.result.topic');
   const lessonName = lessons.data?.find((item) => item.id === lessonID)?.title;
   return (
     <>
       <BackLink to={lessonID ? `/lessons/${lessonID}` : `/topics/${topicId}`}>
-        {lessonID ? 'Lesson' : 'Topic'}
+        {lessonID ? t('search.result.lesson') : t('search.result.topic')}
       </BackLink>
       <PracticeSession
         questions={questions}
         storageKey={`practice:${lessonID || topicId}`}
-        heading={lessonName ?? `${topicName} practice`}
+        heading={lessonName ?? `${topicName} · ${t('nav.practice')}`}
         context={
           lessonName
-            ? [topicName, lessonName, 'Practice']
-            : [topicName, 'Practice']
+            ? [topicName, lessonName, t('nav.practice')]
+            : [topicName, t('nav.practice')]
         }
         initialQuestionID={searchParams.get('question') ?? undefined}
       />

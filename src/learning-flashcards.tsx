@@ -23,6 +23,7 @@ import {
   type SymbolSeverity,
 } from './dashboard-symbols';
 import { ErrorState, Loading } from './components';
+import { useTranslation } from './i18n';
 
 type SignManifestItem = { code: string; series: string; file: string };
 export type LearningCard = {
@@ -104,6 +105,7 @@ export function LearningFlashcardsPage({
 }: {
   initialDeck?: 'traffic_signs' | 'dashboard_symbols';
 }) {
+  const { t } = useTranslation();
   const [searchParams] = useSearchParams();
   const requestedCardID = searchParams.get('card') ?? '';
   const [deck, setDeck] = useState<'traffic_signs' | 'dashboard_symbols'>(
@@ -163,34 +165,29 @@ export function LearningFlashcardsPage({
 
   if (deck === 'traffic_signs' && signs.isPending) return <Loading />;
   if (deck === 'traffic_signs' && signs.error)
-    return <ErrorState message="Traffic-sign assets could not be loaded." />;
+    return <ErrorState message={t('flashcards.loadError')} />;
   const cards = deck === 'traffic_signs' ? signCards : dashboardCards;
   return (
     <div className="flashcard-page mx-auto max-w-6xl space-y-6">
       <header className="study-page-header">
         <div>
           <p className="study-page-eyebrow font-bold text-ocean">
-            VISUAL STUDY
+            {t('flashcards.eyebrow')}
           </p>
-          <h1 className="mt-1 text-3xl font-bold">Flashcards</h1>
+          <h1 className="mt-1 text-3xl font-bold">{t('flashcards.title')}</h1>
         </div>
         <p className="study-page-description mt-2 max-w-3xl text-slate-600">
-          Switch between Dutch traffic signs and vehicle dashboard symbols.
-          Appearance and recommended action can vary by vehicle, so always
-          consult its handbook.
+          {t('flashcards.description')}
         </p>
         <details className="mobile-study-info">
-          <summary>About flashcards</summary>
-          <p>
-            Study Dutch signs and dashboard symbols. Vehicle symbols can vary,
-            so consult the vehicle handbook.
-          </p>
+          <summary>{t('flashcards.about')}</summary>
+          <p>{t('flashcards.description')}</p>
         </details>
       </header>
       <div
         className="flashcard-deck-switch inline-flex rounded-xl border bg-white p-1"
         role="tablist"
-        aria-label="Flashcard deck"
+        aria-label={t('flashcards.deck')}
       >
         <button
           role="tab"
@@ -198,7 +195,7 @@ export function LearningFlashcardsPage({
           className={`flashcard-deck-tab ${deck === 'traffic_signs' ? 'active' : ''}`}
           onClick={() => setDeck('traffic_signs')}
         >
-          Traffic signs
+          {t('flashcards.signs')}
         </button>
         <button
           role="tab"
@@ -206,7 +203,7 @@ export function LearningFlashcardsPage({
           className={`flashcard-deck-tab ${deck === 'dashboard_symbols' ? 'active' : ''}`}
           onClick={() => setDeck('dashboard_symbols')}
         >
-          Dashboard lights &amp; symbols
+          {t('flashcards.dashboard')}
         </button>
       </div>
       <FlashcardDeck
@@ -237,6 +234,7 @@ function FlashcardDeck({
   reviewCount: number;
   initialCardID?: string;
 }) {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const me = useQuery({ queryKey: ['me'], queryFn: authAPI.me, retry: false });
   const progressQuery = useQuery({
@@ -415,18 +413,20 @@ function FlashcardDeck({
     <>
       <details className="mobile-filter-disclosure">
         <summary>
-          Search, categories &amp; saved
-          {(search || category || savedOnly) && <span>Active</span>}
+          {t('flashcards.filters')}
+          {(search || category || savedOnly) && (
+            <span>{t('flashcards.active')}</span>
+          )}
         </summary>
         <section className="flashcard-filters grid gap-3 rounded-2xl border bg-white p-4 md:grid-cols-[minmax(0,1fr)_13rem_auto]">
           <label className="relative">
-            <span className="sr-only">Search cards</span>
+            <span className="sr-only">{t('flashcards.search')}</span>
             <Search className="absolute left-4 top-3 text-slate-400" />
             <input
               className="w-full rounded-xl border py-3 pl-11 pr-4"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              placeholder="Search by code, name or meaning…"
+              placeholder={t('flashcards.placeholder')}
             />
           </label>
           <select
@@ -434,7 +434,7 @@ function FlashcardDeck({
             value={category}
             onChange={(event) => setCategory(event.target.value)}
           >
-            <option value="">All categories</option>
+            <option value="">{t('flashcards.allCategories')}</option>
             {categories.map((value) => (
               <option key={value}>{value}</option>
             ))}
@@ -446,14 +446,17 @@ function FlashcardDeck({
             onClick={() => setSavedOnly((value) => !value)}
           >
             <Bookmark size={17} />
-            Saved
+            {t('flashcards.saved')}
           </button>
         </section>
       </details>
       <section className="flashcard-stats grid grid-cols-3 gap-4">
-        <Stat label="Studied" value={`${studied}/${cards.length}`} />
-        <Stat label="Known" value={String(known)} />
-        <Stat label="Quiz accuracy" value={quizAccuracy(progress)} />
+        <Stat
+          label={t('flashcards.studied')}
+          value={`${studied}/${cards.length}`}
+        />
+        <Stat label={t('flashcards.known')} value={String(known)} />
+        <Stat label={t('flashcards.accuracy')} value={quizAccuracy(progress)} />
       </section>
       {reviewCount > 0 && (
         <details className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
@@ -508,8 +511,8 @@ function FlashcardDeck({
                   {deck !== 'dashboard_symbols' && <strong>{card.name}</strong>}
                   <small>
                     {deck === 'dashboard_symbols'
-                      ? 'What does this symbol mean?'
-                      : 'Tap to reveal details'}
+                      ? t('flashcards.symbolQuestion')
+                      : t('flashcards.reveal')}
                   </small>
                 </span>
                 <span
@@ -524,7 +527,7 @@ function FlashcardDeck({
                   <strong>{card.name}</strong>
                   <p>{card.meaning}</p>
                   <p className="text-sm">
-                    <b>What to do:</b> {card.action}
+                    <b>{t('flashcards.action')}</b> {card.action}
                   </p>
                 </span>
               </button>
@@ -536,7 +539,7 @@ function FlashcardDeck({
                 onClick={() => move(-1)}
               >
                 <ChevronLeft />
-                Previous
+                {t('common.previous')}
               </button>
               <button
                 className="sign-control"
@@ -546,14 +549,14 @@ function FlashcardDeck({
                 }}
               >
                 <Shuffle />
-                Shuffle
+                {t('flashcards.shuffle')}
               </button>
               <button
                 className="sign-control"
                 disabled={safeActive === filtered.length - 1}
                 onClick={() => move(1)}
               >
-                Next
+                {t('common.next')}
                 <ChevronRight />
               </button>
             </div>
@@ -568,21 +571,21 @@ function FlashcardDeck({
                   size={17}
                   fill={currentProgress?.bookmarked ? 'currentColor' : 'none'}
                 />
-                Bookmark
+                {t('flashcards.bookmark')}
               </button>
               <button
                 className={`sign-control ${currentProgress?.status === 'known' ? 'bg-emerald-50' : ''}`}
                 onClick={() => update(card.id, { status: 'known' })}
               >
                 <Check size={17} />
-                Known
+                {t('flashcards.known')}
               </button>
               <button
                 className={`sign-control ${currentProgress?.status === 'needs_practice' ? 'bg-amber-50' : ''}`}
                 onClick={() => update(card.id, { status: 'needs_practice' })}
               >
                 <RotateCcw size={17} />
-                Needs practice
+                {t('flashcards.needsPractice')}
               </button>
             </div>
             <p className="flashcard-counter mt-3 text-center text-sm text-slate-500">
@@ -598,12 +601,12 @@ function FlashcardDeck({
                 className="mx-auto mt-4 block rounded-xl bg-sun px-5 py-3 font-bold"
                 onClick={() => beginQuiz()}
               >
-                Start 5-question quiz
+                {t('flashcards.startQuiz')}
               </button>
             )}
           </div>
           <aside className="flashcard-browser rounded-2xl border bg-white p-5">
-            <h2 className="text-xl font-bold">Browse cards</h2>
+            <h2 className="text-xl font-bold">{t('flashcards.browse')}</h2>
             <div className="flashcard-browser-list mt-4 grid max-h-[42rem] grid-cols-2 gap-2 overflow-y-auto pr-1">
               {filtered.map((item, index) => (
                 <button
@@ -645,7 +648,7 @@ function FlashcardDeck({
         </section>
       ) : (
         <p className="rounded-2xl bg-slate-100 p-5 text-slate-600">
-          No cards match these filters.
+          {t('flashcards.empty')}
         </p>
       )}
     </>
@@ -675,12 +678,16 @@ function QuizPanel({
   onRetry: () => void;
   onStudy: () => void;
 }) {
+  const { t } = useTranslation();
   if (done)
     return (
       <section className="flashcard-quiz-panel rounded-3xl border bg-white p-8 text-center">
-        <p className="font-bold text-ocean">QUIZ COMPLETE</p>
+        <p className="font-bold text-ocean">{t('flashcards.quizComplete')}</p>
         <h2 className="mt-2 text-3xl font-bold">
-          {questions.length - incorrect.length}/{questions.length} correct
+          {t('flashcards.correctCount', {
+            correct: questions.length - incorrect.length,
+            total: questions.length,
+          })}
         </h2>
         <p className="mt-2 text-slate-600">
           {incorrect.length
@@ -693,28 +700,25 @@ function QuizPanel({
               className="rounded-xl bg-sun px-5 py-3 font-bold"
               onClick={onRetry}
             >
-              Retry incorrect
+              {t('flashcards.retryIncorrect')}
             </button>
           )}
           <button className="sign-control" onClick={onStudy}>
-            Back to study
+            {t('flashcards.backStudy')}
           </button>
         </div>
       </section>
     );
   const question = questions[index];
-  if (!question)
-    return (
-      <ErrorState message="There are not enough verified symbols for a quiz." />
-    );
+  if (!question) return <ErrorState message={t('flashcards.notEnough')} />;
   const correct = answer === question.card.id;
   return (
     <section className="flashcard-quiz-panel mx-auto max-w-3xl rounded-3xl border bg-white p-6 shadow-sm">
       <div className="flex justify-between text-sm font-bold text-slate-500">
         <span>
           {deck === 'dashboard_symbols'
-            ? 'DASHBOARD QUIZ'
-            : 'TRAFFIC-SIGN QUIZ'}
+            ? t('flashcards.dashboardQuiz')
+            : t('flashcards.signQuiz')}
         </span>
         <span>
           {index + 1}/{questions.length}
@@ -731,8 +735,8 @@ function QuizPanel({
       />
       <h2 className="text-center text-2xl font-bold">
         {deck === 'dashboard_symbols'
-          ? 'What does this symbol mean?'
-          : 'Which sign code matches this traffic sign?'}
+          ? t('flashcards.symbolQuestion')
+          : t('flashcards.signQuestion')}
       </h2>
       <div className="mt-5 grid gap-2">
         {question.options.map((option) => (
@@ -752,12 +756,14 @@ function QuizPanel({
           className={`mt-5 rounded-xl p-4 ${correct ? 'bg-emerald-50' : 'bg-amber-50'}`}
           role="status"
         >
-          <strong>{correct ? 'Correct' : 'Not quite'}</strong>
+          <strong>
+            {correct ? t('vocabulary.correct') : t('practice.incorrect')}
+          </strong>
           {deck === 'dashboard_symbols' ? (
             <>
               <p className="mt-1 text-sm">{question.card.meaning}</p>
               <p className="mt-2 text-sm">
-                <b>What to do:</b> {question.card.action}
+                <b>{t('flashcards.action')}</b> {question.card.action}
               </p>
             </>
           ) : (
@@ -770,13 +776,15 @@ function QuizPanel({
             className="mt-4 rounded-xl bg-ocean px-4 py-2 font-bold text-white"
             onClick={onNext}
           >
-            {index === questions.length - 1 ? 'See results' : 'Next question'}
+            {index === questions.length - 1
+              ? t('vocabulary.results')
+              : t('common.nextQuestion')}
           </button>
         </div>
       )}
       <button className="sign-control mt-5" onClick={onStudy}>
         <X size={17} />
-        Leave quiz
+        {t('flashcards.leaveQuiz')}
       </button>
     </section>
   );

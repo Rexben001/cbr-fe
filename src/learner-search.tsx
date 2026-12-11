@@ -6,6 +6,7 @@ import vocabularySource from '../../rijfiks-dutch-traffic-vocabulary.json';
 import { learningAPI } from './api/learning';
 import type { LearningSearchResult } from './api/types';
 import { publishedDashboardSymbols } from './dashboard-symbols';
+import { useTranslation } from './i18n';
 
 type SearchScope = 'all' | 'learning' | 'signs' | 'dashboard' | 'vocabulary';
 type SignManifestItem = { code: string; series: string; file: string };
@@ -99,12 +100,12 @@ function learningResult(item: LearningSearchResult): UnifiedResult {
   };
 }
 
-const resultLabels: Record<UnifiedResult['type'], string> = {
-  topic: 'Topic',
-  lesson: 'Lesson',
-  sign: 'Traffic sign',
-  dashboard: 'Dashboard light or warning',
-  vocabulary: 'Vocabulary',
+const resultLabelKeys: Record<UnifiedResult['type'], string> = {
+  topic: 'search.result.topic',
+  lesson: 'search.result.lesson',
+  sign: 'search.result.sign',
+  dashboard: 'search.result.dashboard',
+  vocabulary: 'search.result.vocabulary',
 };
 
 function ResultIcon({ type }: { type: UnifiedResult['type'] }) {
@@ -115,6 +116,7 @@ function ResultIcon({ type }: { type: UnifiedResult['type'] }) {
 }
 
 export function LearningSearch({ compact = false }: { compact?: boolean }) {
+  const { t } = useTranslation();
   const [search, setSearch] = useState('');
   const [topic, setTopic] = useState('');
   const [scope, setScope] = useState<SearchScope>('all');
@@ -230,21 +232,18 @@ export function LearningSearch({ compact = false }: { compact?: boolean }) {
     >
       {!compact && (
         <>
-          <p className="font-bold text-ocean">FIND ANYTHING</p>
+          <p className="font-bold text-ocean">{t('search.eyebrow')}</p>
           <h1 id="learning-search-title" className="mt-1 text-3xl font-bold">
-            Search RijFiks
+            {t('search.title')}
           </h1>
-          <p className="mt-2 text-slate-600">
-            Search topics, lessons, traffic signs, dashboard lights, warnings
-            and Dutch vocabulary.
-          </p>
+          <p className="mt-2 text-slate-600">{t('search.description')}</p>
         </>
       )}
       <div
         className={`learning-search-controls min-w-0 ${compact ? '' : 'mt-5'} grid gap-3 lg:grid-cols-[minmax(0,1fr)_12rem_13rem]`}
       >
         <label className="learning-search-input relative min-w-0">
-          <span className="sr-only">Search all learning content</span>
+          <span className="sr-only">{t('search.input')}</span>
           <Search
             className="absolute left-4 top-3.5 text-slate-400"
             size={20}
@@ -261,11 +260,11 @@ export function LearningSearch({ compact = false }: { compact?: boolean }) {
                   ?.focus();
               }
             }}
-            placeholder="Search lessons, signs, lights, warnings…"
+            placeholder={t('search.placeholder')}
           />
         </label>
         <select
-          aria-label="Filter by content type"
+          aria-label={t('search.typeFilter')}
           className="w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-3"
           value={scope}
           onChange={(event) => {
@@ -279,14 +278,14 @@ export function LearningSearch({ compact = false }: { compact?: boolean }) {
               setTopic('');
           }}
         >
-          <option value="all">All content</option>
-          <option value="learning">Topics &amp; lessons</option>
-          <option value="signs">Traffic signs</option>
-          <option value="dashboard">Dashboard lights &amp; warnings</option>
-          <option value="vocabulary">Vocabulary</option>
+          <option value="all">{t('search.all')}</option>
+          <option value="learning">{t('search.learning')}</option>
+          <option value="signs">{t('search.signs')}</option>
+          <option value="dashboard">{t('search.dashboard')}</option>
+          <option value="vocabulary">{t('search.vocabulary')}</option>
         </select>
         <select
-          aria-label="Filter lessons by topic"
+          aria-label={t('search.topicFilter')}
           className="learning-search-topic-filter w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-3 disabled:opacity-50"
           value={topic}
           disabled={
@@ -294,7 +293,7 @@ export function LearningSearch({ compact = false }: { compact?: boolean }) {
           }
           onChange={(event) => setTopic(event.target.value)}
         >
-          <option value="">All topics</option>
+          <option value="">{t('search.allTopics')}</option>
           {topics.data?.map((item) => (
             <option key={item.id} value={item.id}>
               {item.title}
@@ -303,18 +302,16 @@ export function LearningSearch({ compact = false }: { compact?: boolean }) {
         </select>
       </div>
       {query.length > 0 && query.length < 2 && (
-        <p className="mt-3 text-sm text-slate-500">
-          Enter at least two characters.
-        </p>
+        <p className="mt-3 text-sm text-slate-500">{t('search.minChars')}</p>
       )}
       {isFetching && (
         <p className="mt-4 text-sm text-slate-500" role="status">
-          Searching…
+          {t('search.searching')}
         </p>
       )}
       {hasError && (
         <p className="mt-4 rounded-xl bg-red-50 p-3 text-red-800" role="alert">
-          Some search results could not be loaded.
+          {t('search.partialError')}
         </p>
       )}
       {canSearch && !isFetching && (
@@ -333,7 +330,7 @@ export function LearningSearch({ compact = false }: { compact?: boolean }) {
               </span>
               <span className="min-w-0">
                 <span className="text-xs font-bold uppercase text-ocean">
-                  {resultLabels[item.type]}
+                  {t(resultLabelKeys[item.type])}
                 </span>
                 <span className="mt-1 block font-bold">
                   <Match text={item.title} query={query} />
@@ -348,7 +345,7 @@ export function LearningSearch({ compact = false }: { compact?: boolean }) {
           ))}
           {results.length === 0 && !hasError && (
             <p className="rounded-xl bg-slate-100 p-4 text-slate-600">
-              No accessible content matches your search.
+              {t('search.empty')}
             </p>
           )}
         </div>

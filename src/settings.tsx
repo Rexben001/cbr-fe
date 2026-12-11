@@ -76,17 +76,16 @@ export function SettingsPage() {
   const password = useMutation({
     mutationFn: () => authAPI.changePassword(current, next),
     onSuccess: () => {
-      notifications.success('Password changed. Sign in again.');
+      notifications.success(t('settings.passwordChanged'));
       client.clear();
       window.location.assign('/login');
     },
-    onError: () => notifications.error('Password could not be changed.'),
+    onError: () => notifications.error(t('settings.passwordError')),
   });
   const verification = useMutation({
     mutationFn: authAPI.requestEmailVerification,
-    onSuccess: () => notifications.success('Verification email requested.'),
-    onError: () =>
-      notifications.error('Verification email could not be requested.'),
+    onSuccess: () => notifications.success(t('settings.verificationRequested')),
+    onError: () => notifications.error(t('settings.verificationError')),
   });
   if (me.isPending) return <Loading />;
   if (!me.data) return <Navigate to="/login" replace />;
@@ -166,17 +165,15 @@ export function SettingsPage() {
         </form>
         {!me.data.emailVerified && (
           <div className="mt-4 rounded-xl bg-amber-50 p-4 text-sm text-amber-900">
-            <strong>Email not verified</strong>
-            <p className="mt-1">
-              Verify your email to secure account recovery.
-            </p>
+            <strong>{t('settings.emailUnverified')}</strong>
+            <p className="mt-1">{t('settings.emailVerifyInfo')}</p>
             <button
               type="button"
               className="admin-secondary-button mt-3"
               disabled={verification.isPending}
               onClick={() => verification.mutate()}
             >
-              Send verification email
+              {t('settings.sendVerification')}
             </button>
             {verification.data && (
               <p role="status" className="mt-2">
@@ -188,7 +185,7 @@ export function SettingsPage() {
                       className="font-bold underline"
                       href={`/verify-email?token=${encodeURIComponent(verification.data.verificationToken)}`}
                     >
-                      Verify with development token
+                      {t('settings.devVerify')}
                     </a>
                   </>
                 )}

@@ -5,8 +5,10 @@ import { authAPI } from './api/auth';
 import { learningAPI } from './api/learning';
 import { ErrorState, Loading } from './components';
 import { LearningSearch } from './learner-search';
+import { useTranslation } from './i18n';
 
 export function LearnerHome() {
+  const { t } = useTranslation();
   const me = useQuery({ queryKey: ['me'], queryFn: authAPI.me, retry: false });
   const topics = useQuery({
     queryKey: ['topics'],
@@ -26,7 +28,7 @@ export function LearnerHome() {
   });
   if (topics.isPending) return <Loading />;
   if (topics.error || !topics.data)
-    return <ErrorState message="Learning content could not be loaded." />;
+    return <ErrorState message={t('home.loadError')} />;
 
   const next = path.data?.find((item) => item.unlocked && !item.completed);
   const completed = new Set(
@@ -42,15 +44,15 @@ export function LearnerHome() {
     <div className="space-y-7">
       <section className="rounded-2xl bg-ink px-5 py-5 text-white shadow-sm sm:flex sm:items-center sm:justify-between sm:gap-6 sm:px-7">
         <div>
-          <p className="text-sm font-bold text-sun">WELCOME TO RIJFIKS</p>
+          <p className="text-sm font-bold text-sun">{t('home.welcome')}</p>
           <h1 className="mt-1 text-2xl font-bold sm:text-3xl">
             {me.data
-              ? `Welcome back, ${me.data.displayName}`
-              : 'Learn Dutch driving theory'}
+              ? t('home.welcomeBack', { name: me.data.displayName })
+              : t('home.learnTheory')}
           </h1>
           {next && (
             <p className="mt-1 text-sm text-slate-300">
-              Current lesson:{' '}
+              {t('home.currentLesson')}{' '}
               <strong className="text-white">{next.title}</strong>
             </p>
           )}
@@ -60,7 +62,7 @@ export function LearnerHome() {
           className="mt-4 inline-flex shrink-0 items-center gap-2 rounded-xl bg-sun px-5 py-3 font-bold text-ink sm:mt-0"
         >
           <BookOpen size={19} />
-          {next ? 'Continue learning' : 'Start learning'} →
+          {next ? t('home.continue') : t('home.start')} →
         </Link>
       </section>
 
@@ -68,22 +70,22 @@ export function LearnerHome() {
         className="rounded-2xl border border-sky bg-sky/50 p-4 sm:p-5"
         aria-labelledby="home-search-title"
       >
-        <p className="text-sm font-bold text-ocean">FIND LEARNING CONTENT</p>
+        <p className="text-sm font-bold text-ocean">{t('home.find')}</p>
         <h2 id="home-search-title" className="mb-3 text-xl font-bold">
-          Search all content
+          {t('home.searchAll')}
         </h2>
         <LearningSearch compact />
       </section>
 
       <section aria-labelledby="quick-access-title">
         <h2 id="quick-access-title" className="text-xl font-bold">
-          Quick access
+          {t('home.quick')}
         </h2>
         <div className="mt-3 grid gap-3 sm:grid-cols-3">
           {[
-            [CarFront, 'Scenarios', '/scenarios'],
-            [Target, 'Review mistakes', '/practice/revision'],
-            [ClipboardCheck, 'Mock exam', '/exams'],
+            [CarFront, t('nav.scenarios'), '/scenarios'],
+            [Target, t('home.reviewMistakes'), '/practice/revision'],
+            [ClipboardCheck, t('home.mockExam'), '/exams'],
           ].map(([Icon, label, to]) => (
             <Link
               key={String(label)}
@@ -100,9 +102,9 @@ export function LearnerHome() {
 
       <section aria-labelledby="explore-topics-title">
         <div className="mb-3">
-          <p className="text-sm font-bold text-ocean">CURRICULUM</p>
+          <p className="text-sm font-bold text-ocean">{t('home.curriculum')}</p>
           <h2 id="explore-topics-title" className="text-2xl font-bold">
-            Explore topics
+            {t('home.explore')}
           </h2>
         </div>
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
@@ -127,14 +129,21 @@ export function LearnerHome() {
                   <div className="min-w-0 flex-1">
                     <h3 className="font-bold leading-tight">{topic.title}</h3>
                     <p className="mt-1 text-sm text-slate-500">
-                      {lessons.length} lesson{lessons.length === 1 ? '' : 's'}
+                      {t(
+                        lessons.length === 1
+                          ? 'home.lessonCount'
+                          : 'home.lessonCountPlural',
+                        { count: lessons.length },
+                      )}
                     </p>
                   </div>
                   <strong className="text-sm text-ocean">{percent}%</strong>
                 </div>
                 <div
                   className="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-100"
-                  aria-label={`${percent}% complete`}
+                  aria-label={t('practice.completeLabel', {
+                    percentage: percent,
+                  })}
                 >
                   <div
                     className="h-full rounded-full bg-teal-500"
@@ -142,7 +151,10 @@ export function LearnerHome() {
                   />
                 </div>
                 <p className="mt-2 text-xs text-slate-500">
-                  {done} of {lessons.length} completed
+                  {t('home.completedCount', {
+                    done,
+                    total: lessons.length,
+                  })}
                 </p>
               </Link>
             );

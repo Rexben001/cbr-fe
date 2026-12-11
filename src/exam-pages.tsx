@@ -23,6 +23,7 @@ import { ConfirmDialog } from './confirm-dialog';
 import { BrandIcon } from './brand';
 import { answerIsComplete, QuestionInput } from './question-input';
 import type { QuestionAnswer } from './api/types';
+import { useTranslation } from './i18n';
 
 function clock(seconds: number) {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
@@ -39,6 +40,7 @@ function examQuestionAnswered(question: ExamQuestion) {
 }
 
 export function ExamIntroPage() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const active = useQuery({
     queryKey: ['active-exam'],
@@ -75,19 +77,18 @@ export function ExamIntroPage() {
   return (
     <main className="mx-auto max-w-4xl">
       <header className="text-center">
-        <p className="font-bold text-ocean">CATEGORY B PRACTICE EXAM</p>
+        <p className="font-bold text-ocean">{t('exam.eyebrow')}</p>
         <h1 className="mt-2 text-3xl font-bold sm:text-4xl">
-          Ready to test your theory?
+          {t('exam.ready')}
         </h1>
         <p className="mx-auto mt-3 max-w-xl text-slate-600">
-          A focused CBR-style practice exam with the same saved-answer and
-          review experience you use across RijFiks.
+          {t('exam.description')}
         </p>
       </header>
       <section className="mt-7 overflow-hidden rounded-3xl border bg-white shadow-sm">
         <div className="grid lg:grid-cols-[1.15fr_.85fr]">
           <div className="p-6 sm:p-8">
-            <h2 className="text-2xl font-bold">Practice exam</h2>
+            <h2 className="text-2xl font-bold">{t('exam.practice')}</h2>
             {resumeCheckFailed && (
               <p
                 className="mt-3 rounded-xl bg-amber-50 p-3 text-sm text-amber-900"
@@ -98,12 +99,20 @@ export function ExamIntroPage() {
               </p>
             )}
             <div className="mt-5 grid grid-cols-3 gap-3">
-              <ExamFact icon={<ListChecks />} value="50" label="questions" />
-              <ExamFact icon={<Clock3 />} value="30 min" label="timer" />
+              <ExamFact
+                icon={<ListChecks />}
+                value="50"
+                label={t('exam.questions')}
+              />
+              <ExamFact
+                icon={<Clock3 />}
+                value="30 min"
+                label={t('exam.timer')}
+              />
               <ExamFact
                 icon={<CheckCircle2 />}
                 value="44"
-                label="needed to pass"
+                label={t('exam.passNeeded')}
               />
             </div>
             {start.error && (
@@ -112,7 +121,7 @@ export function ExamIntroPage() {
                   message={
                     start.error instanceof APIError
                       ? start.error.message
-                      : 'Exam could not start.'
+                      : t('exam.startError')
                   }
                 />
               </div>
@@ -124,21 +133,19 @@ export function ExamIntroPage() {
               className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-sun px-5 py-4 font-bold text-ink transition hover:brightness-95 disabled:opacity-60"
             >
               <Play size={18} fill="currentColor" />
-              {start.isPending ? 'Preparing exam…' : 'Start practice exam'}
+              {start.isPending ? t('exam.preparing') : t('exam.start')}
             </button>
             <p className="mt-3 text-center text-xs text-slate-500">
-              Only one unfinished exam can exist at a time.
+              {t('exam.oneActive')}
             </p>
           </div>
           <aside className="bg-sky/50 p-6 sm:p-8">
-            <p className="font-bold text-ocean">BEFORE YOU START</p>
+            <p className="font-bold text-ocean">{t('exam.before')}</p>
             <ul className="mt-4 space-y-3 text-sm text-slate-700">
-              <li>• The 30-minute timer starts immediately.</li>
-              <li>• Move between questions; answers save as you go.</li>
-              <li>• Flag questions you want to revisit.</li>
-              <li>
-                • Submit when ready. Unanswered questions count as incorrect.
-              </li>
+              <li>• {t('exam.ruleTimer')}</li>
+              <li>• {t('exam.ruleNavigation')}</li>
+              <li>• {t('exam.ruleFlag')}</li>
+              <li>• {t('exam.ruleSubmit')}</li>
             </ul>
           </aside>
         </div>
@@ -146,7 +153,7 @@ export function ExamIntroPage() {
       <section className="mt-5 rounded-2xl border bg-white p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="font-bold text-ocean">EXAM HISTORY</p>
+            <p className="font-bold text-ocean">{t('exam.history')}</p>
             <h2 className="mt-1 text-lg font-bold">
               {history.isPending
                 ? 'Loading exam history…'
@@ -171,7 +178,7 @@ export function ExamIntroPage() {
             className="inline-flex items-center gap-2 rounded-xl border border-ocean px-4 py-3 font-bold text-ocean"
           >
             <History size={18} />
-            View history
+            {t('exam.viewHistory')}
           </Link>
         </div>
       </section>
@@ -198,6 +205,7 @@ function ExamFact({
 }
 
 export function ExamHistoryPage() {
+  const { t, locale } = useTranslation();
   const history = useQuery({
     queryKey: ['exam-history'],
     queryFn: examsAPI.history,
@@ -208,20 +216,26 @@ export function ExamHistoryPage() {
   });
   if (history.isPending || performance.isPending) return <Loading />;
   if (history.error || !history.data || !performance.data)
-    return <ErrorState message="Exam history could not be loaded." />;
+    return <ErrorState message={t('exam.historyError')} />;
   return (
     <div className="mx-auto max-w-3xl">
-      <p className="font-bold text-ocean">MY EXAMS</p>
-      <h1 className="mt-1 text-3xl font-bold">Exam history</h1>
+      <p className="font-bold text-ocean">{t('exam.myExams')}</p>
+      <h1 className="mt-1 text-3xl font-bold">{t('exam.historyTitle')}</h1>
       <div className="mt-5 grid grid-cols-2 gap-3 rounded-2xl bg-sky p-4 sm:grid-cols-4">
-        <span>{performance.data.totalCompleted} completed</span>
-        <span>{performance.data.passed} passed</span>
-        <span>{Math.round(performance.data.passRate)}% pass rate</span>
-        <span>{Math.round(performance.data.averageScore)}% average</span>
+        <span>
+          {performance.data.totalCompleted} {t('exam.completed')}
+        </span>
+        <span>
+          {performance.data.passed} {t('dashboard.passed').toLowerCase()}
+        </span>
+        <span>
+          {Math.round(performance.data.passRate)}% {t('exam.passRate')}
+        </span>
+        <span>
+          {Math.round(performance.data.averageScore)}% {t('exam.average')}
+        </span>
       </div>
-      <p className="mt-3 text-sm text-slate-600">
-        Practice results are not a guarantee of an actual CBR exam result.
-      </p>
+      <p className="mt-3 text-sm text-slate-600">{t('exam.disclaimer')}</p>
       <div className="mt-6 space-y-3">
         {history.data.map((item) => (
           <Link
@@ -236,18 +250,20 @@ export function ExamHistoryPage() {
             <strong>
               {item.status === 'completed'
                 ? item.passed
-                  ? 'Passed'
-                  : 'Not passed'
+                  ? t('dashboard.passed')
+                  : t('dashboard.notPassed')
                 : item.status}
             </strong>
             <span className="ml-3">{item.percentage}%</span>
             <span className="float-right text-sm text-slate-500">
-              {new Date(item.startedAt).toLocaleDateString()}
+              {new Date(item.startedAt).toLocaleDateString(
+                locale === 'nl' ? 'nl-NL' : 'en-GB',
+              )}
             </span>
           </Link>
         ))}
         {!history.data.length && (
-          <p className="rounded-xl bg-slate-100 p-4">No exam attempts yet.</p>
+          <p className="rounded-xl bg-slate-100 p-4">{t('exam.noAttempts')}</p>
         )}
       </div>
     </div>
@@ -255,6 +271,7 @@ export function ExamHistoryPage() {
 }
 
 export function ExamPage() {
+  const { t } = useTranslation();
   const { id = '' } = useParams();
   const navigate = useNavigate();
   const client = useQueryClient();
@@ -348,7 +365,7 @@ export function ExamPage() {
           <span>Category B Practice Exam</span>
         </span>
         <p aria-live="polite">
-          Resterende tijd <strong>{clock(Math.max(0, seconds))}</strong>
+          {t('exam.remaining')} <strong>{clock(Math.max(0, seconds))}</strong>
         </p>
         <div className="exam-top-actions">
           <button
@@ -362,19 +379,20 @@ export function ExamPage() {
             }
             aria-pressed={question.flagged}
             aria-label={
-              question.flagged
-                ? 'Remove question flag'
-                : 'Flag current question'
+              question.flagged ? t('exam.removeFlag') : t('exam.addFlag')
             }
             className={question.flagged ? 'exam-icon-active' : 'exam-icon'}
           >
             <Flag fill={question.flagged ? 'currentColor' : 'none'} />
           </button>
           <details className="exam-overview">
-            <summary aria-label="Open question overview">
+            <summary aria-label={t('exam.overviewOpen')}>
               <Grid2X2 />
             </summary>
-            <div className="exam-overview-panel" aria-label="Question overview">
+            <div
+              className="exam-overview-panel"
+              aria-label={t('exam.overview')}
+            >
               {data.questions.map((item, itemIndex) => (
                 <button
                   type="button"
@@ -400,14 +418,14 @@ export function ExamPage() {
             type="button"
             className="exam-icon"
             onClick={() => setConfirmAction('leave')}
-            aria-label="Leave exam"
+            aria-label={t('exam.leave')}
           >
             <Send />
           </button>
         </div>
       </header>
       <section className="exam-workspace">
-        <div className="exam-visual" aria-label="Question media">
+        <div className="exam-visual" aria-label={t('exam.media')}>
           {imageInteractive ? (
             <QuestionInput
               question={question}
@@ -423,7 +441,7 @@ export function ExamPage() {
           )}
           {!imageInteractive && !question.media?.length && (
             <div className="exam-visual-placeholder">
-              Visual for this question
+              {t('exam.visualPlaceholder')}
             </div>
           )}
         </div>
@@ -475,17 +493,17 @@ export function ExamPage() {
             disabled={submit.isPending}
             className="exam-nav exam-nav-next"
           >
-            Exam afronden
+            {t('exam.finish')}
           </button>
         )}
       </footer>
-      {submit.error && <ErrorState message="Exam could not be submitted." />}
+      {submit.error && <ErrorState message={t('exam.submitError')} />}
       <ConfirmDialog
         open={confirmAction === 'leave'}
-        title="Leave this exam?"
-        description="Your saved answers will remain available until the timer ends. The timer will continue running while you are away."
-        confirmLabel="Leave exam"
-        cancelLabel="Continue exam"
+        title={t('exam.leaveTitle')}
+        description={t('exam.leaveDescription')}
+        confirmLabel={t('exam.leave')}
+        cancelLabel={t('exam.continue')}
         danger
         onCancel={() => setConfirmAction(null)}
         onConfirm={() => {
@@ -495,10 +513,10 @@ export function ExamPage() {
       />
       <ConfirmDialog
         open={confirmAction === 'submit'}
-        title="Submit this exam now?"
-        description="You cannot change answers after submission. Unanswered questions count as incorrect."
-        confirmLabel="Submit exam"
-        cancelLabel="Review answers"
+        title={t('exam.submitTitle')}
+        description={t('exam.submitDescription')}
+        confirmLabel={t('exam.submit')}
+        cancelLabel={t('exam.reviewAnswers')}
         pending={submit.isPending}
         onCancel={() => setConfirmAction(null)}
         onConfirm={() => submit.mutate()}
@@ -508,6 +526,7 @@ export function ExamPage() {
 }
 
 export function ExamResultsPage() {
+  const { t } = useTranslation();
   const { id = '' } = useParams();
   const {
     data: result,
@@ -523,16 +542,17 @@ export function ExamResultsPage() {
   return (
     <div className="mx-auto max-w-3xl">
       <div className="rounded-3xl bg-ink p-7 text-white">
-        <p className="font-bold text-sun">EXAM COMPLETE</p>
+        <p className="font-bold text-sun">{t('exam.complete')}</p>
         <h1 className="text-4xl font-bold">
-          {result.passed ? 'Pass' : 'Not passed'}
+          {result.passed ? t('exam.pass') : t('dashboard.notPassed')}
         </h1>
         <p>
-          {result.correctAnswers} correct · {result.incorrectAnswers} incorrect
-          · {result.unanswered} unanswered · {result.percentage}%
+          {result.correctAnswers} {t('exam.correct')} ·{' '}
+          {result.incorrectAnswers} {t('exam.incorrect')}· {result.unanswered}{' '}
+          {t('exam.unanswered')} · {result.percentage}%
         </p>
       </div>
-      <h2 className="mt-6 text-xl font-bold">Review</h2>
+      <h2 className="mt-6 text-xl font-bold">{t('exam.review')}</h2>
       {result.questions.map((item, i) => (
         <div key={item.question.id} className="mt-3 rounded-xl bg-white p-4">
           <div className="flex gap-2">
@@ -540,7 +560,9 @@ export function ExamResultsPage() {
             <RichTextContent value={item.question.text} />
           </div>
           <div className={item.correct ? 'text-green-700' : 'text-red-700'}>
-            <strong>{item.correct ? 'Correct' : 'Incorrect'}</strong>
+            <strong>
+              {item.correct ? t('exam.correctLabel') : t('exam.incorrectLabel')}
+            </strong>
             <RichTextContent value={item.explanation} />
           </div>
           <QuestionInput
@@ -568,7 +590,7 @@ export function ExamResultsPage() {
         to="/exams"
         className="mt-6 inline-block rounded-xl bg-ocean px-4 py-3 font-bold text-white"
       >
-        Try another exam
+        {t('exam.tryAnother')}
       </Link>
     </div>
   );

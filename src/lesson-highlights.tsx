@@ -13,6 +13,7 @@ import { learningAPI } from './api/learning';
 import type { LessonHighlight } from './api/types';
 import { ErrorState, Loading } from './components';
 import { useNotifications } from './notifications';
+import { useTranslation } from './i18n';
 
 const colors = {
   yellow: 'bg-yellow-200',
@@ -416,6 +417,7 @@ export function HighlightableLesson({
 }
 
 export function HighlightsPage() {
+  const { t } = useTranslation();
   const client = useQueryClient(),
     notifications = useNotifications();
   const [editingNoteID, setEditingNoteID] = useState('');
@@ -428,10 +430,10 @@ export function HighlightsPage() {
   const remove = useMutation({
     mutationFn: learningAPI.deleteHighlight,
     onSuccess: () => {
-      notifications.success('Highlight removed.');
+      notifications.success(t('highlights.removed'));
       void client.invalidateQueries({ queryKey: ['highlights'] });
     },
-    onError: () => notifications.error('Highlight could not be removed.'),
+    onError: () => notifications.error(t('highlights.removeError')),
   });
   const update = useMutation({
     mutationFn: ({
@@ -455,23 +457,21 @@ export function HighlightsPage() {
         setEditingNoteID('');
         notifications.success(
           variables.note.trim()
-            ? 'Highlight note saved.'
-            : 'Highlight note removed.',
+            ? t('highlights.noteSaved')
+            : t('highlights.noteRemoved'),
         );
-      } else notifications.success('Highlight colour updated.');
+      } else notifications.success(t('highlights.colourUpdated'));
     },
-    onError: () => notifications.error('Highlight could not be updated.'),
+    onError: () => notifications.error(t('highlights.updateError')),
   });
   if (q.isPending) return <Loading />;
   if (q.error || !q.data)
-    return <ErrorState message="Highlights could not be loaded." />;
+    return <ErrorState message={t('highlights.loadError')} />;
   return (
     <div className="mx-auto max-w-4xl">
-      <p className="font-bold text-ocean">SAVED FOR REVIEW</p>
-      <h1 className="mt-1 text-3xl font-bold">My highlights</h1>
-      <p className="mt-2 text-slate-600">
-        Your private lesson highlights are available on every signed-in device.
-      </p>
+      <p className="font-bold text-ocean">{t('highlights.eyebrow')}</p>
+      <h1 className="mt-1 text-3xl font-bold">{t('highlights.title')}</h1>
+      <p className="mt-2 text-slate-600">{t('highlights.description')}</p>
       <div className="mt-6 space-y-3">
         {q.data.map((item) => (
           <article
@@ -489,8 +489,7 @@ export function HighlightsPage() {
             </blockquote>
             {item.lessonVersion !== item.currentLessonVersion && (
               <p className="highlight-version-warning mt-2 text-sm font-semibold">
-                This lesson changed since you saved the highlight. RijFiks will
-                only restore it when the original text still matches.
+                {t('highlights.changed')}
               </p>
             )}
             {editingNoteID === item.id ? (
@@ -499,7 +498,7 @@ export function HighlightsPage() {
                   htmlFor={`highlight-note-${item.id}`}
                   className="font-bold"
                 >
-                  Private note
+                  {t('highlights.privateNote')}
                 </label>
                 <textarea
                   id={`highlight-note-${item.id}`}
@@ -507,7 +506,7 @@ export function HighlightsPage() {
                   rows={4}
                   maxLength={4000}
                   onChange={(event) => setNoteDraft(event.target.value)}
-                  placeholder="Why is this important?"
+                  placeholder={t('highlights.notePlaceholder')}
                 />
                 <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
                   <span className="text-xs text-slate-500">
@@ -519,7 +518,7 @@ export function HighlightsPage() {
                       className="admin-secondary-button"
                       onClick={() => setEditingNoteID('')}
                     >
-                      Cancel
+                      {t('common.cancel')}
                     </button>
                     <button
                       type="button"
@@ -529,7 +528,7 @@ export function HighlightsPage() {
                         update.mutate({ id: item.id, note: noteDraft })
                       }
                     >
-                      <Save size={16} /> Save note
+                      <Save size={16} /> {t('highlights.saveNote')}
                     </button>
                   </div>
                 </div>
@@ -549,7 +548,7 @@ export function HighlightsPage() {
                       setNoteDraft(item.note);
                     }}
                   >
-                    Edit
+                    {t('highlights.edit')}
                   </button>
                 </div>
               </div>
@@ -562,7 +561,7 @@ export function HighlightsPage() {
                   setNoteDraft('');
                 }}
               >
-                <StickyNote size={16} /> Add note
+                <StickyNote size={16} /> {t('highlights.addNote')}
               </button>
             )}
             <div className="mt-3 flex items-center gap-2">
@@ -582,14 +581,14 @@ export function HighlightsPage() {
                 onClick={() => remove.mutate(item.id)}
                 className="ml-auto inline-flex items-center gap-1 text-sm font-bold text-red-700"
               >
-                <Trash2 size={16} /> Remove
+                <Trash2 size={16} /> {t('highlights.remove')}
               </button>
             </div>
           </article>
         ))}
         {q.data.length === 0 && (
           <p className="rounded-xl bg-slate-100 p-5 text-slate-600">
-            Select text in a lesson to create your first highlight.
+            {t('highlights.empty')}
           </p>
         )}
       </div>

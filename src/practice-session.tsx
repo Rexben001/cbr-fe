@@ -8,6 +8,7 @@ import { LearnerMedia } from './media';
 import { RichTextContent } from './rich-text';
 import { useNotifications } from './notifications';
 import { answerIsComplete, QuestionInput } from './question-input';
+import { useTranslation } from './i18n';
 
 interface PracticeState {
   index: number;
@@ -70,6 +71,7 @@ export function PracticeSession({
   onFinished?: (result: PracticeResult) => void;
 }) {
   const notifications = useNotifications();
+  const { t } = useTranslation();
   const [state, setState] = useState<PracticeState>(() => {
     const saved = readState(storageKey);
     const requestedIndex = initialQuestionID
@@ -91,20 +93,23 @@ export function PracticeSession({
         results: { ...current.results, [question.id]: value },
       })),
     onError: () =>
-      notifications.error(
-        'Your answer could not be checked. Try again.',
-        `answer:${question?.id}`,
-      ),
+      notifications.error(t('practice.answerError'), `answer:${question?.id}`),
   });
   const bookmark = useMutation({
     mutationFn: () => learningAPI.toggleBookmark(question.id),
     onSuccess: (value) =>
       value.bookmarked
-        ? notifications.success('Bookmark added.', `bookmark:${question.id}`)
-        : notifications.info('Bookmark removed.', `bookmark:${question.id}`),
+        ? notifications.success(
+            t('practice.bookmarkAdded'),
+            `bookmark:${question.id}`,
+          )
+        : notifications.info(
+            t('practice.bookmarkRemoved'),
+            `bookmark:${question.id}`,
+          ),
     onError: () =>
       notifications.error(
-        'Bookmark could not be updated.',
+        t('practice.bookmarkError'),
         `bookmark-error:${question.id}`,
       ),
   });
@@ -116,7 +121,7 @@ export function PracticeSession({
   if (!questions.length)
     return (
       <p className="mt-3 rounded-xl bg-slate-50 p-4 text-sm text-slate-600">
-        No practice questions are linked to this lesson yet.
+        {t('practice.noQuestions')}
       </p>
     );
 
@@ -146,25 +151,27 @@ export function PracticeSession({
             {passed ? <CheckCircle2 /> : <RotateCcw />}
           </span>
           <div className="min-w-0 flex-1">
-            <p className="practice-complete-eyebrow">PRACTICE COMPLETE</p>
-            <h2>{passed ? 'Well done!' : 'Keep practising'}</h2>
+            <p className="practice-complete-eyebrow">
+              {t('practice.complete')}
+            </p>
+            <h2>{passed ? t('practice.wellDone') : t('practice.keepGoing')}</h2>
           </div>
           <strong className="practice-complete-score">{percentage}%</strong>
         </div>
         <p className="practice-complete-summary">
-          {correct} of {questions.length} correct
+          {t('practice.correctCount', { correct, total: questions.length })}
         </p>
         <p className="practice-complete-message">
           {passed
-            ? 'You passed this lesson practice.'
-            : `You need at least ${passingPercentage}% to complete the lesson. Review the explanations and retry.`}
+            ? t('practice.passed')
+            : t('practice.failed', { percentage: passingPercentage ?? 0 })}
         </p>
         <button
           type="button"
           onClick={retry}
           className="practice-complete-action"
         >
-          <RotateCcw size={18} /> Retry practice
+          <RotateCcw size={18} /> {t('practice.retry')}
         </button>
       </section>
     );
@@ -175,7 +182,7 @@ export function PracticeSession({
       className={inline ? 'mt-5' : ''}
     >
       <nav
-        aria-label="Practice context"
+        aria-label={t('practice.context')}
         className="mb-3 flex flex-wrap items-center gap-2 text-sm font-semibold text-slate-500"
       >
         {context.map((item, itemIndex) => (
@@ -190,18 +197,23 @@ export function PracticeSession({
       </nav>
       <div className="mb-4 flex items-end justify-between gap-4">
         <div>
-          <p className="font-bold text-ocean">PRACTICE</p>
+          <p className="font-bold text-ocean">{t('practice.label')}</p>
           <h2 id={`${storageKey}-heading`} className="text-2xl font-bold">
             {heading}
           </h2>
         </div>
         <strong className="shrink-0 text-sm text-slate-600">
-          Question {index + 1} of {questions.length}
+          {t('common.questionProgress', {
+            current: index + 1,
+            total: questions.length,
+          })}
         </strong>
       </div>
       <div
         className="mb-5 h-2 overflow-hidden rounded-full bg-slate-200"
-        aria-label={`${Math.round(((index + 1) / questions.length) * 100)} percent through practice`}
+        aria-label={t('practice.progress', {
+          percentage: Math.round(((index + 1) / questions.length) * 100),
+        })}
       >
         <div
           className="h-full rounded-full bg-teal-500 transition-all"
@@ -216,7 +228,7 @@ export function PracticeSession({
           <div className="flex shrink-0 items-center gap-2">
             <button
               type="button"
-              aria-label="Add or remove bookmark"
+              aria-label={t('practice.bookmark')}
               disabled={bookmark.isPending}
               onClick={() => bookmark.mutate()}
               className="rounded-full border p-2 text-ocean hover:bg-sky disabled:opacity-50"
@@ -224,13 +236,13 @@ export function PracticeSession({
               <Bookmark size={17} />
             </button>
             <span className="rounded-full bg-slate-100 px-2 py-1 text-xs font-bold uppercase text-slate-500">
-              {question.difficulty}
+              {t(`common.${question.difficulty.toLowerCase()}`)}
             </span>
           </div>
         </div>
-        {!['hotspot', 'drag_single', 'drag_order'].includes(question.type ?? '') && (
-          <LearnerMedia type="question" contentId={question.id} />
-        )}
+        {!['hotspot', 'drag_single', 'drag_order'].includes(
+          question.type ?? '',
+        ) && <LearnerMedia type="question" contentId={question.id} />}
         <QuestionInput
           question={question}
           value={selected}
@@ -256,8 +268,8 @@ export function PracticeSession({
             <div>
               <strong>
                 {result.correct
-                  ? `Correct — +${result.xpEarned} XP`
-                  : 'Not quite'}
+                  ? t('practice.correct', { xp: result.xpEarned })
+                  : t('practice.incorrect')}
               </strong>
               <RichTextContent value={result.explanation} />
             </div>
@@ -266,7 +278,7 @@ export function PracticeSession({
       </div>
       {answer.error && (
         <div className="mt-4">
-          <ErrorState message="Your answer could not be checked. Try again." />
+          <ErrorState message={t('practice.answerError')} />
         </div>
       )}
       <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
@@ -279,7 +291,7 @@ export function PracticeSession({
             setState((current) => ({ ...current, index: index - 1 }));
           }}
         >
-          Previous
+          {t('common.previous')}
         </button>
         {!result ? (
           <button
@@ -288,7 +300,7 @@ export function PracticeSession({
             disabled={!answerIsComplete(question, selected) || answer.isPending}
             onClick={() => answer.mutate()}
           >
-            {answer.isPending ? 'Checking…' : 'Check answer'}
+            {answer.isPending ? t('common.checking') : t('common.checkAnswer')}
           </button>
         ) : index < questions.length - 1 ? (
           <button
@@ -299,7 +311,7 @@ export function PracticeSession({
               setState((current) => ({ ...current, index: index + 1 }));
             }}
           >
-            Next question
+            {t('common.nextQuestion')}
           </button>
         ) : (
           <button
@@ -317,16 +329,18 @@ export function PracticeSession({
               if (passingPercentage !== undefined)
                 passed
                   ? notifications.success(
-                      'Lesson practice passed.',
+                      t('practice.lessonPassed'),
                       `practice-pass:${storageKey}`,
                     )
                   : notifications.warning(
-                      `Score at least ${passingPercentage}% to complete this lesson.`,
+                      t('practice.lessonFailed', {
+                        percentage: passingPercentage,
+                      }),
                       `practice-fail:${storageKey}`,
                     );
             }}
           >
-            Finish practice
+            {t('common.finishPractice')}
           </button>
         )}
       </div>

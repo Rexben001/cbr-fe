@@ -19,6 +19,7 @@ import { learningAPI } from './api/learning';
 import type { Lesson, Topic } from './api/types';
 import { ErrorState, Loading } from './components';
 import './learning-roadmap.css';
+import { useTranslation } from './i18n';
 
 const AdventureRoadmap = lazy(() =>
   import('./adventure-roadmap').then((module) => ({
@@ -57,8 +58,12 @@ function ClassicRoadmap({
   selectedTopicID: string;
   onSelect: (id: string) => void;
 }) {
+  const { t } = useTranslation();
   return (
-    <section className="classic-roadmap" aria-label="Classic learning roadmap">
+    <section
+      className="classic-roadmap"
+      aria-label={`${t('roadmap.classic')} ${t('roadmap.title')}`}
+    >
       <ol>
         {stops.map((stop, index) => {
           const selected = stop.topic.id === selectedTopicID;
@@ -88,16 +93,17 @@ function ClassicRoadmap({
                 <span className="classic-copy">
                   <strong>{stop.topic.title}</strong>
                   <small>
-                    {stop.done} of {stop.lessons.length} lessons ·{' '}
+                    {stop.done} {t('common.of')} {stop.lessons.length}{' '}
+                    {t('topic.lessons').toLowerCase()} ·{' '}
                     {stop.checkpointPending
-                      ? 'Checkpoint required'
+                      ? t('roadmap.checkpointRequired')
                       : stop.status === 'complete'
-                        ? 'Completed'
+                        ? t('common.completed')
                         : stop.status === 'current'
-                          ? 'Current topic'
+                          ? t('roadmap.current')
                           : locked
-                            ? 'Locked'
-                            : 'Available'}
+                            ? t('roadmap.locked')
+                            : t('roadmap.available')}
                   </small>
                 </span>
                 <span className="classic-progress">
@@ -132,7 +138,7 @@ function ClassicRoadmap({
                             )}
                           </span>
                           {lesson.title}
-                          {isNext && <small>Continue</small>}
+                          {isNext && <small>{t('home.continue')}</small>}
                         </Link>
                       ) : (
                         <span key={lesson.id} className="classic-locked-lesson">
@@ -147,14 +153,14 @@ function ClassicRoadmap({
                       className="classic-checkpoint"
                       to={`/topics/${stop.topic.id}/checkpoint`}
                     >
-                      <Flag size={16} /> Take topic checkpoint
+                      <Flag size={16} /> {t('roadmap.takeCheckpoint')}
                     </Link>
                   )}
                   <Link
                     className="classic-open-topic"
                     to={`/topics/${stop.topic.id}`}
                   >
-                    Open topic overview <ChevronRight size={16} />
+                    {t('roadmap.openTopic')} <ChevronRight size={16} />
                   </Link>
                 </div>
               )}
@@ -165,8 +171,8 @@ function ClassicRoadmap({
       <Link to="/exams" className="classic-exam">
         <Flag size={20} />
         <span>
-          <strong>Final destination: Mock exam</strong>
-          <small>Test your knowledge in the timed exam simulator.</small>
+          <strong>{t('roadmap.final')}</strong>
+          <small>{t('roadmap.finalDetail')}</small>
         </span>
         <ChevronRight size={18} />
       </Link>
@@ -175,6 +181,7 @@ function ClassicRoadmap({
 }
 
 export function LearningRoadmap() {
+  const { t } = useTranslation();
   const me = useQuery({ queryKey: ['me'], queryFn: authAPI.me, retry: false });
   const path = useQuery({
     queryKey: ['learning-path'],
@@ -214,7 +221,7 @@ export function LearningRoadmap() {
     !topics.data ||
     lessonQueries.some((query) => query.error)
   )
-    return <ErrorState message="Roadmap could not be loaded." />;
+    return <ErrorState message={t('dashboard.loadError')} />;
   const progress = new Map(path.data.map((item) => [item.id, item]));
   const stages = topics.data
     .map((topic, index) => {
@@ -286,16 +293,14 @@ export function LearningRoadmap() {
     <main className="roadmap-shell">
       <header className="roadmap-header">
         <div>
-          <p>YOUR ROUTE TO THE CBR THEORY EXAM</p>
-          <h1>Learning roadmap</h1>
-          <span>
-            Choose a clear learning plan or explore it as a driving adventure.
-          </span>
+          <p>{t('roadmap.eyebrow')}</p>
+          <h1>{t('roadmap.title')}</h1>
+          <span>{t('roadmap.description')}</span>
         </div>
         <div
           className="roadmap-mode"
           role="group"
-          aria-label="Roadmap display mode"
+          aria-label={t('roadmap.mode')}
         >
           <button
             type="button"
@@ -303,58 +308,56 @@ export function LearningRoadmap() {
             onClick={() => chooseMode('classic')}
           >
             <LayoutList size={17} />
-            Classic
+            {t('roadmap.classic')}
           </button>
           <button
             type="button"
             aria-pressed={mode === 'adventure'}
             disabled={!webGL}
-            title={!webGL ? 'Adventure mode requires WebGL' : undefined}
+            title={!webGL ? t('roadmap.webglRequired') : undefined}
             onClick={() => chooseMode('adventure')}
           >
             <Gamepad2 size={17} />
-            Adventure
+            {t('roadmap.adventure')}
           </button>
         </div>
       </header>
       {!webGL && (
-        <p className="roadmap-webgl-note">
-          Adventure mode is unavailable on this device. Classic mode provides
-          the complete learning route.
-        </p>
+        <p className="roadmap-webgl-note">{t('roadmap.webglUnavailable')}</p>
       )}
       <div className="roadmap-summary">
         <div>
           <strong>{percent}%</strong>
-          <span>overall lesson progress</span>
+          <span>{t('roadmap.overall')}</span>
           <div>
             <i style={{ width: `${percent}%` }} />
           </div>
         </div>
         <div>
-          <small>CURRENT TOPIC</small>
-          <strong>{currentStop?.topic.title ?? 'Route completed'}</strong>
+          <small>{t('roadmap.currentTopic')}</small>
+          <strong>
+            {currentStop?.topic.title ?? t('roadmap.routeComplete')}
+          </strong>
           <span>
             {currentStop?.checkpointPending
-              ? 'Complete the topic checkpoint to unlock the next destination.'
-              : (currentStop?.nextLesson?.title ??
-                'Take a mock exam or revisit a topic.')}
+              ? t('roadmap.checkpointUnlock')
+              : (currentStop?.nextLesson?.title ?? t('roadmap.examOrRevisit'))}
           </span>
         </div>
         {currentStop?.checkpointPending ? (
           <Link to={`/topics/${currentStop.topic.id}/checkpoint`}>
             <Flag size={17} />
-            Take checkpoint
+            {t('roadmap.takeCheckpoint')}
           </Link>
         ) : currentStop?.nextLesson ? (
           <Link to={`/lessons/${currentStop.nextLesson.id}`}>
             <Play size={17} />
-            Continue learning
+            {t('home.continue')}
           </Link>
         ) : (
           <Link to="/exams">
             <Flag size={17} />
-            Open mock exams
+            {t('roadmap.openExams')}
           </Link>
         )}
       </div>

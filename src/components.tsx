@@ -213,7 +213,7 @@ function MobileBottomNav() {
           to === '/'
             ? location.pathname === '/'
             : location.pathname === to ||
-            location.pathname.startsWith(`${to}/`);
+              location.pathname.startsWith(`${to}/`);
         return (
           <Link
             key={to}
@@ -534,10 +534,7 @@ export function ErrorState({ message }: { message: string }) {
     </div>
   );
 }
-export function BackLink({
-  to,
-  children,
-}: PropsWithChildren<{ to: string }>) {
+export function BackLink({ to, children }: PropsWithChildren<{ to: string }>) {
   const { t } = useTranslation();
   return (
     <Link
