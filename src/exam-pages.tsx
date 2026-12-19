@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 import { examsAPI, type ExamQuestion } from './api/exams';
 import { APIError } from './api/client';
-import { ErrorState, Loading } from './components';
+import { BackLink, ErrorState, Loading } from './components';
 import { HistoricalMedia } from './media';
 import { RichTextContent } from './rich-text';
 import { ConfirmDialog } from './confirm-dialog';
@@ -214,58 +214,69 @@ export function ExamHistoryPage() {
     queryKey: ['exam-performance'],
     queryFn: examsAPI.performance,
   });
-  if (history.isPending || performance.isPending) return <Loading />;
-  if (history.error || !history.data || !performance.data)
-    return <ErrorState message={t('exam.historyError')} />;
   return (
-    <div className="mx-auto max-w-3xl">
-      <p className="font-bold text-ocean">{t('exam.myExams')}</p>
-      <h1 className="mt-1 text-3xl font-bold">{t('exam.historyTitle')}</h1>
-      <div className="mt-5 grid grid-cols-2 gap-3 rounded-2xl bg-sky p-4 sm:grid-cols-4">
-        <span>
-          {performance.data.totalCompleted} {t('exam.completed')}
-        </span>
-        <span>
-          {performance.data.passed} {t('dashboard.passed').toLowerCase()}
-        </span>
-        <span>
-          {Math.round(performance.data.passRate)}% {t('exam.passRate')}
-        </span>
-        <span>
-          {Math.round(performance.data.averageScore)}% {t('exam.average')}
-        </span>
-      </div>
-      <p className="mt-3 text-sm text-slate-600">{t('exam.disclaimer')}</p>
-      <div className="mt-6 space-y-3">
-        {history.data.map((item) => (
-          <Link
-            key={item.id}
-            to={
-              item.status === 'in_progress'
-                ? `/exams/${item.id}`
-                : `/exams/${item.id}/results`
-            }
-            className="block rounded-xl border bg-white p-4 hover:border-ocean"
-          >
-            <strong>
-              {item.status === 'completed'
-                ? item.passed
-                  ? t('dashboard.passed')
-                  : t('dashboard.notPassed')
-                : item.status}
-            </strong>
-            <span className="ml-3">{item.percentage}%</span>
-            <span className="float-right text-sm text-slate-500">
-              {new Date(item.startedAt).toLocaleDateString(
-                locale === 'nl' ? 'nl-NL' : 'en-GB',
-              )}
+    <div className="mx-auto max-w-3xl px-4 py-4 sm:px-6 sm:py-6">
+      <BackLink to="/exams">{t('common.back')}</BackLink>
+      {history.isPending || performance.isPending ? (
+        <Loading />
+      ) : history.error ||
+        performance.error ||
+        !history.data ||
+        !performance.data ? (
+        <ErrorState message={t('exam.historyError')} />
+      ) : (
+        <>
+          <p className="font-bold text-ocean">{t('exam.myExams')}</p>
+          <h1 className="mt-1 text-3xl font-bold">{t('exam.historyTitle')}</h1>
+          <div className="mt-5 grid grid-cols-2 gap-3 rounded-2xl bg-sky p-4 sm:grid-cols-4">
+            <span>
+              {performance.data.totalCompleted} {t('exam.completed')}
             </span>
-          </Link>
-        ))}
-        {!history.data.length && (
-          <p className="rounded-xl bg-slate-100 p-4">{t('exam.noAttempts')}</p>
-        )}
-      </div>
+            <span>
+              {performance.data.passed} {t('dashboard.passed').toLowerCase()}
+            </span>
+            <span>
+              {Math.round(performance.data.passRate)}% {t('exam.passRate')}
+            </span>
+            <span>
+              {Math.round(performance.data.averageScore)}% {t('exam.average')}
+            </span>
+          </div>
+          <p className="mt-3 text-sm text-slate-600">{t('exam.disclaimer')}</p>
+          <div className="mt-6 space-y-3">
+            {history.data.map((item) => (
+              <Link
+                key={item.id}
+                to={
+                  item.status === 'in_progress'
+                    ? `/exams/${item.id}`
+                    : `/exams/${item.id}/results`
+                }
+                className="block rounded-xl border bg-white p-4 hover:border-ocean"
+              >
+                <strong>
+                  {item.status === 'completed'
+                    ? item.passed
+                      ? t('dashboard.passed')
+                      : t('dashboard.notPassed')
+                    : item.status}
+                </strong>
+                <span className="ml-3">{item.percentage}%</span>
+                <span className="float-right text-sm text-slate-500">
+                  {new Date(item.startedAt).toLocaleDateString(
+                    locale === 'nl' ? 'nl-NL' : 'en-GB',
+                  )}
+                </span>
+              </Link>
+            ))}
+            {!history.data.length && (
+              <p className="rounded-xl bg-slate-100 p-4">
+                {t('exam.noAttempts')}
+              </p>
+            )}
+          </div>
+        </>
+      )}
     </div>
   );
 }
@@ -368,6 +379,14 @@ export function ExamPage() {
           {t('exam.remaining')} <strong>{clock(Math.max(0, seconds))}</strong>
         </p>
         <div className="exam-top-actions">
+          <button
+            type="button"
+            onClick={() => setConfirmAction('submit')}
+            disabled={submit.isPending || save.isPending}
+            className="exam-finish"
+          >
+            {t('exam.finish')}
+          </button>
           <button
             type="button"
             disabled={flag.isPending}
@@ -490,7 +509,7 @@ export function ExamPage() {
         ) : (
           <button
             onClick={() => setConfirmAction('submit')}
-            disabled={submit.isPending}
+            disabled={submit.isPending || save.isPending}
             className="exam-nav exam-nav-next"
           >
             {t('exam.finish')}
