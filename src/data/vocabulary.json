@@ -1,0 +1,3899 @@
+{
+  "categories": [
+    {
+      "id": "sign_wording",
+      "nameNl": "Woorden op verkeersborden",
+      "nameEn": "Words printed on signs"
+    },
+    {
+      "id": "signs_and_markings",
+      "nameNl": "Verkeersborden en wegmarkeringen",
+      "nameEn": "Signs and road markings"
+    },
+    {
+      "id": "roads_and_places",
+      "nameNl": "Wegen en wegtypen",
+      "nameEn": "Roads and road types"
+    },
+    {
+      "id": "priority_and_traffic",
+      "nameNl": "Voorrang en verkeersregels",
+      "nameEn": "Priority and traffic"
+    },
+    {
+      "id": "road_users_and_vehicles",
+      "nameNl": "Weggebruikers en voertuigen",
+      "nameEn": "Road users and vehicles"
+    },
+    {
+      "id": "driving_actions",
+      "nameNl": "Rijhandelingen",
+      "nameEn": "Driving actions"
+    },
+    {
+      "id": "speed_and_distance",
+      "nameNl": "Snelheid en afstand",
+      "nameEn": "Speed and distance"
+    },
+    {
+      "id": "parking_and_restrictions",
+      "nameNl": "Parkeren en beperkingen",
+      "nameEn": "Parking and restrictions"
+    },
+    {
+      "id": "weather_visibility_and_safety",
+      "nameNl": "Weer, zicht en veiligheid",
+      "nameEn": "Weather, visibility and safety"
+    },
+    {
+      "id": "vehicle_dashboard_and_lights",
+      "nameNl": "Voertuig, dashboard en verlichting",
+      "nameEn": "Vehicles, dashboard and lights"
+    },
+    {
+      "id": "rules_and_exam",
+      "nameNl": "Wetgeving en examen",
+      "nameEn": "Rules and exam vocabulary"
+    },
+    {
+      "id": "directions_and_navigation",
+      "nameNl": "Richtingen en navigatie",
+      "nameEn": "Directions and navigation"
+    },
+    {
+      "id": "traffic_information_and_transport",
+      "nameNl": "Verkeersinformatie en vervoer",
+      "nameEn": "Traffic information and transport"
+    }
+  ],
+  "entries": [
+    {
+      "id": "uitgezonderd",
+      "nl": "Uitgezonderd",
+      "en": "Except",
+      "category": "sign_wording",
+      "noteEn": "On a supplementary sign, identifies an exception to the restriction or instruction.",
+      "exampleNl": "Uitgezonderd fietsers.",
+      "exampleEn": "Except cyclists.",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "uitgezonderd-fietsers",
+      "nl": "Uitgezonderd fietsers",
+      "en": "Except cyclists",
+      "category": "sign_wording",
+      "noteEn": "Read together with the main sign to determine which restriction does not apply to cyclists.",
+      "exampleNl": "Uitgezonderd fietsers.",
+      "exampleEn": "Except cyclists.",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "uitgezonderd-bromfietsers",
+      "nl": "Uitgezonderd bromfietsers",
+      "en": "Except moped riders",
+      "category": "sign_wording",
+      "noteEn": "Exception for the indicated moped category; check any accompanying symbols.",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "uitgezonderd-bestemmingsverkeer",
+      "nl": "Uitgezonderd bestemmingsverkeer",
+      "en": "Except destination traffic",
+      "category": "sign_wording",
+      "noteEn": "Indicates an exception for traffic with a destination in the area.",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "uitgezonderd-vergunninghouders",
+      "nl": "Uitgezonderd vergunninghouders",
+      "en": "Except permit holders",
+      "category": "sign_wording",
+      "noteEn": "The indicated rule has an exception for eligible permit holders.",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "uitgezonderd-laden-en-lossen",
+      "nl": "Uitgezonderd laden en lossen",
+      "en": "Except loading and unloading",
+      "category": "sign_wording",
+      "noteEn": "Indicates an exception for loading or unloading, where the main sign and context permit it.",
+      "exampleNl": "Uitgezonderd laden en lossen.",
+      "exampleEn": "Except loading and unloading.",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "uitgezonderd-lijnbussen",
+      "nl": "Uitgezonderd lijnbussen",
+      "en": "Except scheduled-service buses",
+      "category": "sign_wording",
+      "noteEn": "Read together with the sign and any bus symbol.",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "uitgezonderd-taxi-s",
+      "nl": "Uitgezonderd taxi's",
+      "en": "Except taxis",
+      "category": "sign_wording",
+      "noteEn": "Applies to taxis as defined for that sign or restriction.",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "bestemmingsverkeer",
+      "nl": "Bestemmingsverkeer",
+      "en": "Destination traffic",
+      "category": "sign_wording",
+      "noteEn": "Traffic travelling to an address or destination within the indicated area, not merely passing through.",
+      "exampleNl": "Alleen bestemmingsverkeer.",
+      "exampleEn": "Destination traffic only.",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "alleen-bestemmingsverkeer",
+      "nl": "Alleen bestemmingsverkeer",
+      "en": "Destination traffic only",
+      "category": "sign_wording",
+      "noteEn": "A restriction that permits qualifying destination traffic.",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "geen-doorgaand-verkeer",
+      "nl": "Geen doorgaand verkeer",
+      "en": "No through traffic",
+      "category": "sign_wording",
+      "noteEn": "Traffic without a destination in the area should not use the road as a through route.",
+      "exampleNl": "Geen doorgaand verkeer.",
+      "exampleEn": "No through traffic.",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "doorgaand-verkeer",
+      "nl": "Doorgaand verkeer",
+      "en": "Through traffic",
+      "category": "sign_wording",
+      "noteEn": "Traffic passing through an area toward another destination.",
+      "exampleNl": "Doorgaand verkeer volg A12.",
+      "exampleEn": "Through traffic follow A12.",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "aanwonenden",
+      "nl": "Aanwonenden",
+      "en": "Local residents",
+      "category": "sign_wording",
+      "noteEn": "People who live along or immediately next to the relevant road.",
+      "exampleNl": "Alleen aanwonenden.",
+      "exampleEn": "Residents only.",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "alleen-aanwonenden",
+      "nl": "Alleen aanwonenden",
+      "en": "Residents only",
+      "category": "sign_wording",
+      "noteEn": "A restriction intended for residents of the indicated area.",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "vergunninghouders",
+      "nl": "Vergunninghouders",
+      "en": "Permit holders",
+      "category": "sign_wording",
+      "noteEn": "People with the relevant parking or access permit.",
+      "exampleNl": "Parkeren uitsluitend voor vergunninghouders.",
+      "exampleEn": "Parking for permit holders only.",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "alleen-vergunninghouders",
+      "nl": "Alleen vergunninghouders",
+      "en": "Permit holders only",
+      "category": "sign_wording",
+      "noteEn": "The place or area is restricted to holders of the relevant permit.",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "bezoekers",
+      "nl": "Bezoekers",
+      "en": "Visitors",
+      "category": "sign_wording",
+      "noteEn": "Visitors to an area, building or facility.",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "laden-en-lossen",
+      "nl": "Laden en lossen",
+      "en": "Loading and unloading",
+      "category": "sign_wording",
+      "noteEn": "Usually refers to the handling of goods rather than ordinary parking.",
+      "exampleNl": "Uitsluitend laden en lossen.",
+      "exampleEn": "Loading and unloading only.",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "laad-en-losplaats",
+      "nl": "Laad- en losplaats",
+      "en": "Loading and unloading bay",
+      "category": "sign_wording",
+      "noteEn": "An area designated for loading and unloading goods.",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "laden",
+      "nl": "Laden",
+      "en": "Loading",
+      "category": "sign_wording",
+      "noteEn": "Putting goods into a vehicle; context matters.",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "lossen",
+      "nl": "Lossen",
+      "en": "Unloading",
+      "category": "sign_wording",
+      "noteEn": "Taking goods out of a vehicle.",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "uitrit-vrijlaten",
+      "nl": "Uitrit vrijlaten",
+      "en": "Keep driveway or exit clear",
+      "category": "sign_wording",
+      "noteEn": "Do not block access to the driveway or exit.",
+      "exampleNl": "Uitrit vrijlaten.",
+      "exampleEn": "Keep driveway clear.",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "doorgang-vrijhouden",
+      "nl": "Doorgang vrijhouden",
+      "en": "Keep passage clear",
+      "category": "sign_wording",
+      "noteEn": "Keep the route open for the users indicated.",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "inrit-vrijhouden",
+      "nl": "Inrit vrijhouden",
+      "en": "Keep entrance clear",
+      "category": "sign_wording",
+      "noteEn": "Do not obstruct the entrance.",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "verboden-toegang",
+      "nl": "Verboden toegang",
+      "en": "No entry / Access prohibited",
+      "category": "sign_wording",
+      "noteEn": "Words indicating access is prohibited, subject to the accompanying sign and exceptions.",
+      "exampleNl": "Verboden toegang.",
+      "exampleEn": "No entry.",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "verboden",
+      "nl": "Verboden",
+      "en": "Prohibited",
+      "category": "sign_wording",
+      "noteEn": "Often appears as part of a longer restriction.",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "toegestaan",
+      "nl": "Toegestaan",
+      "en": "Permitted",
+      "category": "sign_wording",
+      "noteEn": "Indicates something is allowed in the specified circumstances.",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "niet-toegestaan",
+      "nl": "Niet toegestaan",
+      "en": "Not permitted",
+      "category": "sign_wording",
+      "noteEn": "Indicates something is not allowed.",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "uitsluitend",
+      "nl": "Uitsluitend",
+      "en": "Only / Exclusively",
+      "category": "sign_wording",
+      "noteEn": "Limits a permission or use to the stated users or purpose.",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "alleen",
+      "nl": "Alleen",
+      "en": "Only",
+      "category": "sign_wording",
+      "noteEn": "Limits a permission or instruction.",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "geldt-voor",
+      "nl": "Geldt voor",
+      "en": "Applies to",
+      "category": "sign_wording",
+      "noteEn": "Specifies the users or circumstances covered by a sign.",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "geldt-niet-voor",
+      "nl": "Geldt niet voor",
+      "en": "Does not apply to",
+      "category": "sign_wording",
+      "noteEn": "Specifies an exception.",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "van-toepassing",
+      "nl": "Van toepassing",
+      "en": "Applicable",
+      "category": "sign_wording",
+      "noteEn": "Describes what a rule applies to.",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "einde",
+      "nl": "Einde",
+      "en": "End",
+      "category": "sign_wording",
+      "noteEn": "Often marks the end of a prohibition, zone or special road type.",
+      "exampleNl": "Einde parkeerverbod.",
+      "exampleEn": "End of no-parking restriction.",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "begin",
+      "nl": "Begin",
+      "en": "Start / Beginning",
+      "category": "sign_wording",
+      "noteEn": "Marks the start of something.",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "zone",
+      "nl": "Zone",
+      "en": "Zone",
+      "category": "sign_wording",
+      "noteEn": "A defined area over which a displayed rule may apply.",
+      "exampleNl": "Einde zone 30.",
+      "exampleEn": "End of 30 km/h zone.",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "einde-zone",
+      "nl": "Einde zone",
+      "en": "End of zone",
+      "category": "sign_wording",
+      "noteEn": "Marks the end of the indicated zone rule.",
+      "exampleNl": "Einde zone.",
+      "exampleEn": "End of zone.",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "herhaling",
+      "nl": "Herhaling",
+      "en": "Repeat / Repetition",
+      "category": "sign_wording",
+      "noteEn": "Often used to indicate that a restriction is repeated.",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "tijdelijk",
+      "nl": "Tijdelijk",
+      "en": "Temporary",
+      "category": "sign_wording",
+      "noteEn": "Used for temporary traffic arrangements or conditions.",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "tot-nader-order",
+      "nl": "Tot nader order",
+      "en": "Until further notice",
+      "category": "sign_wording",
+      "noteEn": "No fixed end date is supplied.",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "werkdagen",
+      "nl": "Werkdagen",
+      "en": "Working days",
+      "category": "sign_wording",
+      "noteEn": "Check the local sign and time window for its scope.",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "op-werkdagen",
+      "nl": "Op werkdagen",
+      "en": "On working days",
+      "category": "sign_wording",
+      "noteEn": "Time restriction that applies on working days.",
+      "exampleNl": "Op werkdagen 09.00–17.00.",
+      "exampleEn": "On working days from 09:00 to 17:00.",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "schooldagen",
+      "nl": "Schooldagen",
+      "en": "School days",
+      "category": "sign_wording",
+      "noteEn": "Days on which the relevant school is operating.",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "schooltijden",
+      "nl": "Schooltijden",
+      "en": "School hours",
+      "category": "sign_wording",
+      "noteEn": "Times associated with school activity, as specified locally.",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "maandag",
+      "nl": "Maandag",
+      "en": "Monday",
+      "category": "sign_wording",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "dinsdag",
+      "nl": "Dinsdag",
+      "en": "Tuesday",
+      "category": "sign_wording",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "woensdag",
+      "nl": "Woensdag",
+      "en": "Wednesday",
+      "category": "sign_wording",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "donderdag",
+      "nl": "Donderdag",
+      "en": "Thursday",
+      "category": "sign_wording",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "vrijdag",
+      "nl": "Vrijdag",
+      "en": "Friday",
+      "category": "sign_wording",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "zaterdag",
+      "nl": "Zaterdag",
+      "en": "Saturday",
+      "category": "sign_wording",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "zondag",
+      "nl": "Zondag",
+      "en": "Sunday",
+      "category": "sign_wording",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "ma-t-m-vr",
+      "nl": "Ma t/m vr",
+      "en": "Monday to Friday",
+      "category": "sign_wording",
+      "noteEn": "Abbreviated time window on some supplementary signs.",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "ma-t-m-za",
+      "nl": "Ma t/m za",
+      "en": "Monday to Saturday",
+      "category": "sign_wording",
+      "noteEn": "Abbreviated time window on some supplementary signs.",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "dagelijks",
+      "nl": "Dagelijks",
+      "en": "Daily",
+      "category": "sign_wording",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "van-tot",
+      "nl": "Van ... tot ...",
+      "en": "From ... to ...",
+      "category": "sign_wording",
+      "noteEn": "Used with times or distances.",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "vanaf",
+      "nl": "Vanaf",
+      "en": "From / Starting at",
+      "category": "sign_wording",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "tot",
+      "nl": "Tot",
+      "en": "Until / Up to",
+      "category": "sign_wording",
+      "noteEn": "Meaning depends on the context.",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "tussen",
+      "nl": "Tussen",
+      "en": "Between",
+      "category": "sign_wording",
+      "noteEn": "Used with times, dates or distances.",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "behalve",
+      "nl": "Behalve",
+      "en": "Except / Apart from",
+      "category": "sign_wording",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "omleiding",
+      "nl": "Omleiding",
+      "en": "Diversion / Detour",
+      "category": "sign_wording",
+      "noteEn": "A temporary alternative route.",
+      "exampleNl": "Volg de omleiding.",
+      "exampleEn": "Follow the diversion.",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "omleidingsroute",
+      "nl": "Omleidingsroute",
+      "en": "Diversion route",
+      "category": "sign_wording",
+      "noteEn": "A marked alternative route around a closure.",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "volg",
+      "nl": "Volg",
+      "en": "Follow",
+      "category": "sign_wording",
+      "noteEn": "Often occurs in route instructions.",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "route",
+      "nl": "Route",
+      "en": "Route",
+      "category": "sign_wording",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "weg-afgesloten",
+      "nl": "Weg afgesloten",
+      "en": "Road closed",
+      "category": "sign_wording",
+      "noteEn": "May apply to the section indicated, subject to local exceptions.",
+      "exampleNl": "Weg afgesloten.",
+      "exampleEn": "Road closed.",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "afgesloten",
+      "nl": "Afgesloten",
+      "en": "Closed / Blocked off",
+      "category": "sign_wording",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "wegafsluiting",
+      "nl": "Wegafsluiting",
+      "en": "Road closure",
+      "category": "sign_wording",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "werk-in-uitvoering",
+      "nl": "Werk in uitvoering",
+      "en": "Work in progress",
+      "category": "sign_wording",
+      "noteEn": "Often used around temporary works.",
+      "exampleNl": "Werk in uitvoering.",
+      "exampleEn": "Work in progress.",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "wegwerkzaamheden",
+      "nl": "Wegwerkzaamheden",
+      "en": "Roadworks",
+      "category": "sign_wording",
+      "exampleNl": "Let op: wegwerkzaamheden.",
+      "exampleEn": "Attention: roadworks.",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "let-op",
+      "nl": "Let op",
+      "en": "Attention / Watch out",
+      "category": "sign_wording",
+      "noteEn": "General warning phrase.",
+      "exampleNl": "Let op: overstekende fietsers.",
+      "exampleEn": "Attention: cyclists crossing.",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "pas-op",
+      "nl": "Pas op",
+      "en": "Beware / Watch out",
+      "category": "sign_wording",
+      "noteEn": "Warning phrase.",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "gevaar",
+      "nl": "Gevaar",
+      "en": "Danger",
+      "category": "sign_wording",
+      "noteEn": "General warning word.",
+      "exampleNl": "Gevaar bij de overweg.",
+      "exampleEn": "Danger at the level crossing.",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "gevaarlijke-situatie",
+      "nl": "Gevaarlijke situatie",
+      "en": "Dangerous situation",
+      "category": "sign_wording",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "hinder",
+      "nl": "Hinder",
+      "en": "Disruption / Obstruction",
+      "category": "sign_wording",
+      "noteEn": "Common in roadwork or traffic information.",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "langzaam-rijden",
+      "nl": "Langzaam rijden",
+      "en": "Drive slowly",
+      "category": "sign_wording",
+      "noteEn": "Instruction or warning to reduce speed appropriately.",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "snelheid-minderen",
+      "nl": "Snelheid minderen",
+      "en": "Reduce speed",
+      "category": "sign_wording",
+      "exampleNl": "Snelheid minderen bij werkzaamheden.",
+      "exampleEn": "Reduce speed near roadworks.",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "stapvoets",
+      "nl": "Stapvoets",
+      "en": "At walking speed",
+      "category": "sign_wording",
+      "noteEn": "Driving very slowly, approximately walking pace.",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "maximum",
+      "nl": "Maximum",
+      "en": "Maximum",
+      "category": "sign_wording",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "maximaal",
+      "nl": "Maximaal",
+      "en": "At most / Maximum",
+      "category": "sign_wording",
+      "exampleNl": "Maximaal 2 uur parkeren.",
+      "exampleEn": "Park for a maximum of 2 hours.",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "minimaal",
+      "nl": "Minimaal",
+      "en": "At least / Minimum",
+      "category": "sign_wording",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "hoogstens",
+      "nl": "Hoogstens",
+      "en": "At most",
+      "category": "sign_wording",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "ten-hoogste",
+      "nl": "Ten hoogste",
+      "en": "At most",
+      "category": "sign_wording",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "breedte",
+      "nl": "Breedte",
+      "en": "Width",
+      "category": "sign_wording",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "hoogte",
+      "nl": "Hoogte",
+      "en": "Height",
+      "category": "sign_wording",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "lengte",
+      "nl": "Lengte",
+      "en": "Length",
+      "category": "sign_wording",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "gewicht",
+      "nl": "Gewicht",
+      "en": "Weight",
+      "category": "sign_wording",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "aslast",
+      "nl": "Aslast",
+      "en": "Axle load",
+      "category": "sign_wording",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "doorrijhoogte",
+      "nl": "Doorrijhoogte",
+      "en": "Vehicle clearance height",
+      "category": "sign_wording",
+      "noteEn": "The maximum clearance indicated for a passage.",
+      "exampleNl": "Doorrijhoogte 3,5 m.",
+      "exampleEn": "Clearance height 3.5 m.",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "doorrijbreedte",
+      "nl": "Doorrijbreedte",
+      "en": "Vehicle clearance width",
+      "category": "sign_wording",
+      "noteEn": "The available width for vehicles to pass.",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "vrijhouden",
+      "nl": "Vrijhouden",
+      "en": "Keep clear",
+      "category": "sign_wording",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "doodlopende-weg",
+      "nl": "Doodlopende weg",
+      "en": "Dead-end road / No through road",
+      "category": "sign_wording",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "parkeren-verboden",
+      "nl": "Parkeren verboden",
+      "en": "No parking",
+      "category": "sign_wording",
+      "noteEn": "A written parking restriction; check exact scope and accompanying signs.",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "stilstaan-verboden",
+      "nl": "Stilstaan verboden",
+      "en": "No stopping",
+      "category": "sign_wording",
+      "noteEn": "A written stopping restriction.",
+      "exampleNl": "Stilstaan verboden.",
+      "exampleEn": "No stopping.",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "parkeren",
+      "nl": "Parkeren",
+      "en": "Parking",
+      "category": "sign_wording",
+      "exampleNl": "Parkeren alleen in de vakken.",
+      "exampleEn": "Parking in the marked bays only.",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "kort-parkeren",
+      "nl": "Kort parkeren",
+      "en": "Short-stay parking",
+      "category": "sign_wording",
+      "noteEn": "Parking for a limited period if permitted.",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "betaald-parkeren",
+      "nl": "Betaald parkeren",
+      "en": "Paid parking",
+      "category": "sign_wording",
+      "noteEn": "Parking is subject to payment requirements.",
+      "exampleNl": "Betaald parkeren.",
+      "exampleEn": "Paid parking.",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "gratis-parkeren",
+      "nl": "Gratis parkeren",
+      "en": "Free parking",
+      "category": "sign_wording",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "parkeerschijf-verplicht",
+      "nl": "Parkeerschijf verplicht",
+      "en": "Parking disc required",
+      "category": "sign_wording",
+      "noteEn": "Use the indicated parking disc where the rule applies.",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "max-parkeerduur",
+      "nl": "Max. parkeerduur",
+      "en": "Maximum parking duration",
+      "category": "sign_wording",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "parkeerduur",
+      "nl": "Parkeerduur",
+      "en": "Parking duration",
+      "category": "sign_wording",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "opladen-elektrische-voertuigen",
+      "nl": "Opladen elektrische voertuigen",
+      "en": "Charging electric vehicles",
+      "category": "sign_wording",
+      "noteEn": "Used on signs marking EV charging provision.",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "elektrische-voertuigen",
+      "nl": "Elektrische voertuigen",
+      "en": "Electric vehicles",
+      "category": "sign_wording",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "milieuzone",
+      "nl": "Milieuzone",
+      "en": "Low-emission zone",
+      "category": "sign_wording",
+      "noteEn": "A zone with vehicle-entry restrictions based on emissions criteria.",
+      "exampleNl": "Milieuzone.",
+      "exampleEn": "Low-emission zone.",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "zero-emissiezone",
+      "nl": "Zero-emissiezone",
+      "en": "Zero-emission zone",
+      "category": "sign_wording",
+      "noteEn": "A zone with access restrictions based on zero-emission requirements; coverage and exemptions vary.",
+      "appearsOnSigns": true
+    },
+    {
+      "id": "verkeersbord",
+      "nl": "Verkeersbord",
+      "en": "Traffic sign",
+      "category": "signs_and_markings"
+    },
+    {
+      "id": "verkeersteken",
+      "nl": "Verkeersteken",
+      "en": "Traffic sign or road marking",
+      "category": "signs_and_markings",
+      "noteEn": "General Dutch term for signs and road markings."
+    },
+    {
+      "id": "onderbord",
+      "nl": "Onderbord",
+      "en": "Supplementary sign",
+      "category": "signs_and_markings",
+      "noteEn": "A smaller plate below a main sign that qualifies or explains it."
+    },
+    {
+      "id": "waarschuwingsbord",
+      "nl": "Waarschuwingsbord",
+      "en": "Warning sign",
+      "category": "signs_and_markings"
+    },
+    {
+      "id": "gebodsbord",
+      "nl": "Gebodsbord",
+      "en": "Mandatory sign",
+      "category": "signs_and_markings",
+      "noteEn": "A sign imposing a required direction or action."
+    },
+    {
+      "id": "verbodsbord",
+      "nl": "Verbodsbord",
+      "en": "Prohibition sign",
+      "category": "signs_and_markings"
+    },
+    {
+      "id": "informatiebord",
+      "nl": "Informatiebord",
+      "en": "Information sign",
+      "category": "signs_and_markings"
+    },
+    {
+      "id": "aanwijzingsbord",
+      "nl": "Aanwijzingsbord",
+      "en": "Instruction or information sign",
+      "category": "signs_and_markings",
+      "noteEn": "A sign giving guidance or information, depending on type."
+    },
+    {
+      "id": "voorrangsbord",
+      "nl": "Voorrangsbord",
+      "en": "Priority sign",
+      "category": "signs_and_markings"
+    },
+    {
+      "id": "snelheidsbord",
+      "nl": "Snelheidsbord",
+      "en": "Speed-limit sign",
+      "category": "signs_and_markings"
+    },
+    {
+      "id": "kombord",
+      "nl": "Kombord",
+      "en": "Built-up-area sign",
+      "category": "signs_and_markings",
+      "noteEn": "Identifies entering or leaving a built-up area."
+    },
+    {
+      "id": "matrixbord",
+      "nl": "Matrixbord",
+      "en": "Electronic overhead road sign",
+      "category": "signs_and_markings",
+      "noteEn": "May show speed limits or lane signals."
+    },
+    {
+      "id": "verkeerslicht",
+      "nl": "Verkeerslicht",
+      "en": "Traffic light",
+      "category": "signs_and_markings"
+    },
+    {
+      "id": "verkeerslichten",
+      "nl": "Verkeerslichten",
+      "en": "Traffic lights",
+      "category": "signs_and_markings"
+    },
+    {
+      "id": "rood-licht",
+      "nl": "Rood licht",
+      "en": "Red light",
+      "category": "signs_and_markings"
+    },
+    {
+      "id": "geel-licht",
+      "nl": "Geel licht",
+      "en": "Amber light",
+      "category": "signs_and_markings"
+    },
+    {
+      "id": "groen-licht",
+      "nl": "Groen licht",
+      "en": "Green light",
+      "category": "signs_and_markings"
+    },
+    {
+      "id": "knipperend-geel",
+      "nl": "Knipperend geel",
+      "en": "Flashing amber",
+      "category": "signs_and_markings",
+      "noteEn": "Warns of a hazard or requires extra attention; follow applicable traffic rules."
+    },
+    {
+      "id": "pijl",
+      "nl": "Pijl",
+      "en": "Arrow",
+      "category": "signs_and_markings"
+    },
+    {
+      "id": "rijstrookpijl",
+      "nl": "Rijstrookpijl",
+      "en": "Lane-direction arrow",
+      "category": "signs_and_markings"
+    },
+    {
+      "id": "richtingaanwijzer",
+      "nl": "Richtingaanwijzer",
+      "en": "Turn indicator",
+      "category": "signs_and_markings",
+      "noteEn": "On a vehicle, the indicator used to signal a turn or lane movement."
+    },
+    {
+      "id": "richtingaanwijzing",
+      "nl": "Richtingaanwijzing",
+      "en": "Direction indication",
+      "category": "signs_and_markings"
+    },
+    {
+      "id": "wegmarkering",
+      "nl": "Wegmarkering",
+      "en": "Road marking",
+      "category": "signs_and_markings"
+    },
+    {
+      "id": "wegmarkeringen",
+      "nl": "Wegmarkeringen",
+      "en": "Road markings",
+      "category": "signs_and_markings"
+    },
+    {
+      "id": "wegdek",
+      "nl": "Wegdek",
+      "en": "Road surface",
+      "category": "signs_and_markings"
+    },
+    {
+      "id": "wegbelijning",
+      "nl": "Wegbelijning",
+      "en": "Road line markings",
+      "category": "signs_and_markings"
+    },
+    {
+      "id": "doorgetrokken-streep",
+      "nl": "Doorgetrokken streep",
+      "en": "Solid line",
+      "category": "signs_and_markings"
+    },
+    {
+      "id": "onderbroken-streep",
+      "nl": "Onderbroken streep",
+      "en": "Broken line / Dashed line",
+      "category": "signs_and_markings"
+    },
+    {
+      "id": "dubbele-doorgetrokken-streep",
+      "nl": "Dubbele doorgetrokken streep",
+      "en": "Double solid line",
+      "category": "signs_and_markings"
+    },
+    {
+      "id": "kantstreep",
+      "nl": "Kantstreep",
+      "en": "Edge line",
+      "category": "signs_and_markings"
+    },
+    {
+      "id": "stopstreep",
+      "nl": "Stopstreep",
+      "en": "Stop line",
+      "category": "signs_and_markings"
+    },
+    {
+      "id": "haaientanden",
+      "nl": "Haaientanden",
+      "en": "Give-way triangles / Shark teeth",
+      "category": "signs_and_markings",
+      "noteEn": "White triangle markings used at give-way points."
+    },
+    {
+      "id": "zebrapad",
+      "nl": "Zebrapad",
+      "en": "Zebra crossing / Pedestrian crossing",
+      "category": "signs_and_markings"
+    },
+    {
+      "id": "voetgangersoversteekplaats",
+      "nl": "Voetgangersoversteekplaats",
+      "en": "Pedestrian crossing",
+      "category": "signs_and_markings",
+      "noteEn": "Often abbreviated VOP in Dutch traffic material."
+    },
+    {
+      "id": "oversteekplaats",
+      "nl": "Oversteekplaats",
+      "en": "Crossing point",
+      "category": "signs_and_markings"
+    },
+    {
+      "id": "fietsoversteekplaats",
+      "nl": "Fietsoversteekplaats",
+      "en": "Cycle crossing",
+      "category": "signs_and_markings"
+    },
+    {
+      "id": "verdrijvingsvlak",
+      "nl": "Verdrijvingsvlak",
+      "en": "Hatched exclusion area",
+      "category": "signs_and_markings",
+      "noteEn": "Marked area intended to keep traffic out."
+    },
+    {
+      "id": "voorsorteerstrook",
+      "nl": "Voorsorteerstrook",
+      "en": "Lane for positioning before a turn",
+      "category": "signs_and_markings",
+      "noteEn": "A lane assigned to a particular turning direction."
+    },
+    {
+      "id": "busstrook",
+      "nl": "Busstrook",
+      "en": "Bus lane / Bus strip",
+      "category": "signs_and_markings",
+      "noteEn": "Designated space for authorized buses and possibly others indicated."
+    },
+    {
+      "id": "busbaan",
+      "nl": "Busbaan",
+      "en": "Busway / Bus lane",
+      "category": "signs_and_markings",
+      "noteEn": "Dedicated bus route or carriageway."
+    },
+    {
+      "id": "fietsstrook",
+      "nl": "Fietsstrook",
+      "en": "Cycle lane marking",
+      "category": "signs_and_markings",
+      "noteEn": "A part of the road marked for cyclists."
+    },
+    {
+      "id": "fietspad",
+      "nl": "Fietspad",
+      "en": "Cycle path",
+      "category": "signs_and_markings"
+    },
+    {
+      "id": "verplicht-fietspad",
+      "nl": "Verplicht fietspad",
+      "en": "Mandatory cycle path",
+      "category": "signs_and_markings"
+    },
+    {
+      "id": "onverplicht-fietspad",
+      "nl": "Onverplicht fietspad",
+      "en": "Non-mandatory cycle path",
+      "category": "signs_and_markings"
+    },
+    {
+      "id": "fiets-bromfietspad",
+      "nl": "Fiets-/bromfietspad",
+      "en": "Cycle and moped path",
+      "category": "signs_and_markings"
+    },
+    {
+      "id": "verkeersregelaar",
+      "nl": "Verkeersregelaar",
+      "en": "Traffic controller / Traffic marshal",
+      "category": "signs_and_markings",
+      "noteEn": "A person authorized to direct traffic."
+    },
+    {
+      "id": "aanwijzing",
+      "nl": "Aanwijzing",
+      "en": "Direction / Instruction",
+      "category": "signs_and_markings",
+      "noteEn": "May refer to a legally binding instruction by an authorized person."
+    },
+    {
+      "id": "rijstrooksignaal",
+      "nl": "Rijstrooksignaal",
+      "en": "Lane control signal",
+      "category": "signs_and_markings"
+    },
+    {
+      "id": "rood-kruis",
+      "nl": "Rood kruis",
+      "en": "Red cross",
+      "category": "signs_and_markings",
+      "noteEn": "On an overhead lane signal, indicates the lane is closed."
+    },
+    {
+      "id": "groene-pijl",
+      "nl": "Groene pijl",
+      "en": "Green arrow",
+      "category": "signs_and_markings"
+    },
+    {
+      "id": "weg",
+      "nl": "Weg",
+      "en": "Road",
+      "category": "roads_and_places"
+    },
+    {
+      "id": "rijbaan",
+      "nl": "Rijbaan",
+      "en": "Carriageway",
+      "category": "roads_and_places",
+      "noteEn": "Part of a road normally used by vehicles."
+    },
+    {
+      "id": "rijstrook",
+      "nl": "Rijstrook",
+      "en": "Traffic lane",
+      "category": "roads_and_places"
+    },
+    {
+      "id": "rijrichting",
+      "nl": "Rijrichting",
+      "en": "Direction of travel",
+      "category": "roads_and_places",
+      "exampleNl": "Verplichte rijrichting.",
+      "exampleEn": "Mandatory direction of travel."
+    },
+    {
+      "id": "tegenrichting",
+      "nl": "Tegenrichting",
+      "en": "Opposite direction",
+      "category": "roads_and_places"
+    },
+    {
+      "id": "eenrichtingsweg",
+      "nl": "Eenrichtingsweg",
+      "en": "One-way road",
+      "category": "roads_and_places"
+    },
+    {
+      "id": "eenrichtingsverkeer",
+      "nl": "Eenrichtingsverkeer",
+      "en": "One-way traffic",
+      "category": "roads_and_places"
+    },
+    {
+      "id": "tweerichtingsverkeer",
+      "nl": "Tweerichtingsverkeer",
+      "en": "Two-way traffic",
+      "category": "roads_and_places"
+    },
+    {
+      "id": "tegemoetkomend-verkeer",
+      "nl": "Tegemoetkomend verkeer",
+      "en": "Oncoming traffic",
+      "category": "roads_and_places"
+    },
+    {
+      "id": "tegenligger",
+      "nl": "Tegenligger",
+      "en": "Oncoming vehicle",
+      "category": "roads_and_places"
+    },
+    {
+      "id": "kruispunt",
+      "nl": "Kruispunt",
+      "en": "Intersection / Junction",
+      "category": "roads_and_places"
+    },
+    {
+      "id": "gelijkwaardig-kruispunt",
+      "nl": "Gelijkwaardig kruispunt",
+      "en": "Equal-priority intersection",
+      "category": "roads_and_places",
+      "noteEn": "No road has priority solely due to its class at that intersection; examine all controls."
+    },
+    {
+      "id": "ongelijkwaardig-kruispunt",
+      "nl": "Ongelijkwaardig kruispunt",
+      "en": "Unequal-priority intersection",
+      "category": "roads_and_places",
+      "noteEn": "Priority is determined by signs or another applicable rule."
+    },
+    {
+      "id": "t-splitsing",
+      "nl": "T-splitsing",
+      "en": "T-junction",
+      "category": "roads_and_places"
+    },
+    {
+      "id": "rotonde",
+      "nl": "Rotonde",
+      "en": "Roundabout",
+      "category": "roads_and_places"
+    },
+    {
+      "id": "minirotonde",
+      "nl": "Minirotonde",
+      "en": "Mini-roundabout",
+      "category": "roads_and_places"
+    },
+    {
+      "id": "middenberm",
+      "nl": "Middenberm",
+      "en": "Central reservation / Median",
+      "category": "roads_and_places"
+    },
+    {
+      "id": "berm",
+      "nl": "Berm",
+      "en": "Roadside verge / Shoulder",
+      "category": "roads_and_places"
+    },
+    {
+      "id": "vluchtstrook",
+      "nl": "Vluchtstrook",
+      "en": "Emergency lane / Hard shoulder",
+      "category": "roads_and_places"
+    },
+    {
+      "id": "vluchthaven",
+      "nl": "Vluchthaven",
+      "en": "Emergency stopping bay",
+      "category": "roads_and_places"
+    },
+    {
+      "id": "pechhaven",
+      "nl": "Pechhaven",
+      "en": "Breakdown bay",
+      "category": "roads_and_places"
+    },
+    {
+      "id": "invoegstrook",
+      "nl": "Invoegstrook",
+      "en": "Merging lane",
+      "category": "roads_and_places"
+    },
+    {
+      "id": "uitvoegstrook",
+      "nl": "Uitvoegstrook",
+      "en": "Exit lane / Deceleration lane",
+      "category": "roads_and_places"
+    },
+    {
+      "id": "weefvak",
+      "nl": "Weefvak",
+      "en": "Weaving section",
+      "category": "roads_and_places",
+      "noteEn": "Where merging and exiting traffic interact."
+    },
+    {
+      "id": "parallelweg",
+      "nl": "Parallelweg",
+      "en": "Service road / Parallel road",
+      "category": "roads_and_places"
+    },
+    {
+      "id": "hoofdrijbaan",
+      "nl": "Hoofdrijbaan",
+      "en": "Main carriageway",
+      "category": "roads_and_places"
+    },
+    {
+      "id": "zijweg",
+      "nl": "Zijweg",
+      "en": "Side road",
+      "category": "roads_and_places"
+    },
+    {
+      "id": "voorzijde",
+      "nl": "Voorzijde",
+      "en": "Front side",
+      "category": "roads_and_places"
+    },
+    {
+      "id": "achterzijde",
+      "nl": "Achterzijde",
+      "en": "Rear side",
+      "category": "roads_and_places"
+    },
+    {
+      "id": "uitrit",
+      "nl": "Uitrit",
+      "en": "Exit / Driveway",
+      "category": "roads_and_places",
+      "noteEn": "Can describe an exit manoeuvre point or driveway, depending on context."
+    },
+    {
+      "id": "inrit",
+      "nl": "Inrit",
+      "en": "Entrance / Driveway",
+      "category": "roads_and_places"
+    },
+    {
+      "id": "uitritconstructie",
+      "nl": "Uitritconstructie",
+      "en": "Continuous-sidewalk driveway arrangement",
+      "category": "roads_and_places",
+      "noteEn": "A recognizable exit design, often with a continuous footway or cycle path."
+    },
+    {
+      "id": "autosnelweg",
+      "nl": "Autosnelweg",
+      "en": "Motorway",
+      "category": "roads_and_places"
+    },
+    {
+      "id": "autoweg",
+      "nl": "Autoweg",
+      "en": "Motor-traffic road",
+      "category": "roads_and_places",
+      "noteEn": "A signed Dutch road type, distinct from an autosnelweg."
+    },
+    {
+      "id": "provinciale-weg",
+      "nl": "Provinciale weg",
+      "en": "Provincial road",
+      "category": "roads_and_places"
+    },
+    {
+      "id": "gemeentelijke-weg",
+      "nl": "Gemeentelijke weg",
+      "en": "Municipal road",
+      "category": "roads_and_places"
+    },
+    {
+      "id": "erftoegangsweg",
+      "nl": "Erftoegangsweg",
+      "en": "Access road",
+      "category": "roads_and_places",
+      "noteEn": "A road category prioritizing access to surrounding properties."
+    },
+    {
+      "id": "gebiedsontsluitingsweg",
+      "nl": "Gebiedsontsluitingsweg",
+      "en": "Distributor road",
+      "category": "roads_and_places",
+      "noteEn": "A road category connecting areas and distributing traffic."
+    },
+    {
+      "id": "stroomweg",
+      "nl": "Stroomweg",
+      "en": "Through road",
+      "category": "roads_and_places",
+      "noteEn": "A road category primarily intended for traffic flow."
+    },
+    {
+      "id": "woonerf",
+      "nl": "Woonerf",
+      "en": "Residential shared space / Home zone",
+      "category": "roads_and_places",
+      "noteEn": "An area designated as an erf for shared use of road space."
+    },
+    {
+      "id": "erf",
+      "nl": "Erf",
+      "en": "Shared-space zone / Home zone",
+      "category": "roads_and_places"
+    },
+    {
+      "id": "bebouwde-kom",
+      "nl": "Bebouwde kom",
+      "en": "Built-up area",
+      "category": "roads_and_places",
+      "exampleNl": "Binnen de bebouwde kom.",
+      "exampleEn": "Inside the built-up area."
+    },
+    {
+      "id": "buiten-de-bebouwde-kom",
+      "nl": "Buiten de bebouwde kom",
+      "en": "Outside a built-up area",
+      "category": "roads_and_places"
+    },
+    {
+      "id": "binnen-de-bebouwde-kom",
+      "nl": "Binnen de bebouwde kom",
+      "en": "Inside a built-up area",
+      "category": "roads_and_places"
+    },
+    {
+      "id": "stadscentrum",
+      "nl": "Stadscentrum",
+      "en": "City centre",
+      "category": "roads_and_places"
+    },
+    {
+      "id": "woonwijk",
+      "nl": "Woonwijk",
+      "en": "Residential neighbourhood",
+      "category": "roads_and_places"
+    },
+    {
+      "id": "schoolzone",
+      "nl": "Schoolzone",
+      "en": "School zone",
+      "category": "roads_and_places"
+    },
+    {
+      "id": "bedrijventerrein",
+      "nl": "Bedrijventerrein",
+      "en": "Industrial / Business estate",
+      "category": "roads_and_places"
+    },
+    {
+      "id": "tunnel",
+      "nl": "Tunnel",
+      "en": "Tunnel",
+      "category": "roads_and_places"
+    },
+    {
+      "id": "viaduct",
+      "nl": "Viaduct",
+      "en": "Viaduct / Overpass",
+      "category": "roads_and_places"
+    },
+    {
+      "id": "brug",
+      "nl": "Brug",
+      "en": "Bridge",
+      "category": "roads_and_places"
+    },
+    {
+      "id": "beweegbare-brug",
+      "nl": "Beweegbare brug",
+      "en": "Movable bridge / Drawbridge",
+      "category": "roads_and_places"
+    },
+    {
+      "id": "spoorwegovergang",
+      "nl": "Spoorwegovergang",
+      "en": "Railway level crossing",
+      "category": "roads_and_places"
+    },
+    {
+      "id": "overweg",
+      "nl": "Overweg",
+      "en": "Level crossing",
+      "category": "roads_and_places"
+    },
+    {
+      "id": "onbewaakte-overweg",
+      "nl": "Onbewaakte overweg",
+      "en": "Unprotected level crossing",
+      "category": "roads_and_places",
+      "noteEn": "A crossing without barriers or active protection, depending on local features."
+    },
+    {
+      "id": "bewaakte-overweg",
+      "nl": "Bewaakte overweg",
+      "en": "Protected level crossing",
+      "category": "roads_and_places"
+    },
+    {
+      "id": "rijbaanscheiding",
+      "nl": "Rijbaanscheiding",
+      "en": "Carriageway separation",
+      "category": "roads_and_places"
+    },
+    {
+      "id": "wegversmalling",
+      "nl": "Wegversmalling",
+      "en": "Road narrowing",
+      "category": "roads_and_places"
+    },
+    {
+      "id": "drempel",
+      "nl": "Drempel",
+      "en": "Speed hump",
+      "category": "roads_and_places"
+    },
+    {
+      "id": "verkeersdrempel",
+      "nl": "Verkeersdrempel",
+      "en": "Speed hump",
+      "category": "roads_and_places"
+    },
+    {
+      "id": "verhoogd-plateau",
+      "nl": "Verhoogd plateau",
+      "en": "Raised platform / Raised junction area",
+      "category": "roads_and_places"
+    },
+    {
+      "id": "stoep",
+      "nl": "Stoep",
+      "en": "Pavement / Sidewalk",
+      "category": "roads_and_places"
+    },
+    {
+      "id": "trottoir",
+      "nl": "Trottoir",
+      "en": "Pavement / Sidewalk",
+      "category": "roads_and_places"
+    },
+    {
+      "id": "voetpad",
+      "nl": "Voetpad",
+      "en": "Footpath",
+      "category": "roads_and_places"
+    },
+    {
+      "id": "fietsstraat",
+      "nl": "Fietsstraat",
+      "en": "Cycle street",
+      "category": "roads_and_places",
+      "noteEn": "A street designed with bicycle traffic as a prominent user."
+    },
+    {
+      "id": "kruisend-verkeer",
+      "nl": "Kruisend verkeer",
+      "en": "Crossing traffic",
+      "category": "roads_and_places"
+    },
+    {
+      "id": "sluipverkeer",
+      "nl": "Sluipverkeer",
+      "en": "Rat-running / Cut-through traffic",
+      "category": "roads_and_places"
+    },
+    {
+      "id": "voorrang",
+      "nl": "Voorrang",
+      "en": "Priority / Right of way",
+      "category": "priority_and_traffic"
+    },
+    {
+      "id": "voorrang-verlenen",
+      "nl": "Voorrang verlenen",
+      "en": "Give way / Yield",
+      "category": "priority_and_traffic",
+      "noteEn": "In a priority context, allow traffic with priority to go first.",
+      "exampleNl": "Voorrang verlenen aan bestuurders op de kruisende weg.",
+      "exampleEn": "Give way to drivers on the intersecting road."
+    },
+    {
+      "id": "voorrang-geven",
+      "nl": "Voorrang geven",
+      "en": "Give way / Yield",
+      "category": "priority_and_traffic"
+    },
+    {
+      "id": "voor-laten-gaan",
+      "nl": "Voor laten gaan",
+      "en": "Let go first / Yield to",
+      "category": "priority_and_traffic",
+      "noteEn": "Broader phrase also used for pedestrians and special manoeuvres."
+    },
+    {
+      "id": "voorrangsweg",
+      "nl": "Voorrangsweg",
+      "en": "Priority road",
+      "category": "priority_and_traffic"
+    },
+    {
+      "id": "voorrangskruispunt",
+      "nl": "Voorrangskruispunt",
+      "en": "Priority junction",
+      "category": "priority_and_traffic"
+    },
+    {
+      "id": "einde-voorrangsweg",
+      "nl": "Einde voorrangsweg",
+      "en": "End of priority road",
+      "category": "priority_and_traffic"
+    },
+    {
+      "id": "voorrang-hebben",
+      "nl": "Voorrang hebben",
+      "en": "Have priority",
+      "category": "priority_and_traffic"
+    },
+    {
+      "id": "voorrang-krijgen",
+      "nl": "Voorrang krijgen",
+      "en": "Be given priority",
+      "category": "priority_and_traffic"
+    },
+    {
+      "id": "voorrang-nemen",
+      "nl": "Voorrang nemen",
+      "en": "Take priority",
+      "category": "priority_and_traffic",
+      "noteEn": "Not a substitute for ensuring priority is actually granted."
+    },
+    {
+      "id": "rechtdoorgaand-verkeer",
+      "nl": "Rechtdoorgaand verkeer",
+      "en": "Traffic going straight ahead",
+      "category": "priority_and_traffic"
+    },
+    {
+      "id": "afslaand-verkeer",
+      "nl": "Afslaand verkeer",
+      "en": "Turning traffic",
+      "category": "priority_and_traffic"
+    },
+    {
+      "id": "rechts-gaat-voor",
+      "nl": "Rechts gaat voor",
+      "en": "Traffic from the right goes first",
+      "category": "priority_and_traffic",
+      "noteEn": "Shorthand for a common Dutch priority rule; exceptions and signs matter."
+    },
+    {
+      "id": "rechtsaf",
+      "nl": "Rechtsaf",
+      "en": "Turn right",
+      "category": "priority_and_traffic",
+      "exampleNl": "Bij het kruispunt rechtsaf.",
+      "exampleEn": "Turn right at the junction."
+    },
+    {
+      "id": "linksaf",
+      "nl": "Linksaf",
+      "en": "Turn left",
+      "category": "priority_and_traffic"
+    },
+    {
+      "id": "rechtdoor",
+      "nl": "Rechtdoor",
+      "en": "Straight ahead",
+      "category": "priority_and_traffic"
+    },
+    {
+      "id": "afbuigende-voorrangsweg",
+      "nl": "Afbuigende voorrangsweg",
+      "en": "Bending priority road",
+      "category": "priority_and_traffic",
+      "noteEn": "A priority road whose route bends at an intersection."
+    },
+    {
+      "id": "tram",
+      "nl": "Tram",
+      "en": "Tram",
+      "category": "priority_and_traffic"
+    },
+    {
+      "id": "lijnbus",
+      "nl": "Lijnbus",
+      "en": "Scheduled-service bus",
+      "category": "priority_and_traffic"
+    },
+    {
+      "id": "militaire-colonne",
+      "nl": "Militaire colonne",
+      "en": "Military convoy",
+      "category": "priority_and_traffic"
+    },
+    {
+      "id": "uitvaartstoet",
+      "nl": "Uitvaartstoet",
+      "en": "Funeral procession",
+      "category": "priority_and_traffic"
+    },
+    {
+      "id": "voetganger",
+      "nl": "Voetganger",
+      "en": "Pedestrian",
+      "category": "priority_and_traffic"
+    },
+    {
+      "id": "overstekende-voetganger",
+      "nl": "Overstekende voetganger",
+      "en": "Crossing pedestrian",
+      "category": "priority_and_traffic"
+    },
+    {
+      "id": "oversteken",
+      "nl": "Oversteken",
+      "en": "Cross / Cross the road",
+      "category": "priority_and_traffic"
+    },
+    {
+      "id": "overig-verkeer",
+      "nl": "Overig verkeer",
+      "en": "Other traffic",
+      "category": "priority_and_traffic"
+    },
+    {
+      "id": "gelijkwaardig",
+      "nl": "Gelijkwaardig",
+      "en": "Equal / Equivalent",
+      "category": "priority_and_traffic",
+      "noteEn": "In traffic context, often used for equal-priority intersections."
+    },
+    {
+      "id": "hoofdweg",
+      "nl": "Hoofdweg",
+      "en": "Main road",
+      "category": "priority_and_traffic",
+      "noteEn": "Common descriptive term; not by itself a legal statement of priority."
+    },
+    {
+      "id": "voorrangsregel",
+      "nl": "Voorrangsregel",
+      "en": "Priority rule",
+      "category": "priority_and_traffic"
+    },
+    {
+      "id": "weggebruiker",
+      "nl": "Weggebruiker",
+      "en": "Road user",
+      "category": "road_users_and_vehicles"
+    },
+    {
+      "id": "bestuurder",
+      "nl": "Bestuurder",
+      "en": "Driver / Rider",
+      "category": "road_users_and_vehicles",
+      "noteEn": "Includes several types of vehicle operators in Dutch traffic terminology."
+    },
+    {
+      "id": "verkeersdeelnemer",
+      "nl": "Verkeersdeelnemer",
+      "en": "Traffic participant / Road user",
+      "category": "road_users_and_vehicles"
+    },
+    {
+      "id": "automobilist",
+      "nl": "Automobilist",
+      "en": "Car driver",
+      "category": "road_users_and_vehicles"
+    },
+    {
+      "id": "fietser",
+      "nl": "Fietser",
+      "en": "Cyclist",
+      "category": "road_users_and_vehicles"
+    },
+    {
+      "id": "snorfietser",
+      "nl": "Snorfietser",
+      "en": "Light-moped rider",
+      "category": "road_users_and_vehicles"
+    },
+    {
+      "id": "bromfietser",
+      "nl": "Bromfietser",
+      "en": "Moped rider",
+      "category": "road_users_and_vehicles"
+    },
+    {
+      "id": "motorrijder",
+      "nl": "Motorrijder",
+      "en": "Motorcyclist",
+      "category": "road_users_and_vehicles"
+    },
+    {
+      "id": "ruiter",
+      "nl": "Ruiter",
+      "en": "Horse rider",
+      "category": "road_users_and_vehicles"
+    },
+    {
+      "id": "voetganger-met-kinderwagen",
+      "nl": "Voetganger met kinderwagen",
+      "en": "Pedestrian with a pushchair",
+      "category": "road_users_and_vehicles"
+    },
+    {
+      "id": "kind",
+      "nl": "Kind",
+      "en": "Child",
+      "category": "road_users_and_vehicles"
+    },
+    {
+      "id": "kinderen",
+      "nl": "Kinderen",
+      "en": "Children",
+      "category": "road_users_and_vehicles"
+    },
+    {
+      "id": "kwetsbare-weggebruiker",
+      "nl": "Kwetsbare weggebruiker",
+      "en": "Vulnerable road user",
+      "category": "road_users_and_vehicles"
+    },
+    {
+      "id": "voertuig",
+      "nl": "Voertuig",
+      "en": "Vehicle",
+      "category": "road_users_and_vehicles"
+    },
+    {
+      "id": "motorvoertuig",
+      "nl": "Motorvoertuig",
+      "en": "Motor vehicle",
+      "category": "road_users_and_vehicles"
+    },
+    {
+      "id": "motorrijtuig",
+      "nl": "Motorrijtuig",
+      "en": "Motor-driven vehicle",
+      "category": "road_users_and_vehicles",
+      "noteEn": "A statutory term whose scope can differ by law."
+    },
+    {
+      "id": "personenauto",
+      "nl": "Personenauto",
+      "en": "Passenger car",
+      "category": "road_users_and_vehicles"
+    },
+    {
+      "id": "vrachtauto",
+      "nl": "Vrachtauto",
+      "en": "Truck / Lorry",
+      "category": "road_users_and_vehicles"
+    },
+    {
+      "id": "bestelauto",
+      "nl": "Bestelauto",
+      "en": "Van / Light commercial vehicle",
+      "category": "road_users_and_vehicles"
+    },
+    {
+      "id": "autobus",
+      "nl": "Autobus",
+      "en": "Bus",
+      "category": "road_users_and_vehicles"
+    },
+    {
+      "id": "taxi",
+      "nl": "Taxi",
+      "en": "Taxi",
+      "category": "road_users_and_vehicles"
+    },
+    {
+      "id": "fiets",
+      "nl": "Fiets",
+      "en": "Bicycle",
+      "category": "road_users_and_vehicles"
+    },
+    {
+      "id": "elektrische-fiets",
+      "nl": "Elektrische fiets",
+      "en": "Electric bicycle / E-bike",
+      "category": "road_users_and_vehicles"
+    },
+    {
+      "id": "speedpedelec",
+      "nl": "Speedpedelec",
+      "en": "Speed pedelec",
+      "category": "road_users_and_vehicles"
+    },
+    {
+      "id": "snorfiets",
+      "nl": "Snorfiets",
+      "en": "Light moped",
+      "category": "road_users_and_vehicles"
+    },
+    {
+      "id": "bromfiets",
+      "nl": "Bromfiets",
+      "en": "Moped",
+      "category": "road_users_and_vehicles"
+    },
+    {
+      "id": "brommobiel",
+      "nl": "Brommobiel",
+      "en": "Microcar / Light quadricycle",
+      "category": "road_users_and_vehicles"
+    },
+    {
+      "id": "motorfiets",
+      "nl": "Motorfiets",
+      "en": "Motorcycle",
+      "category": "road_users_and_vehicles"
+    },
+    {
+      "id": "landbouwvoertuig",
+      "nl": "Landbouwvoertuig",
+      "en": "Agricultural vehicle",
+      "category": "road_users_and_vehicles"
+    },
+    {
+      "id": "tractor",
+      "nl": "Tractor",
+      "en": "Tractor",
+      "category": "road_users_and_vehicles"
+    },
+    {
+      "id": "aanhangwagen",
+      "nl": "Aanhangwagen",
+      "en": "Trailer",
+      "category": "road_users_and_vehicles"
+    },
+    {
+      "id": "caravan",
+      "nl": "Caravan",
+      "en": "Caravan / Travel trailer",
+      "category": "road_users_and_vehicles"
+    },
+    {
+      "id": "hulpverleningsvoertuig",
+      "nl": "Hulpverleningsvoertuig",
+      "en": "Emergency-service vehicle",
+      "category": "road_users_and_vehicles"
+    },
+    {
+      "id": "voorrangsvoertuig",
+      "nl": "Voorrangsvoertuig",
+      "en": "Priority emergency vehicle",
+      "category": "road_users_and_vehicles",
+      "noteEn": "A defined emergency vehicle using the relevant visual and audible warning signals."
+    },
+    {
+      "id": "ambulance",
+      "nl": "Ambulance",
+      "en": "Ambulance",
+      "category": "road_users_and_vehicles"
+    },
+    {
+      "id": "brandweer",
+      "nl": "Brandweer",
+      "en": "Fire brigade",
+      "category": "road_users_and_vehicles"
+    },
+    {
+      "id": "politie",
+      "nl": "Politie",
+      "en": "Police",
+      "category": "road_users_and_vehicles"
+    },
+    {
+      "id": "gehandicaptenvoertuig",
+      "nl": "Gehandicaptenvoertuig",
+      "en": "Mobility vehicle for a disabled person",
+      "category": "road_users_and_vehicles"
+    },
+    {
+      "id": "scootmobiel",
+      "nl": "Scootmobiel",
+      "en": "Mobility scooter",
+      "category": "road_users_and_vehicles"
+    },
+    {
+      "id": "voertuigcombinatie",
+      "nl": "Voertuigcombinatie",
+      "en": "Vehicle combination",
+      "category": "road_users_and_vehicles"
+    },
+    {
+      "id": "belading",
+      "nl": "Belading",
+      "en": "Loading / Load",
+      "category": "road_users_and_vehicles"
+    },
+    {
+      "id": "lading",
+      "nl": "Lading",
+      "en": "Cargo / Load",
+      "category": "road_users_and_vehicles"
+    },
+    {
+      "id": "rijden",
+      "nl": "Rijden",
+      "en": "Driving / Riding",
+      "category": "driving_actions"
+    },
+    {
+      "id": "wegrijden",
+      "nl": "Wegrijden",
+      "en": "Pull away / Drive off",
+      "category": "driving_actions"
+    },
+    {
+      "id": "optrekken",
+      "nl": "Optrekken",
+      "en": "Accelerate from a stop",
+      "category": "driving_actions"
+    },
+    {
+      "id": "accelereren",
+      "nl": "Accelereren",
+      "en": "Accelerate",
+      "category": "driving_actions"
+    },
+    {
+      "id": "afremmen",
+      "nl": "Afremmen",
+      "en": "Brake / Slow down",
+      "category": "driving_actions"
+    },
+    {
+      "id": "remmen",
+      "nl": "Remmen",
+      "en": "Brake",
+      "category": "driving_actions"
+    },
+    {
+      "id": "noodremmen",
+      "nl": "Noodremmen",
+      "en": "Emergency braking",
+      "category": "driving_actions"
+    },
+    {
+      "id": "vertragen",
+      "nl": "Vertragen",
+      "en": "Slow down",
+      "category": "driving_actions"
+    },
+    {
+      "id": "vertragen-tot-stilstand",
+      "nl": "Vertragen tot stilstand",
+      "en": "Slow to a stop",
+      "category": "driving_actions"
+    },
+    {
+      "id": "stoppen",
+      "nl": "Stoppen",
+      "en": "Stop",
+      "category": "driving_actions"
+    },
+    {
+      "id": "stilstaan",
+      "nl": "Stilstaan",
+      "en": "Be stationary / Stop",
+      "category": "driving_actions",
+      "noteEn": "Legal distinction from parking depends on the circumstances."
+    },
+    {
+      "id": "afslaan",
+      "nl": "Afslaan",
+      "en": "Turn",
+      "category": "driving_actions"
+    },
+    {
+      "id": "afdraaien",
+      "nl": "Afdraaien",
+      "en": "Turn off",
+      "category": "driving_actions"
+    },
+    {
+      "id": "inhalen",
+      "nl": "Inhalen",
+      "en": "Overtake",
+      "category": "driving_actions"
+    },
+    {
+      "id": "ingehaald-worden",
+      "nl": "Ingehaald worden",
+      "en": "Be overtaken",
+      "category": "driving_actions"
+    },
+    {
+      "id": "voorbijrijden",
+      "nl": "Voorbijrijden",
+      "en": "Pass by",
+      "category": "driving_actions"
+    },
+    {
+      "id": "invoegen",
+      "nl": "Invoegen",
+      "en": "Merge into traffic",
+      "category": "driving_actions"
+    },
+    {
+      "id": "uitvoegen",
+      "nl": "Uitvoegen",
+      "en": "Exit / Leave a lane",
+      "category": "driving_actions"
+    },
+    {
+      "id": "ritsen",
+      "nl": "Ritsen",
+      "en": "Merge in turn / Zipper merge",
+      "category": "driving_actions"
+    },
+    {
+      "id": "rijstrook-wisselen",
+      "nl": "Rijstrook wisselen",
+      "en": "Change lanes",
+      "category": "driving_actions"
+    },
+    {
+      "id": "van-rijstrook-veranderen",
+      "nl": "Van rijstrook veranderen",
+      "en": "Change lanes",
+      "category": "driving_actions"
+    },
+    {
+      "id": "voorsorteren",
+      "nl": "Voorsorteren",
+      "en": "Position for a turn",
+      "category": "driving_actions"
+    },
+    {
+      "id": "achteruitrijden",
+      "nl": "Achteruitrijden",
+      "en": "Reverse",
+      "category": "driving_actions"
+    },
+    {
+      "id": "achteruit-inparkeren",
+      "nl": "Achteruit inparkeren",
+      "en": "Reverse park",
+      "category": "driving_actions"
+    },
+    {
+      "id": "vooruit-inparkeren",
+      "nl": "Vooruit inparkeren",
+      "en": "Forward park",
+      "category": "driving_actions"
+    },
+    {
+      "id": "fileparkeren",
+      "nl": "Fileparkeren",
+      "en": "Parallel park",
+      "category": "driving_actions"
+    },
+    {
+      "id": "keren",
+      "nl": "Keren",
+      "en": "Make a U-turn / Turn around",
+      "category": "driving_actions"
+    },
+    {
+      "id": "draaien",
+      "nl": "Draaien",
+      "en": "Turn around / Turn",
+      "category": "driving_actions"
+    },
+    {
+      "id": "bijzondere-manoeuvre",
+      "nl": "Bijzondere manoeuvre",
+      "en": "Special manoeuvre",
+      "category": "driving_actions",
+      "noteEn": "Dutch traffic-law term for actions such as reversing and entering traffic."
+    },
+    {
+      "id": "bijzondere-verrichting",
+      "nl": "Bijzondere verrichting",
+      "en": "Special driving exercise",
+      "category": "driving_actions",
+      "noteEn": "Common term used in practical driving instruction."
+    },
+    {
+      "id": "uit-een-uitrit-rijden",
+      "nl": "Uit een uitrit rijden",
+      "en": "Drive out of a driveway",
+      "category": "driving_actions"
+    },
+    {
+      "id": "een-uitrit-inrijden",
+      "nl": "Een uitrit inrijden",
+      "en": "Turn into a driveway",
+      "category": "driving_actions"
+    },
+    {
+      "id": "de-weg-oprijden",
+      "nl": "De weg oprijden",
+      "en": "Enter the road",
+      "category": "driving_actions"
+    },
+    {
+      "id": "van-de-weg-afrijden",
+      "nl": "Van de weg afrijden",
+      "en": "Leave the road",
+      "category": "driving_actions"
+    },
+    {
+      "id": "richting-aangeven",
+      "nl": "Richting aangeven",
+      "en": "Signal your direction",
+      "category": "driving_actions"
+    },
+    {
+      "id": "knipperlicht-gebruiken",
+      "nl": "Knipperlicht gebruiken",
+      "en": "Use the turn indicator",
+      "category": "driving_actions"
+    },
+    {
+      "id": "spiegel-kijken",
+      "nl": "Spiegel kijken",
+      "en": "Check the mirrors",
+      "category": "driving_actions"
+    },
+    {
+      "id": "over-de-schouder-kijken",
+      "nl": "Over de schouder kijken",
+      "en": "Look over your shoulder",
+      "category": "driving_actions"
+    },
+    {
+      "id": "dode-hoek-controleren",
+      "nl": "Dode hoek controleren",
+      "en": "Check the blind spot",
+      "category": "driving_actions"
+    },
+    {
+      "id": "afstand-houden",
+      "nl": "Afstand houden",
+      "en": "Keep distance",
+      "category": "driving_actions"
+    },
+    {
+      "id": "veiligheidsafstand",
+      "nl": "Veiligheidsafstand",
+      "en": "Safe following distance",
+      "category": "driving_actions"
+    },
+    {
+      "id": "wachten",
+      "nl": "Wachten",
+      "en": "Wait",
+      "category": "driving_actions"
+    },
+    {
+      "id": "voorrang-verlenen-aan",
+      "nl": "Voorrang verlenen aan",
+      "en": "Give way to",
+      "category": "driving_actions"
+    },
+    {
+      "id": "doorrijden",
+      "nl": "Doorrijden",
+      "en": "Continue driving",
+      "category": "driving_actions"
+    },
+    {
+      "id": "gas-loslaten",
+      "nl": "Gas loslaten",
+      "en": "Release the accelerator",
+      "category": "driving_actions"
+    },
+    {
+      "id": "uitwijken",
+      "nl": "Uitwijken",
+      "en": "Swerve / Move aside to avoid",
+      "category": "driving_actions"
+    },
+    {
+      "id": "anticiperen",
+      "nl": "Anticiperen",
+      "en": "Anticipate",
+      "category": "driving_actions"
+    },
+    {
+      "id": "snelheid",
+      "nl": "Snelheid",
+      "en": "Speed",
+      "category": "speed_and_distance"
+    },
+    {
+      "id": "maximumsnelheid",
+      "nl": "Maximumsnelheid",
+      "en": "Speed limit / Maximum speed",
+      "category": "speed_and_distance",
+      "exampleNl": "Maximumsnelheid 30 km/u.",
+      "exampleEn": "Speed limit 30 km/h."
+    },
+    {
+      "id": "minimumsnelheid",
+      "nl": "Minimumsnelheid",
+      "en": "Minimum speed",
+      "category": "speed_and_distance",
+      "noteEn": "Do not assume a specific general minimum speed limit applies on every Dutch road."
+    },
+    {
+      "id": "adviessnelheid",
+      "nl": "Adviessnelheid",
+      "en": "Advisory speed",
+      "category": "speed_and_distance"
+    },
+    {
+      "id": "snelheidsbeperking",
+      "nl": "Snelheidsbeperking",
+      "en": "Speed restriction",
+      "category": "speed_and_distance"
+    },
+    {
+      "id": "snelheidslimiet",
+      "nl": "Snelheidslimiet",
+      "en": "Speed limit",
+      "category": "speed_and_distance"
+    },
+    {
+      "id": "snelheidscontrole",
+      "nl": "Snelheidscontrole",
+      "en": "Speed check / Speed enforcement",
+      "category": "speed_and_distance"
+    },
+    {
+      "id": "trajectcontrole",
+      "nl": "Trajectcontrole",
+      "en": "Average-speed enforcement",
+      "category": "speed_and_distance"
+    },
+    {
+      "id": "flitspaal",
+      "nl": "Flitspaal",
+      "en": "Speed camera",
+      "category": "speed_and_distance"
+    },
+    {
+      "id": "flitscamera",
+      "nl": "Flitscamera",
+      "en": "Speed camera",
+      "category": "speed_and_distance"
+    },
+    {
+      "id": "snelheidsmeter",
+      "nl": "Snelheidsmeter",
+      "en": "Speedometer",
+      "category": "speed_and_distance"
+    },
+    {
+      "id": "afstand",
+      "nl": "Afstand",
+      "en": "Distance",
+      "category": "speed_and_distance"
+    },
+    {
+      "id": "volgafstand",
+      "nl": "Volgafstand",
+      "en": "Following distance",
+      "category": "speed_and_distance"
+    },
+    {
+      "id": "remweg",
+      "nl": "Remweg",
+      "en": "Braking distance",
+      "category": "speed_and_distance"
+    },
+    {
+      "id": "reactieafstand",
+      "nl": "Reactieafstand",
+      "en": "Reaction distance",
+      "category": "speed_and_distance"
+    },
+    {
+      "id": "stopafstand",
+      "nl": "Stopafstand",
+      "en": "Stopping distance",
+      "category": "speed_and_distance"
+    },
+    {
+      "id": "reactietijd",
+      "nl": "Reactietijd",
+      "en": "Reaction time",
+      "category": "speed_and_distance"
+    },
+    {
+      "id": "remtijd",
+      "nl": "Remtijd",
+      "en": "Braking time",
+      "category": "speed_and_distance"
+    },
+    {
+      "id": "meter",
+      "nl": "Meter",
+      "en": "Metre",
+      "category": "speed_and_distance"
+    },
+    {
+      "id": "kilometer",
+      "nl": "Kilometer",
+      "en": "Kilometre",
+      "category": "speed_and_distance"
+    },
+    {
+      "id": "kilometer-per-uur",
+      "nl": "Kilometer per uur",
+      "en": "Kilometres per hour",
+      "category": "speed_and_distance"
+    },
+    {
+      "id": "snelheid-aanpassen",
+      "nl": "Snelheid aanpassen",
+      "en": "Adjust speed",
+      "category": "speed_and_distance"
+    },
+    {
+      "id": "rijsnelheid",
+      "nl": "Rijsnelheid",
+      "en": "Driving speed",
+      "category": "speed_and_distance"
+    },
+    {
+      "id": "veilige-snelheid",
+      "nl": "Veilige snelheid",
+      "en": "Safe speed",
+      "category": "speed_and_distance"
+    },
+    {
+      "id": "zichtafstand",
+      "nl": "Zichtafstand",
+      "en": "Visibility distance",
+      "category": "speed_and_distance"
+    },
+    {
+      "id": "parkeerplaats",
+      "nl": "Parkeerplaats",
+      "en": "Parking space",
+      "category": "parking_and_restrictions"
+    },
+    {
+      "id": "parkeerterrein",
+      "nl": "Parkeerterrein",
+      "en": "Car park / Parking lot",
+      "category": "parking_and_restrictions"
+    },
+    {
+      "id": "parkeergarage",
+      "nl": "Parkeergarage",
+      "en": "Parking garage",
+      "category": "parking_and_restrictions"
+    },
+    {
+      "id": "parkeervak",
+      "nl": "Parkeervak",
+      "en": "Marked parking bay",
+      "category": "parking_and_restrictions"
+    },
+    {
+      "id": "parkeerschijf",
+      "nl": "Parkeerschijf",
+      "en": "Parking disc",
+      "category": "parking_and_restrictions"
+    },
+    {
+      "id": "parkeerschijfzone",
+      "nl": "Parkeerschijfzone",
+      "en": "Parking-disc zone",
+      "category": "parking_and_restrictions"
+    },
+    {
+      "id": "parkeerautomaat",
+      "nl": "Parkeerautomaat",
+      "en": "Parking payment machine",
+      "category": "parking_and_restrictions"
+    },
+    {
+      "id": "parkeertarief",
+      "nl": "Parkeertarief",
+      "en": "Parking fee",
+      "category": "parking_and_restrictions"
+    },
+    {
+      "id": "parkeervergunning",
+      "nl": "Parkeervergunning",
+      "en": "Parking permit",
+      "category": "parking_and_restrictions"
+    },
+    {
+      "id": "parkeerverbod",
+      "nl": "Parkeerverbod",
+      "en": "No-parking restriction",
+      "category": "parking_and_restrictions"
+    },
+    {
+      "id": "stilstaanverbod",
+      "nl": "Stilstaanverbod",
+      "en": "No-stopping restriction",
+      "category": "parking_and_restrictions"
+    },
+    {
+      "id": "stopverbod",
+      "nl": "Stopverbod",
+      "en": "Stopping prohibition",
+      "category": "parking_and_restrictions"
+    },
+    {
+      "id": "gehandicaptenparkeerplaats",
+      "nl": "Gehandicaptenparkeerplaats",
+      "en": "Disabled parking space",
+      "category": "parking_and_restrictions"
+    },
+    {
+      "id": "laadpaal",
+      "nl": "Laadpaal",
+      "en": "Charging station / Charging post",
+      "category": "parking_and_restrictions"
+    },
+    {
+      "id": "laadpunt",
+      "nl": "Laadpunt",
+      "en": "Charging point",
+      "category": "parking_and_restrictions"
+    },
+    {
+      "id": "laadplek",
+      "nl": "Laadplek",
+      "en": "EV charging bay",
+      "category": "parking_and_restrictions"
+    },
+    {
+      "id": "uitrit-blokkeren",
+      "nl": "Uitrit blokkeren",
+      "en": "Block a driveway",
+      "category": "parking_and_restrictions"
+    },
+    {
+      "id": "wegsleepregeling",
+      "nl": "Wegsleepregeling",
+      "en": "Vehicle towing-away scheme",
+      "category": "parking_and_restrictions"
+    },
+    {
+      "id": "parkeerbeheer",
+      "nl": "Parkeerbeheer",
+      "en": "Parking management",
+      "category": "parking_and_restrictions"
+    },
+    {
+      "id": "blauwe-zone",
+      "nl": "Blauwe zone",
+      "en": "Blue parking zone",
+      "category": "parking_and_restrictions",
+      "noteEn": "Generally associated with parking-disc rules; check the signs."
+    },
+    {
+      "id": "parkeren-langs-de-weg",
+      "nl": "Parkeren langs de weg",
+      "en": "On-street parking",
+      "category": "parking_and_restrictions"
+    },
+    {
+      "id": "parkeren-op-de-stoep",
+      "nl": "Parkeren op de stoep",
+      "en": "Parking on the pavement",
+      "category": "parking_and_restrictions"
+    },
+    {
+      "id": "parkeren-in-de-berm",
+      "nl": "Parkeren in de berm",
+      "en": "Parking on the verge",
+      "category": "parking_and_restrictions"
+    },
+    {
+      "id": "dubbel-parkeren",
+      "nl": "Dubbel parkeren",
+      "en": "Double parking",
+      "category": "parking_and_restrictions"
+    },
+    {
+      "id": "fout-parkeren",
+      "nl": "Fout parkeren",
+      "en": "Park illegally / Improper parking",
+      "category": "parking_and_restrictions"
+    },
+    {
+      "id": "zicht",
+      "nl": "Zicht",
+      "en": "Visibility / View",
+      "category": "weather_visibility_and_safety"
+    },
+    {
+      "id": "slecht-zicht",
+      "nl": "Slecht zicht",
+      "en": "Poor visibility",
+      "category": "weather_visibility_and_safety"
+    },
+    {
+      "id": "mist",
+      "nl": "Mist",
+      "en": "Fog",
+      "category": "weather_visibility_and_safety"
+    },
+    {
+      "id": "dichte-mist",
+      "nl": "Dichte mist",
+      "en": "Dense fog",
+      "category": "weather_visibility_and_safety"
+    },
+    {
+      "id": "regen",
+      "nl": "Regen",
+      "en": "Rain",
+      "category": "weather_visibility_and_safety"
+    },
+    {
+      "id": "hevige-regen",
+      "nl": "Hevige regen",
+      "en": "Heavy rain",
+      "category": "weather_visibility_and_safety"
+    },
+    {
+      "id": "sneeuw",
+      "nl": "Sneeuw",
+      "en": "Snow",
+      "category": "weather_visibility_and_safety"
+    },
+    {
+      "id": "ijzel",
+      "nl": "IJzel",
+      "en": "Freezing rain",
+      "category": "weather_visibility_and_safety"
+    },
+    {
+      "id": "gladheid",
+      "nl": "Gladheid",
+      "en": "Slippery conditions",
+      "category": "weather_visibility_and_safety"
+    },
+    {
+      "id": "gladde-weg",
+      "nl": "Gladde weg",
+      "en": "Slippery road",
+      "category": "weather_visibility_and_safety"
+    },
+    {
+      "id": "nat-wegdek",
+      "nl": "Nat wegdek",
+      "en": "Wet road surface",
+      "category": "weather_visibility_and_safety"
+    },
+    {
+      "id": "aquaplaning",
+      "nl": "Aquaplaning",
+      "en": "Aquaplaning / Hydroplaning",
+      "category": "weather_visibility_and_safety"
+    },
+    {
+      "id": "zijwind",
+      "nl": "Zijwind",
+      "en": "Crosswind",
+      "category": "weather_visibility_and_safety"
+    },
+    {
+      "id": "storm",
+      "nl": "Storm",
+      "en": "Storm",
+      "category": "weather_visibility_and_safety"
+    },
+    {
+      "id": "schemering",
+      "nl": "Schemering",
+      "en": "Dusk / Twilight",
+      "category": "weather_visibility_and_safety"
+    },
+    {
+      "id": "duisternis",
+      "nl": "Duisternis",
+      "en": "Darkness",
+      "category": "weather_visibility_and_safety"
+    },
+    {
+      "id": "verblinding",
+      "nl": "Verblinding",
+      "en": "Dazzle / Glare",
+      "category": "weather_visibility_and_safety"
+    },
+    {
+      "id": "tegenlicht",
+      "nl": "Tegenlicht",
+      "en": "Backlighting / Glare from ahead",
+      "category": "weather_visibility_and_safety"
+    },
+    {
+      "id": "gevaarherkenning",
+      "nl": "Gevaarherkenning",
+      "en": "Hazard recognition",
+      "category": "weather_visibility_and_safety"
+    },
+    {
+      "id": "verkeersveiligheid",
+      "nl": "Verkeersveiligheid",
+      "en": "Road safety",
+      "category": "weather_visibility_and_safety"
+    },
+    {
+      "id": "verkeersongeval",
+      "nl": "Verkeersongeval",
+      "en": "Traffic accident",
+      "category": "weather_visibility_and_safety"
+    },
+    {
+      "id": "aanrijding",
+      "nl": "Aanrijding",
+      "en": "Collision",
+      "category": "weather_visibility_and_safety"
+    },
+    {
+      "id": "botsing",
+      "nl": "Botsing",
+      "en": "Crash / Collision",
+      "category": "weather_visibility_and_safety"
+    },
+    {
+      "id": "schade",
+      "nl": "Schade",
+      "en": "Damage",
+      "category": "weather_visibility_and_safety"
+    },
+    {
+      "id": "pech",
+      "nl": "Pech",
+      "en": "Vehicle breakdown",
+      "category": "weather_visibility_and_safety"
+    },
+    {
+      "id": "pechgeval",
+      "nl": "Pechgeval",
+      "en": "Breakdown incident",
+      "category": "weather_visibility_and_safety"
+    },
+    {
+      "id": "vluchtweg",
+      "nl": "Vluchtweg",
+      "en": "Escape route",
+      "category": "weather_visibility_and_safety"
+    },
+    {
+      "id": "nooduitgang",
+      "nl": "Nooduitgang",
+      "en": "Emergency exit",
+      "category": "weather_visibility_and_safety"
+    },
+    {
+      "id": "noodstrook",
+      "nl": "Noodstrook",
+      "en": "Emergency lane",
+      "category": "weather_visibility_and_safety"
+    },
+    {
+      "id": "veiligheidsgordel",
+      "nl": "Veiligheidsgordel",
+      "en": "Seat belt",
+      "category": "weather_visibility_and_safety"
+    },
+    {
+      "id": "gordelplicht",
+      "nl": "Gordelplicht",
+      "en": "Seat-belt requirement",
+      "category": "weather_visibility_and_safety"
+    },
+    {
+      "id": "kinderzitje",
+      "nl": "Kinderzitje",
+      "en": "Child safety seat",
+      "category": "weather_visibility_and_safety"
+    },
+    {
+      "id": "hoofdsteun",
+      "nl": "Hoofdsteun",
+      "en": "Head restraint",
+      "category": "weather_visibility_and_safety"
+    },
+    {
+      "id": "airbag",
+      "nl": "Airbag",
+      "en": "Airbag",
+      "category": "weather_visibility_and_safety"
+    },
+    {
+      "id": "eerste-hulp",
+      "nl": "Eerste hulp",
+      "en": "First aid",
+      "category": "weather_visibility_and_safety"
+    },
+    {
+      "id": "hulpdiensten",
+      "nl": "Hulpdiensten",
+      "en": "Emergency services",
+      "category": "weather_visibility_and_safety"
+    },
+    {
+      "id": "alarmnummer",
+      "nl": "Alarmnummer",
+      "en": "Emergency number",
+      "category": "weather_visibility_and_safety"
+    },
+    {
+      "id": "verbanddoos",
+      "nl": "Verbanddoos",
+      "en": "First-aid kit",
+      "category": "weather_visibility_and_safety"
+    },
+    {
+      "id": "gevarendriehoek",
+      "nl": "Gevarendriehoek",
+      "en": "Warning triangle",
+      "category": "weather_visibility_and_safety"
+    },
+    {
+      "id": "veiligheidsvest",
+      "nl": "Veiligheidsvest",
+      "en": "High-visibility vest",
+      "category": "weather_visibility_and_safety"
+    },
+    {
+      "id": "dashboard",
+      "nl": "Dashboard",
+      "en": "Dashboard",
+      "category": "vehicle_dashboard_and_lights"
+    },
+    {
+      "id": "controlelampje",
+      "nl": "Controlelampje",
+      "en": "Indicator light / Warning lamp",
+      "category": "vehicle_dashboard_and_lights"
+    },
+    {
+      "id": "waarschuwingslampje",
+      "nl": "Waarschuwingslampje",
+      "en": "Warning light",
+      "category": "vehicle_dashboard_and_lights"
+    },
+    {
+      "id": "storingslampje",
+      "nl": "Storingslampje",
+      "en": "Malfunction warning light",
+      "category": "vehicle_dashboard_and_lights"
+    },
+    {
+      "id": "instrumentenpaneel",
+      "nl": "Instrumentenpaneel",
+      "en": "Instrument panel",
+      "category": "vehicle_dashboard_and_lights"
+    },
+    {
+      "id": "dimlicht",
+      "nl": "Dimlicht",
+      "en": "Dipped-beam headlights / Low beam",
+      "category": "vehicle_dashboard_and_lights"
+    },
+    {
+      "id": "groot-licht",
+      "nl": "Groot licht",
+      "en": "Main-beam headlights / High beam",
+      "category": "vehicle_dashboard_and_lights"
+    },
+    {
+      "id": "stadslicht",
+      "nl": "Stadslicht",
+      "en": "Position lights / Sidelights",
+      "category": "vehicle_dashboard_and_lights"
+    },
+    {
+      "id": "dagrijverlichting",
+      "nl": "Dagrijverlichting",
+      "en": "Daytime running lights",
+      "category": "vehicle_dashboard_and_lights"
+    },
+    {
+      "id": "mistlicht-voor",
+      "nl": "Mistlicht voor",
+      "en": "Front fog light",
+      "category": "vehicle_dashboard_and_lights"
+    },
+    {
+      "id": "mistachterlicht",
+      "nl": "Mistachterlicht",
+      "en": "Rear fog light",
+      "category": "vehicle_dashboard_and_lights"
+    },
+    {
+      "id": "achterlicht",
+      "nl": "Achterlicht",
+      "en": "Rear light",
+      "category": "vehicle_dashboard_and_lights"
+    },
+    {
+      "id": "remlicht",
+      "nl": "Remlicht",
+      "en": "Brake light",
+      "category": "vehicle_dashboard_and_lights"
+    },
+    {
+      "id": "knipperlicht",
+      "nl": "Knipperlicht",
+      "en": "Turn signal / Indicator",
+      "category": "vehicle_dashboard_and_lights"
+    },
+    {
+      "id": "alarmlichten",
+      "nl": "Alarmlichten",
+      "en": "Hazard warning lights",
+      "category": "vehicle_dashboard_and_lights"
+    },
+    {
+      "id": "achteruitrijlicht",
+      "nl": "Achteruitrijlicht",
+      "en": "Reversing light",
+      "category": "vehicle_dashboard_and_lights"
+    },
+    {
+      "id": "kentekenverlichting",
+      "nl": "Kentekenverlichting",
+      "en": "Number-plate light",
+      "category": "vehicle_dashboard_and_lights"
+    },
+    {
+      "id": "oliedruk",
+      "nl": "Oliedruk",
+      "en": "Oil pressure",
+      "category": "vehicle_dashboard_and_lights"
+    },
+    {
+      "id": "oliedruklampje",
+      "nl": "Oliedruklampje",
+      "en": "Oil-pressure warning light",
+      "category": "vehicle_dashboard_and_lights"
+    },
+    {
+      "id": "koelvloeistof",
+      "nl": "Koelvloeistof",
+      "en": "Coolant",
+      "category": "vehicle_dashboard_and_lights"
+    },
+    {
+      "id": "koelvloeistoftemperatuur",
+      "nl": "Koelvloeistoftemperatuur",
+      "en": "Coolant temperature",
+      "category": "vehicle_dashboard_and_lights"
+    },
+    {
+      "id": "koelvloeistoflampje",
+      "nl": "Koelvloeistoflampje",
+      "en": "Coolant warning light",
+      "category": "vehicle_dashboard_and_lights"
+    },
+    {
+      "id": "motorstoring",
+      "nl": "Motorstoring",
+      "en": "Engine malfunction",
+      "category": "vehicle_dashboard_and_lights"
+    },
+    {
+      "id": "motorstoringslampje",
+      "nl": "Motorstoringslampje",
+      "en": "Check-engine warning light",
+      "category": "vehicle_dashboard_and_lights"
+    },
+    {
+      "id": "acculampje",
+      "nl": "Acculampje",
+      "en": "Battery/charging-system warning light",
+      "category": "vehicle_dashboard_and_lights"
+    },
+    {
+      "id": "accu",
+      "nl": "Accu",
+      "en": "Battery",
+      "category": "vehicle_dashboard_and_lights"
+    },
+    {
+      "id": "laadstoring",
+      "nl": "Laadstoring",
+      "en": "Charging-system fault",
+      "category": "vehicle_dashboard_and_lights"
+    },
+    {
+      "id": "remvloeistof",
+      "nl": "Remvloeistof",
+      "en": "Brake fluid",
+      "category": "vehicle_dashboard_and_lights"
+    },
+    {
+      "id": "remsysteem",
+      "nl": "Remsysteem",
+      "en": "Braking system",
+      "category": "vehicle_dashboard_and_lights"
+    },
+    {
+      "id": "remwaarschuwingslampje",
+      "nl": "Remwaarschuwingslampje",
+      "en": "Brake warning light",
+      "category": "vehicle_dashboard_and_lights"
+    },
+    {
+      "id": "handrem",
+      "nl": "Handrem",
+      "en": "Parking brake / Handbrake",
+      "category": "vehicle_dashboard_and_lights"
+    },
+    {
+      "id": "parkeerrem",
+      "nl": "Parkeerrem",
+      "en": "Parking brake",
+      "category": "vehicle_dashboard_and_lights"
+    },
+    {
+      "id": "antiblokkeersysteem",
+      "nl": "Antiblokkeersysteem",
+      "en": "Anti-lock braking system (ABS)",
+      "category": "vehicle_dashboard_and_lights"
+    },
+    {
+      "id": "abs-lampje",
+      "nl": "ABS-lampje",
+      "en": "ABS warning light",
+      "category": "vehicle_dashboard_and_lights"
+    },
+    {
+      "id": "stabiliteitscontrole",
+      "nl": "Stabiliteitscontrole",
+      "en": "Electronic stability control",
+      "category": "vehicle_dashboard_and_lights"
+    },
+    {
+      "id": "esp-lampje",
+      "nl": "ESP-lampje",
+      "en": "Stability-control warning light",
+      "category": "vehicle_dashboard_and_lights"
+    },
+    {
+      "id": "bandenspanning",
+      "nl": "Bandenspanning",
+      "en": "Tyre pressure",
+      "category": "vehicle_dashboard_and_lights"
+    },
+    {
+      "id": "bandenspanningslampje",
+      "nl": "Bandenspanningslampje",
+      "en": "Tyre-pressure warning light",
+      "category": "vehicle_dashboard_and_lights"
+    },
+    {
+      "id": "airbaglampje",
+      "nl": "Airbaglampje",
+      "en": "Airbag warning light",
+      "category": "vehicle_dashboard_and_lights"
+    },
+    {
+      "id": "gordelwaarschuwing",
+      "nl": "Gordelwaarschuwing",
+      "en": "Seat-belt reminder",
+      "category": "vehicle_dashboard_and_lights"
+    },
+    {
+      "id": "brandstofmeter",
+      "nl": "Brandstofmeter",
+      "en": "Fuel gauge",
+      "category": "vehicle_dashboard_and_lights"
+    },
+    {
+      "id": "brandstofreserve",
+      "nl": "Brandstofreserve",
+      "en": "Low fuel / Fuel reserve",
+      "category": "vehicle_dashboard_and_lights"
+    },
+    {
+      "id": "toerenteller",
+      "nl": "Toerenteller",
+      "en": "Tachometer / Rev counter",
+      "category": "vehicle_dashboard_and_lights"
+    },
+    {
+      "id": "motortemperatuur",
+      "nl": "Motortemperatuur",
+      "en": "Engine temperature",
+      "category": "vehicle_dashboard_and_lights"
+    },
+    {
+      "id": "ruitenwisser",
+      "nl": "Ruitenwisser",
+      "en": "Windscreen wiper",
+      "category": "vehicle_dashboard_and_lights"
+    },
+    {
+      "id": "ruitensproeier",
+      "nl": "Ruitensproeier",
+      "en": "Windscreen washer",
+      "category": "vehicle_dashboard_and_lights"
+    },
+    {
+      "id": "ruitensproeiervloeistof",
+      "nl": "Ruitensproeiervloeistof",
+      "en": "Windscreen washer fluid",
+      "category": "vehicle_dashboard_and_lights"
+    },
+    {
+      "id": "achterruitverwarming",
+      "nl": "Achterruitverwarming",
+      "en": "Rear-window defogger / Demister",
+      "category": "vehicle_dashboard_and_lights"
+    },
+    {
+      "id": "voorruitverwarming",
+      "nl": "Voorruitverwarming",
+      "en": "Heated windscreen / Front defroster",
+      "category": "vehicle_dashboard_and_lights"
+    },
+    {
+      "id": "cruisecontrol",
+      "nl": "Cruisecontrol",
+      "en": "Cruise control",
+      "category": "vehicle_dashboard_and_lights"
+    },
+    {
+      "id": "snelheidsbegrenzer",
+      "nl": "Snelheidsbegrenzer",
+      "en": "Speed limiter",
+      "category": "vehicle_dashboard_and_lights"
+    },
+    {
+      "id": "rijstrookassistent",
+      "nl": "Rijstrookassistent",
+      "en": "Lane-keeping assist",
+      "category": "vehicle_dashboard_and_lights"
+    },
+    {
+      "id": "dodehoekassistent",
+      "nl": "Dodehoekassistent",
+      "en": "Blind-spot assist",
+      "category": "vehicle_dashboard_and_lights"
+    },
+    {
+      "id": "noodremsysteem",
+      "nl": "Noodremsysteem",
+      "en": "Emergency braking system",
+      "category": "vehicle_dashboard_and_lights"
+    },
+    {
+      "id": "start-stopsysteem",
+      "nl": "Start-stopsysteem",
+      "en": "Start-stop system",
+      "category": "vehicle_dashboard_and_lights"
+    },
+    {
+      "id": "elektrisch-rijden",
+      "nl": "Elektrisch rijden",
+      "en": "Electric driving",
+      "category": "vehicle_dashboard_and_lights"
+    },
+    {
+      "id": "verkeersregel",
+      "nl": "Verkeersregel",
+      "en": "Traffic rule",
+      "category": "rules_and_exam"
+    },
+    {
+      "id": "verkeersregels",
+      "nl": "Verkeersregels",
+      "en": "Traffic rules",
+      "category": "rules_and_exam"
+    },
+    {
+      "id": "verkeersinzicht",
+      "nl": "Verkeersinzicht",
+      "en": "Traffic awareness / Traffic judgement",
+      "category": "rules_and_exam"
+    },
+    {
+      "id": "verkeerssituatie",
+      "nl": "Verkeerssituatie",
+      "en": "Traffic situation",
+      "category": "rules_and_exam"
+    },
+    {
+      "id": "wegverkeerswet",
+      "nl": "Wegverkeerswet",
+      "en": "Road Traffic Act",
+      "category": "rules_and_exam"
+    },
+    {
+      "id": "rvv-1990",
+      "nl": "RVV 1990",
+      "en": "Dutch Traffic Rules and Signs Regulations 1990",
+      "category": "rules_and_exam",
+      "noteEn": "Reglement verkeersregels en verkeerstekens 1990."
+    },
+    {
+      "id": "rijbewijs",
+      "nl": "Rijbewijs",
+      "en": "Driving licence",
+      "category": "rules_and_exam"
+    },
+    {
+      "id": "rijbewijscategorie",
+      "nl": "Rijbewijscategorie",
+      "en": "Driving licence category",
+      "category": "rules_and_exam"
+    },
+    {
+      "id": "categorie-b",
+      "nl": "Categorie B",
+      "en": "Category B / Passenger cars",
+      "category": "rules_and_exam",
+      "noteEn": "The Dutch driving licence category commonly used for passenger cars."
+    },
+    {
+      "id": "theorie-examen",
+      "nl": "Theorie-examen",
+      "en": "Theory exam",
+      "category": "rules_and_exam"
+    },
+    {
+      "id": "praktijkexamen",
+      "nl": "Praktijkexamen",
+      "en": "Practical driving test",
+      "category": "rules_and_exam"
+    },
+    {
+      "id": "proefexamen",
+      "nl": "Proefexamen",
+      "en": "Mock exam",
+      "category": "rules_and_exam"
+    },
+    {
+      "id": "oefenexamen",
+      "nl": "Oefenexamen",
+      "en": "Practice exam",
+      "category": "rules_and_exam"
+    },
+    {
+      "id": "theoriecertificaat",
+      "nl": "Theoriecertificaat",
+      "en": "Theory test certificate",
+      "category": "rules_and_exam"
+    },
+    {
+      "id": "examenkandidaat",
+      "nl": "Examenkandidaat",
+      "en": "Exam candidate",
+      "category": "rules_and_exam"
+    },
+    {
+      "id": "rijinstructeur",
+      "nl": "Rijinstructeur",
+      "en": "Driving instructor",
+      "category": "rules_and_exam"
+    },
+    {
+      "id": "rijles",
+      "nl": "Rijles",
+      "en": "Driving lesson",
+      "category": "rules_and_exam"
+    },
+    {
+      "id": "rijschool",
+      "nl": "Rijschool",
+      "en": "Driving school",
+      "category": "rules_and_exam"
+    },
+    {
+      "id": "geslaagd",
+      "nl": "Geslaagd",
+      "en": "Passed / Successful",
+      "category": "rules_and_exam"
+    },
+    {
+      "id": "gezakt",
+      "nl": "Gezakt",
+      "en": "Failed (an exam)",
+      "category": "rules_and_exam",
+      "noteEn": "Informal term for not passing an exam."
+    },
+    {
+      "id": "slaaggrens",
+      "nl": "Slaaggrens",
+      "en": "Passing threshold",
+      "category": "rules_and_exam"
+    },
+    {
+      "id": "voldoende",
+      "nl": "Voldoende",
+      "en": "Sufficient / Pass",
+      "category": "rules_and_exam",
+      "noteEn": "Depends on assessment context."
+    },
+    {
+      "id": "onvoldoende",
+      "nl": "Onvoldoende",
+      "en": "Insufficient / Fail",
+      "category": "rules_and_exam",
+      "noteEn": "Depends on assessment context."
+    },
+    {
+      "id": "fout-antwoord",
+      "nl": "Fout antwoord",
+      "en": "Incorrect answer",
+      "category": "rules_and_exam"
+    },
+    {
+      "id": "juist-antwoord",
+      "nl": "Juist antwoord",
+      "en": "Correct answer",
+      "category": "rules_and_exam"
+    },
+    {
+      "id": "antwoordmogelijkheden",
+      "nl": "Antwoordmogelijkheden",
+      "en": "Answer options",
+      "category": "rules_and_exam"
+    },
+    {
+      "id": "meerkeuzevraag",
+      "nl": "Meerkeuzevraag",
+      "en": "Multiple-choice question",
+      "category": "rules_and_exam"
+    },
+    {
+      "id": "toets",
+      "nl": "Toets",
+      "en": "Test / Assessment",
+      "category": "rules_and_exam"
+    },
+    {
+      "id": "toetsvraag",
+      "nl": "Toetsvraag",
+      "en": "Test question",
+      "category": "rules_and_exam"
+    },
+    {
+      "id": "les",
+      "nl": "Les",
+      "en": "Lesson",
+      "category": "rules_and_exam"
+    },
+    {
+      "id": "leerstof",
+      "nl": "Leerstof",
+      "en": "Study material / Curriculum content",
+      "category": "rules_and_exam"
+    },
+    {
+      "id": "oefenvraag",
+      "nl": "Oefenvraag",
+      "en": "Practice question",
+      "category": "rules_and_exam"
+    },
+    {
+      "id": "examenonderdeel",
+      "nl": "Examenonderdeel",
+      "en": "Exam component",
+      "category": "rules_and_exam"
+    },
+    {
+      "id": "theorieboek",
+      "nl": "Theorieboek",
+      "en": "Theory textbook",
+      "category": "rules_and_exam"
+    },
+    {
+      "id": "verkeersbord-herkennen",
+      "nl": "Verkeersbord herkennen",
+      "en": "Recognise a traffic sign",
+      "category": "rules_and_exam"
+    },
+    {
+      "id": "rijvaardigheid",
+      "nl": "Rijvaardigheid",
+      "en": "Driving skill",
+      "category": "rules_and_exam"
+    },
+    {
+      "id": "rijgeschiktheid",
+      "nl": "Rijgeschiktheid",
+      "en": "Fitness to drive",
+      "category": "rules_and_exam"
+    },
+    {
+      "id": "beginnend-bestuurder",
+      "nl": "Beginnend bestuurder",
+      "en": "Novice driver",
+      "category": "rules_and_exam"
+    },
+    {
+      "id": "gevorderd-bestuurder",
+      "nl": "Gevorderd bestuurder",
+      "en": "Experienced driver",
+      "category": "rules_and_exam"
+    },
+    {
+      "id": "boete",
+      "nl": "Boete",
+      "en": "Fine",
+      "category": "rules_and_exam"
+    },
+    {
+      "id": "overtreding",
+      "nl": "Overtreding",
+      "en": "Violation / Offence",
+      "category": "rules_and_exam"
+    },
+    {
+      "id": "verkeersovertreding",
+      "nl": "Verkeersovertreding",
+      "en": "Traffic violation",
+      "category": "rules_and_exam"
+    },
+    {
+      "id": "ontheffing",
+      "nl": "Ontheffing",
+      "en": "Exemption",
+      "category": "rules_and_exam",
+      "noteEn": "Formal permission to depart from a restriction in specified circumstances."
+    },
+    {
+      "id": "vrijstelling",
+      "nl": "Vrijstelling",
+      "en": "Exemption",
+      "category": "rules_and_exam"
+    },
+    {
+      "id": "verzekering",
+      "nl": "Verzekering",
+      "en": "Insurance",
+      "category": "rules_and_exam"
+    },
+    {
+      "id": "aansprakelijkheid",
+      "nl": "Aansprakelijkheid",
+      "en": "Liability",
+      "category": "rules_and_exam"
+    },
+    {
+      "id": "wa-verzekering",
+      "nl": "WA-verzekering",
+      "en": "Third-party liability insurance",
+      "category": "rules_and_exam"
+    },
+    {
+      "id": "apk",
+      "nl": "APK",
+      "en": "Periodic vehicle inspection",
+      "category": "rules_and_exam",
+      "noteEn": "Dutch general periodic roadworthiness inspection."
+    },
+    {
+      "id": "kenteken",
+      "nl": "Kenteken",
+      "en": "Registration number / Licence plate number",
+      "category": "rules_and_exam"
+    },
+    {
+      "id": "kentekenbewijs",
+      "nl": "Kentekenbewijs",
+      "en": "Vehicle registration document",
+      "category": "rules_and_exam"
+    },
+    {
+      "id": "geldig",
+      "nl": "Geldig",
+      "en": "Valid",
+      "category": "rules_and_exam"
+    },
+    {
+      "id": "ongeldig",
+      "nl": "Ongeldig",
+      "en": "Invalid",
+      "category": "rules_and_exam"
+    },
+    {
+      "id": "verplicht",
+      "nl": "Verplicht",
+      "en": "Mandatory / Required",
+      "category": "rules_and_exam"
+    },
+    {
+      "id": "vrijwillig",
+      "nl": "Vrijwillig",
+      "en": "Voluntary",
+      "category": "rules_and_exam"
+    },
+    {
+      "id": "links",
+      "nl": "Links",
+      "en": "Left",
+      "category": "directions_and_navigation"
+    },
+    {
+      "id": "rechts",
+      "nl": "Rechts",
+      "en": "Right",
+      "category": "directions_and_navigation"
+    },
+    {
+      "id": "vooruit",
+      "nl": "Vooruit",
+      "en": "Forward / Ahead",
+      "category": "directions_and_navigation"
+    },
+    {
+      "id": "achteruit",
+      "nl": "Achteruit",
+      "en": "Backward / Reverse",
+      "category": "directions_and_navigation"
+    },
+    {
+      "id": "afslag",
+      "nl": "Afslag",
+      "en": "Exit / Turnoff",
+      "category": "directions_and_navigation"
+    },
+    {
+      "id": "afrit",
+      "nl": "Afrit",
+      "en": "Motorway exit ramp",
+      "category": "directions_and_navigation"
+    },
+    {
+      "id": "oprit",
+      "nl": "Oprit",
+      "en": "Motorway entry ramp / Driveway",
+      "category": "directions_and_navigation",
+      "noteEn": "Meaning depends on context."
+    },
+    {
+      "id": "omkeren",
+      "nl": "Omkeren",
+      "en": "Turn around",
+      "category": "directions_and_navigation"
+    },
+    {
+      "id": "terugkeren",
+      "nl": "Terugkeren",
+      "en": "Return",
+      "category": "directions_and_navigation"
+    },
+    {
+      "id": "naar-links",
+      "nl": "Naar links",
+      "en": "To the left",
+      "category": "directions_and_navigation"
+    },
+    {
+      "id": "naar-rechts",
+      "nl": "Naar rechts",
+      "en": "To the right",
+      "category": "directions_and_navigation"
+    },
+    {
+      "id": "linksaf-slaan",
+      "nl": "Linksaf slaan",
+      "en": "Turn left",
+      "category": "directions_and_navigation"
+    },
+    {
+      "id": "rechtsaf-slaan",
+      "nl": "Rechtsaf slaan",
+      "en": "Turn right",
+      "category": "directions_and_navigation"
+    },
+    {
+      "id": "rechtdoor-rijden",
+      "nl": "Rechtdoor rijden",
+      "en": "Drive straight ahead",
+      "category": "directions_and_navigation"
+    },
+    {
+      "id": "op-de-kruising",
+      "nl": "Op de kruising",
+      "en": "At the junction",
+      "category": "directions_and_navigation"
+    },
+    {
+      "id": "na-de-brug",
+      "nl": "Na de brug",
+      "en": "After the bridge",
+      "category": "directions_and_navigation"
+    },
+    {
+      "id": "voor-de-brug",
+      "nl": "Voor de brug",
+      "en": "Before the bridge",
+      "category": "directions_and_navigation"
+    },
+    {
+      "id": "bij-de-verkeerslichten",
+      "nl": "Bij de verkeerslichten",
+      "en": "At the traffic lights",
+      "category": "directions_and_navigation"
+    },
+    {
+      "id": "afstand-tot",
+      "nl": "Afstand tot",
+      "en": "Distance to",
+      "category": "directions_and_navigation"
+    },
+    {
+      "id": "volgende-afrit",
+      "nl": "Volgende afrit",
+      "en": "Next exit",
+      "category": "directions_and_navigation"
+    },
+    {
+      "id": "richting",
+      "nl": "Richting",
+      "en": "Direction / Towards",
+      "category": "directions_and_navigation"
+    },
+    {
+      "id": "bestemming",
+      "nl": "Bestemming",
+      "en": "Destination",
+      "category": "directions_and_navigation"
+    },
+    {
+      "id": "wegwijzer",
+      "nl": "Wegwijzer",
+      "en": "Direction sign / Signpost",
+      "category": "directions_and_navigation"
+    },
+    {
+      "id": "bewegwijzering",
+      "nl": "Bewegwijzering",
+      "en": "Directional signs / Wayfinding",
+      "category": "directions_and_navigation"
+    },
+    {
+      "id": "plaatsnaam",
+      "nl": "Plaatsnaam",
+      "en": "Place name",
+      "category": "directions_and_navigation"
+    },
+    {
+      "id": "aansluiting",
+      "nl": "Aansluiting",
+      "en": "Road interchange / Connection",
+      "category": "directions_and_navigation"
+    },
+    {
+      "id": "knooppunt",
+      "nl": "Knooppunt",
+      "en": "Motorway interchange / Junction",
+      "category": "directions_and_navigation"
+    },
+    {
+      "id": "ringweg",
+      "nl": "Ringweg",
+      "en": "Ring road",
+      "category": "directions_and_navigation"
+    },
+    {
+      "id": "omleidingspijl",
+      "nl": "Omleidingspijl",
+      "en": "Diversion arrow",
+      "category": "directions_and_navigation"
+    },
+    {
+      "id": "verkeersdrukte",
+      "nl": "Verkeersdrukte",
+      "en": "Traffic congestion / Traffic volume",
+      "category": "traffic_information_and_transport"
+    },
+    {
+      "id": "file",
+      "nl": "File",
+      "en": "Traffic jam",
+      "category": "traffic_information_and_transport"
+    },
+    {
+      "id": "filevorming",
+      "nl": "Filevorming",
+      "en": "Traffic queues forming",
+      "category": "traffic_information_and_transport"
+    },
+    {
+      "id": "stilstaand-verkeer",
+      "nl": "Stilstaand verkeer",
+      "en": "Stationary traffic",
+      "category": "traffic_information_and_transport"
+    },
+    {
+      "id": "langzaam-rijdend-verkeer",
+      "nl": "Langzaam rijdend verkeer",
+      "en": "Slow-moving traffic",
+      "category": "traffic_information_and_transport"
+    },
+    {
+      "id": "vertraging",
+      "nl": "Vertraging",
+      "en": "Delay",
+      "category": "traffic_information_and_transport"
+    },
+    {
+      "id": "verkeershinder",
+      "nl": "Verkeershinder",
+      "en": "Traffic disruption",
+      "category": "traffic_information_and_transport"
+    },
+    {
+      "id": "ongeval",
+      "nl": "Ongeval",
+      "en": "Accident",
+      "category": "traffic_information_and_transport"
+    },
+    {
+      "id": "werkzaamheden",
+      "nl": "Werkzaamheden",
+      "en": "Roadworks / Work",
+      "category": "traffic_information_and_transport"
+    },
+    {
+      "id": "afgesloten-rijstrook",
+      "nl": "Afgesloten rijstrook",
+      "en": "Closed lane",
+      "category": "traffic_information_and_transport"
+    },
+    {
+      "id": "open-rijstrook",
+      "nl": "Open rijstrook",
+      "en": "Open lane",
+      "category": "traffic_information_and_transport"
+    },
+    {
+      "id": "spits",
+      "nl": "Spits",
+      "en": "Rush hour",
+      "category": "traffic_information_and_transport"
+    },
+    {
+      "id": "spitsuur",
+      "nl": "Spitsuur",
+      "en": "Peak hour",
+      "category": "traffic_information_and_transport"
+    },
+    {
+      "id": "spitsstrook",
+      "nl": "Spitsstrook",
+      "en": "Peak-hour traffic lane",
+      "category": "traffic_information_and_transport"
+    },
+    {
+      "id": "bushalte",
+      "nl": "Bushalte",
+      "en": "Bus stop",
+      "category": "traffic_information_and_transport"
+    },
+    {
+      "id": "tramhalte",
+      "nl": "Tramhalte",
+      "en": "Tram stop",
+      "category": "traffic_information_and_transport"
+    },
+    {
+      "id": "halte",
+      "nl": "Halte",
+      "en": "Stop (public transport)",
+      "category": "traffic_information_and_transport"
+    },
+    {
+      "id": "openbaar-vervoer",
+      "nl": "Openbaar vervoer",
+      "en": "Public transport",
+      "category": "traffic_information_and_transport"
+    },
+    {
+      "id": "parkeer-en-reis",
+      "nl": "Parkeer-en-reis",
+      "en": "Park and ride",
+      "category": "traffic_information_and_transport"
+    },
+    {
+      "id": "parkeren-en-reizen",
+      "nl": "Parkeren en reizen",
+      "en": "Park and ride",
+      "category": "traffic_information_and_transport"
+    },
+    {
+      "id": "p-r",
+      "nl": "P+R",
+      "en": "Park and ride",
+      "category": "traffic_information_and_transport"
+    },
+    {
+      "id": "pendelbus",
+      "nl": "Pendelbus",
+      "en": "Shuttle bus",
+      "category": "traffic_information_and_transport"
+    },
+    {
+      "id": "spoor",
+      "nl": "Spoor",
+      "en": "Rail / Track",
+      "category": "traffic_information_and_transport",
+      "noteEn": "May refer to railway tracks in road context."
+    }
+  ]
+}

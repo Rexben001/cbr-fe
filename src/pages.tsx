@@ -135,6 +135,7 @@ export function TopicPage() {
 
 export function LessonPage() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const { lessonId = '' } = useParams();
   const notifications = useNotifications();
   const queryClient = useQueryClient();
@@ -225,7 +226,17 @@ export function LessonPage() {
       ),
   });
   if (isPending) return <Loading />;
-  if (error || !lesson) return <ErrorState message={t('lesson.loadError')} />;
+  if (error || !lesson)
+    return (
+      <LessonLoadError
+        isPrerequisiteLocked={
+          error instanceof APIError &&
+          error.message.toLowerCase() === 'complete prerequisite lessons first'
+        }
+        onBack={() => navigate(-1)}
+        continueLessonId={learningPath.data?.find((item) => item.unlocked && !item.completed)?.id}
+      />
+    );
   const previousLesson =
     lessonIndex > 0 ? topicLessons.data?.[lessonIndex - 1] : undefined;
   const nextLesson =
@@ -464,6 +475,51 @@ export function LessonPage() {
         )}
       </div>
     </>
+  );
+}
+
+function LessonLoadError({
+  isPrerequisiteLocked,
+  onBack,
+  continueLessonId,
+}: {
+  isPrerequisiteLocked: boolean;
+  onBack: () => void;
+  continueLessonId?: string;
+}) {
+  const { t } = useTranslation();
+
+  return (
+    <section
+      role="alert"
+      className="mx-auto max-w-xl rounded-3xl border border-red-200 bg-white p-6 text-center shadow-sm sm:p-10"
+    >
+      <XCircle
+        className="mx-auto text-coral"
+        size={48}
+        aria-hidden="true"
+      />
+      <h1 className="mt-4 text-2xl font-bold text-slate-900">
+        {t('lesson.loadError')}
+      </h1>
+      <p className="mt-3 text-slate-600">
+        {isPrerequisiteLocked
+          ? t('lesson.prerequisiteError')
+          : t('lesson.loadErrorHelp')}
+      </p>
+      <button
+        type="button"
+        onClick={onBack}
+        className="mt-6 inline-flex items-center gap-2 rounded-xl bg-ocean px-5 py-3 font-bold text-white hover:bg-ocean/90"
+      >
+        {t('common.back')}
+      </button>
+      {continueLessonId && (
+        <Link to={`/lessons/${continueLessonId}`} className="ml-3 mt-6 inline-flex rounded-xl border border-ocean px-5 py-3 font-bold text-ocean hover:bg-sky">
+          {t('lesson.continue')}
+        </Link>
+      )}
+    </section>
   );
 }
 

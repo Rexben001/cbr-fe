@@ -1,5 +1,9 @@
-import { Route, Routes } from 'react-router-dom';
-import { Shell } from './components';
+import { useQuery } from '@tanstack/react-query';
+import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
+import { ErrorState, Loading, Shell } from './components';
+import { authAPI } from './api/auth';
+import { APIError } from './api/client';
+import { useTranslation } from './i18n';
 import {
   Dashboard,
   LessonPage,
@@ -48,10 +52,28 @@ import { AdminTopicOverviewPage } from './admin-topic-overview';
 import { VocabularyPage } from './vocabulary';
 import { AdminQuestionBankPage } from './admin-question-bank';
 
+export function RequireLogin() {
+  const { t } = useTranslation();
+  const location = useLocation();
+  const user = useQuery({ queryKey: ['me'], queryFn: authAPI.me, retry: false, staleTime: 60_000 });
+  if (user.isPending) return <Loading />;
+  if (user.error instanceof APIError && user.error.status === 401)
+    return <Navigate to="/login" replace state={{ from: location.pathname + location.search + location.hash }} />;
+  if (user.isError || !user.data)
+    return <ErrorState message={t('auth.sessionError')} />;
+  return <Outlet />;
+}
+
 export default function App() {
   return (
     <Shell>
       <Routes>
+        <Route path="/register" element={<RegisterPage />} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
+        <Route path="/verify-email" element={<VerifyEmailPage />} />
+        <Route element={<RequireLogin />}>
         <Route
           path="/"
           element={
@@ -60,11 +82,6 @@ export default function App() {
             </FeatureRoute>
           }
         />
-        <Route path="/register" element={<RegisterPage />} />
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-        <Route path="/reset-password" element={<ResetPasswordPage />} />
-        <Route path="/verify-email" element={<VerifyEmailPage />} />
         <Route
           path="/dashboard"
           element={
@@ -288,6 +305,7 @@ export default function App() {
         <Route path="/quizzes/:quizId" element={<QuizPage />} />
         <Route path="/quizzes/:quizId/results" element={<ResultsPage />} />
         <Route path="*" element={<Dashboard />} />
+        </Route>
       </Routes>
     </Shell>
   );

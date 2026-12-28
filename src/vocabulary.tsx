@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import vocabularySource from '../../rijfiks-dutch-traffic-vocabulary.json';
+import vocabularySource from './data/vocabulary.json';
 import { authAPI } from './api/auth';
 import {
   flashcardsAPI,

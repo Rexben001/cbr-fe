@@ -90,6 +90,7 @@ const messages: Record<Locale, Record<string, string>> = {
     'auth.featureRules': 'Clear rule explanations',
     'auth.featureXP': 'XP, streaks and practice exams',
     'auth.error': 'Something went wrong.',
+    'auth.sessionError': 'Your session could not be checked. Please refresh and try again.',
     'settings.eyebrow': 'ACCOUNT & LEARNING',
     'settings.title': 'Settings',
     'settings.profile': 'Profile',
@@ -163,6 +164,11 @@ const messages: Record<Locale, Record<string, string>> = {
     'lesson.label': 'LESSON',
     'lesson.completed': 'Lesson completed',
     'lesson.loadError': 'This lesson could not be loaded.',
+    'lesson.continue': 'Continue learning',
+    'lesson.prerequisiteError':
+      'Complete the required lessons first, then come back to this lesson.',
+    'lesson.loadErrorHelp':
+      'Something went wrong while opening this lesson. Please try again.',
     'lesson.practiceEyebrow': 'PUT IT INTO PRACTICE',
     'lesson.practiceTitle': 'Lesson practice questions',
     'lesson.practiceLoading': 'Loading practice questions…',
@@ -516,6 +522,7 @@ const messages: Record<Locale, Record<string, string>> = {
     'auth.featureRules': 'Duidelijke uitleg van verkeersregels',
     'auth.featureXP': 'XP, reeksen en oefenexamens',
     'auth.error': 'Er is iets misgegaan.',
+    'auth.sessionError': 'Je sessie kon niet worden gecontroleerd. Vernieuw de pagina en probeer het opnieuw.',
     'settings.eyebrow': 'ACCOUNT EN LEREN',
     'settings.title': 'Instellingen',
     'settings.profile': 'Profiel',
@@ -592,6 +599,11 @@ const messages: Record<Locale, Record<string, string>> = {
     'lesson.label': 'LES',
     'lesson.completed': 'Les voltooid',
     'lesson.loadError': 'Deze les kon niet worden geladen.',
+    'lesson.continue': 'Verder leren',
+    'lesson.prerequisiteError':
+      'Voltooi eerst de verplichte lessen en kom daarna terug naar deze les.',
+    'lesson.loadErrorHelp':
+      'Er ging iets mis bij het openen van deze les. Probeer het opnieuw.',
     'lesson.practiceEyebrow': 'BRENG HET IN DE PRAKTIJK',
     'lesson.practiceTitle': 'Oefenvragen bij deze les',
     'lesson.practiceLoading': 'Oefenvragen laden…',

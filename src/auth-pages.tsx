@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, type ReactNode, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { authAPI } from './api/auth';
 import { APIError } from './api/client';
 import { LearnerDashboard } from './learner-dashboard';
@@ -11,6 +11,7 @@ import { useTranslation } from './i18n';
 function AuthForm({ register }: { register: boolean }) {
   const { locale, setLocale, t } = useTranslation();
   const navigate = useNavigate();
+  const location = useLocation();
   const client = useQueryClient();
   const flags = useFeatureFlags();
   const [email, setEmail] = useState('');
@@ -25,6 +26,11 @@ function AuthForm({ register }: { register: boolean }) {
         : authAPI.login(email, password),
     onSuccess: (user) => {
       client.setQueryData(['me'], user);
+      const from = (location.state as { from?: unknown } | null)?.from;
+      if (typeof from === 'string' && from.startsWith('/') && !from.startsWith('//')) {
+        navigate(from, { replace: true });
+        return;
+      }
       if (user.role === 'admin') {
         navigate('/admin');
         return;
