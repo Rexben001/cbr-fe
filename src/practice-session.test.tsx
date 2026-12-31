@@ -51,7 +51,7 @@ function renderSession(
 
 async function answerCurrent(optionName: string) {
   fireEvent.click(
-    screen.getByRole('button', { name: new RegExp(optionName, 'i') }),
+    screen.getByRole('radio', { name: new RegExp(optionName, 'i') }),
   );
   fireEvent.click(screen.getByRole('button', { name: /check answer/i }));
   await screen.findByText(/correct — \+10 xp/i);
@@ -150,7 +150,7 @@ describe('PracticeSession', () => {
     });
     await answerCurrent('First answer');
     fireEvent.click(screen.getByRole('button', { name: /next question/i }));
-    fireEvent.click(screen.getByRole('button', { name: /third answer/i }));
+    fireEvent.click(screen.getByRole('radio', { name: /third answer/i }));
     fireEvent.click(screen.getByRole('button', { name: /check answer/i }));
     await screen.findByText(/not quite/i);
     fireEvent.click(screen.getByRole('button', { name: /finish practice/i }));

@@ -40,7 +40,7 @@ describe('QuestionInput', () => {
       type: 'single_choice',
       options: [{ id: 'a', text: 'Answer A' }],
     });
-    fireEvent.click(screen.getByRole('button', { name: /answer a/i }));
+    fireEvent.click(screen.getByRole('radio', { name: /answer a/i }));
     expect(single.onChange).toHaveBeenLastCalledWith({ answerIds: ['a'] });
     single.unmount();
 
@@ -53,7 +53,7 @@ describe('QuestionInput', () => {
       undefined,
       { answerIds: ['a'] },
     );
-    fireEvent.click(screen.getByRole('button', { name: /answer b/i }));
+    fireEvent.click(screen.getByRole('checkbox', { name: /answer b/i }));
     expect(multiple.onChange).toHaveBeenLastCalledWith({
       answerIds: ['a', 'b'],
     });
@@ -67,7 +67,7 @@ describe('QuestionInput', () => {
         { id: 'no', text: 'No' },
       ],
     });
-    fireEvent.click(screen.getByRole('button', { name: /yes/i }));
+    fireEvent.click(screen.getByRole('radio', { name: /yes/i }));
     expect(boolean.onChange).toHaveBeenLastCalledWith({ answerIds: ['yes'] });
   });
 
@@ -81,6 +81,109 @@ describe('QuestionInput', () => {
     fireEvent.click(screen.getByRole('button', { name: '5' }));
     expect(view.onChange).toHaveBeenLastCalledWith({ numericValue: 5 });
     expect(screen.getByText('km/h')).toBeInTheDocument();
+  });
+
+  it('accepts comma decimals and preserves intermediate decimal input', () => {
+    const view = renderInput({
+      id: 'numeric-decimal',
+      type: 'numeric_input',
+      options: [],
+    });
+    const input = screen.getByRole('textbox', { name: /numeric answer/i });
+    fireEvent.change(input, { target: { value: '12,' } });
+    expect(input).toHaveValue('12,');
+    fireEvent.change(input, { target: { value: '12,5' } });
+    expect(view.onChange).toHaveBeenLastCalledWith({ numericValue: 12.5 });
+    fireEvent.change(input, { target: { value: '-' } });
+    expect(view.onChange).toHaveBeenLastCalledWith({});
+  });
+
+  it('lets learners place markers in text-only ordering questions', () => {
+    const view = renderInput({
+      id: 'text-order',
+      type: 'drag_order',
+      options: [],
+      interaction: {
+        textOnly: true,
+        markers: [
+          { id: 'first', label: '1' },
+          { id: 'second', label: '2' },
+        ],
+        zones: [
+          {
+            id: 'a',
+            label: 'Cyclist',
+            shape: 'rectangle',
+            x: 0,
+            y: 0,
+            width: 0.3,
+            height: 0.3,
+          },
+          {
+            id: 'b',
+            label: 'Car',
+            shape: 'rectangle',
+            x: 0.5,
+            y: 0,
+            width: 0.3,
+            height: 0.3,
+          },
+        ],
+      },
+    });
+    fireEvent.click(screen.getByRole('button', { name: '1' }));
+    fireEvent.click(screen.getByRole('button', { name: /Cyclist/ }));
+    expect(view.onChange).toHaveBeenLastCalledWith({
+      placements: [{ markerId: 'first', zoneId: 'a' }],
+    });
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('disables extra selections when a limit is reached', () => {
+    renderInput(
+      {
+        id: 'limited',
+        type: 'multiple_choice',
+        options: [
+          { id: 'a', text: 'First' },
+          { id: 'b', text: 'Second' },
+        ],
+        interaction: { maxSelections: 1 },
+      },
+      undefined,
+      { answerIds: ['a'] },
+    );
+    expect(screen.getByRole('checkbox', { name: /second/i })).toBeDisabled();
+    expect(screen.getByText('Maximum selections: 1.')).toBeInTheDocument();
+  });
+
+  it('renders image choices from explicit media references', async () => {
+    vi.spyOn(learningAPI, 'mediaAccess').mockResolvedValueOnce({
+      media: {
+        id: 'sign',
+        kind: 'image',
+        url: '/sign.svg',
+        altText: 'Sign',
+        caption: '',
+        transcript: '',
+        sourceReference: '',
+      },
+      expiresAt: '2099-01-01',
+    });
+    renderInput({
+      id: 'image-choice',
+      type: 'single_choice',
+      options: [{ id: 'a', text: 'Stop sign' }],
+      interaction: { optionMedia: { a: 'sign' } },
+    });
+    await waitFor(() =>
+      expect(
+        screen
+          .getByRole('radio', { name: /stop sign/i })
+          .closest('label')
+          ?.querySelector('img'),
+      ).toHaveAttribute('src', '/sign.svg'),
+    );
   });
 
   it('stores hotspot clicks as normalized coordinates', async () => {

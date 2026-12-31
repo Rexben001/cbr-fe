@@ -24,10 +24,14 @@ export interface EmbeddedLessonQuiz {
   questions: Array<{
     id: string;
     text: string;
+    textEn?: string;
     type: QuestionType | 'single_select' | 'multi_select';
     options: AnswerOption[];
     explanation: string;
+    explanationEn?: string;
     mediaId?: string;
+    mediaAltNl?: string;
+    mediaAltEn?: string;
     interaction?: QuestionInteraction;
   }>;
 }
@@ -39,7 +43,11 @@ export interface EmbeddedLessonQuizResult {
     questionId: string;
     correct: boolean;
     explanation: string;
+    explanationEn?: string;
     correctAnswerIds: string[];
+    mediaId?: string;
+    mediaAltNl?: string;
+    mediaAltEn?: string;
     correctAnswer?: CorrectQuestionAnswer;
   }>;
 }
@@ -56,6 +64,7 @@ export interface LessonDocument {
 export interface AnswerOption {
   id: string;
   text: string;
+  textEn?: string;
 }
 export type QuestionType =
   | 'single_choice'
@@ -82,10 +91,43 @@ export interface InteractiveRegion {
 }
 export interface QuestionInteraction {
   unit?: string;
+  maxSelections?: number;
+  textOnly?: boolean;
+  optionMedia?: Record<string, string>;
   regions?: InteractiveRegion[];
   zones?: InteractiveRegion[];
   markers?: Array<{ id: string; label: string }>;
 }
+
+// The API accepts legacy questions with no type; renderer inputs are
+// normalized into this discriminated union before use. Media is independent
+// of the answer interaction, so an image or video can accompany any format.
+export type QuestionDefinition =
+  | {
+      type: 'single_choice' | 'boolean';
+      options: AnswerOption[];
+      interaction: QuestionInteraction;
+    }
+  | {
+      type: 'multiple_choice';
+      options: AnswerOption[];
+      interaction: QuestionInteraction & { maxSelections?: number };
+    }
+  | {
+      type: 'numeric_input';
+      options: AnswerOption[];
+      interaction: QuestionInteraction & { unit?: string };
+    }
+  | {
+      type: 'hotspot';
+      options: AnswerOption[];
+      interaction: QuestionInteraction;
+    }
+  | {
+      type: 'drag_single' | 'drag_order';
+      options: AnswerOption[];
+      interaction: QuestionInteraction & { textOnly?: boolean };
+    };
 export interface QuestionAnswer {
   answerIds?: string[];
   numericValue?: number;
@@ -95,12 +137,16 @@ export interface QuestionAnswer {
 }
 export interface CorrectQuestionAnswer extends QuestionAnswer {
   tolerance?: number;
+  minimum?: number;
+  maximum?: number;
   regionId?: string;
+  region?: InteractiveRegion;
 }
 export interface QuestionView {
   id: string;
   topic: string;
   text: string;
+  textEn?: string;
   options: AnswerOption[];
   difficulty: Difficulty;
   type?: QuestionType;
@@ -110,6 +156,7 @@ export interface AnswerResult {
   correct: boolean;
   xpEarned: number;
   explanation: string;
+  explanationEn?: string;
   correctAnswer?: CorrectQuestionAnswer;
 }
 export interface PracticeAnalytics {
@@ -185,6 +232,7 @@ export interface QuizResult {
     questionId: string;
     correct: boolean;
     explanation?: string;
+    explanationEn?: string;
     correctAnswer?: CorrectQuestionAnswer;
   }>;
 }
@@ -247,6 +295,10 @@ export interface MediaAsset {
   url: string;
   altText: string;
   caption: string;
+  altTextNl?: string;
+  altTextEn?: string;
+  captionNl?: string;
+  captionEn?: string;
   transcript: string;
   sourceReference: string;
   width?: number;

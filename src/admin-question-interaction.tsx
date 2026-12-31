@@ -168,6 +168,14 @@ export function AdminQuestionInteractionEditor({
     question.type,
   );
   const interactive = question.type === 'numeric_input' || imageInteractive;
+  const choiceAssets = useQuery({
+    queryKey: ['option-image-assets'],
+    queryFn: () => adminAPI.media({ status: 'available', kind: 'image' }),
+    enabled: ['single_choice', 'multiple_choice', 'boolean'].includes(
+      question.type,
+    ),
+    retry: false,
+  });
   const client = useQueryClient();
   const media = useQuery({
     queryKey: ['interactive-editor-media', question.id, mediaID],
@@ -238,48 +246,158 @@ export function AdminQuestionInteractionEditor({
     setFrom(from.slice(0, -1));
     onChange({ ...question, ...next });
   };
+  if (['single_choice', 'multiple_choice', 'boolean'].includes(question.type)) {
+    return (
+      <section className="grid gap-3 rounded-xl border bg-slate-50 p-4">
+        {question.type === 'multiple_choice' && (
+          <label className="admin-label">
+            Maximum selections (leave empty for no limit)
+            <input
+              type="number"
+              min="1"
+              max={question.options.length}
+              className="admin-field"
+              value={question.interaction?.maxSelections ?? ''}
+              onChange={(event) =>
+                apply({
+                  interaction: {
+                    ...question.interaction,
+                    maxSelections: event.target.value
+                      ? Number(event.target.value)
+                      : undefined,
+                  },
+                  correctAnswer: question.correctAnswer ?? {},
+                })
+              }
+            />
+          </label>
+        )}
+        {question.options.map((option) => (
+          <label key={option.id} className="admin-label">
+            Image for {option.text || option.id}
+            <select
+              className="admin-field"
+              value={question.interaction?.optionMedia?.[option.id] ?? ''}
+              onChange={(event) => {
+                const optionMedia = { ...question.interaction?.optionMedia };
+                if (event.target.value)
+                  optionMedia[option.id] = event.target.value;
+                else delete optionMedia[option.id];
+                apply({
+                  interaction: { ...question.interaction, optionMedia },
+                  correctAnswer: question.correctAnswer ?? {},
+                });
+              }}
+            >
+              <option value="">Text only</option>
+              {(choiceAssets.data?.media ?? []).map((asset) => (
+                <option key={asset.id} value={asset.id}>
+                  {asset.altText || asset.id}
+                </option>
+              ))}
+            </select>
+          </label>
+        ))}
+        {choiceAssets.isError && (
+          <p role="alert">Option images could not be loaded.</p>
+        )}
+      </section>
+    );
+  }
   if (question.type === 'numeric_input') {
+    const range =
+      question.correctAnswer?.minimum !== undefined ||
+      question.correctAnswer?.maximum !== undefined;
     return (
       <section className="rounded-xl border bg-slate-50 p-4">
         <h3 className="font-bold">Numeric answer</h3>
+        <label className="admin-label mt-3">
+          Answer mode
+          <select
+            className="admin-field"
+            value={range ? 'range' : 'value'}
+            onChange={(event) =>
+              apply({
+                interaction: question.interaction ?? {},
+                correctAnswer:
+                  event.target.value === 'range'
+                    ? { minimum: 0, maximum: 0 }
+                    : { numericValue: 0, tolerance: 0 },
+              })
+            }
+          >
+            <option value="value">Exact value or tolerance</option>
+            <option value="range">Accepted range</option>
+          </select>
+        </label>
         <div className="mt-3 grid gap-3 sm:grid-cols-3">
-          <label className="admin-label">
-            Correct value
-            <input
-              type="number"
-              step="any"
-              className="admin-field"
-              value={question.correctAnswer?.numericValue ?? ''}
-              onChange={(event) =>
-                apply({
-                  interaction: question.interaction ?? {},
-                  correctAnswer: {
-                    ...(question.correctAnswer ?? {}),
-                    numericValue: Number(event.target.value),
-                  },
-                })
-              }
-            />
-          </label>
-          <label className="admin-label">
-            Accepted tolerance
-            <input
-              type="number"
-              min="0"
-              step="any"
-              className="admin-field"
-              value={question.correctAnswer?.tolerance ?? 0}
-              onChange={(event) =>
-                apply({
-                  interaction: question.interaction ?? {},
-                  correctAnswer: {
-                    ...(question.correctAnswer ?? {}),
-                    tolerance: Number(event.target.value),
-                  },
-                })
-              }
-            />
-          </label>
+          {range ? (
+            <>
+              {(['minimum', 'maximum'] as const).map((field) => (
+                <label className="admin-label" key={field}>
+                  {field === 'minimum' ? 'Minimum' : 'Maximum'}
+                  <input
+                    type="number"
+                    step="any"
+                    className="admin-field"
+                    value={question.correctAnswer?.[field] ?? ''}
+                    onChange={(event) =>
+                      apply({
+                        interaction: question.interaction ?? {},
+                        correctAnswer: {
+                          ...question.correctAnswer,
+                          [field]:
+                            event.target.value === ''
+                              ? undefined
+                              : Number(event.target.value),
+                        },
+                      })
+                    }
+                  />
+                </label>
+              ))}
+            </>
+          ) : (
+            <>
+              <label className="admin-label">
+                Correct value
+                <input
+                  type="number"
+                  step="any"
+                  className="admin-field"
+                  value={question.correctAnswer?.numericValue ?? ''}
+                  onChange={(event) =>
+                    apply({
+                      interaction: question.interaction ?? {},
+                      correctAnswer: {
+                        ...(question.correctAnswer ?? {}),
+                        numericValue: Number(event.target.value),
+                      },
+                    })
+                  }
+                />
+              </label>
+              <label className="admin-label">
+                Accepted tolerance
+                <input
+                  type="number"
+                  min="0"
+                  step="any"
+                  className="admin-field"
+                  value={question.correctAnswer?.tolerance ?? 0}
+                  onChange={(event) =>
+                    apply({
+                      interaction: question.interaction ?? {},
+                      correctAnswer: {
+                        ...(question.correctAnswer ?? {}),
+                        tolerance: Number(event.target.value),
+                      },
+                    })
+                  }
+                />
+              </label>
+            </>
+          )}
           <label className="admin-label">
             Unit
             <input
@@ -510,6 +628,24 @@ export function AdminQuestionInteractionEditor({
   const image = media.data?.media.find((asset) => asset.kind !== 'video');
   return (
     <section className="rounded-xl border bg-slate-50 p-4">
+      {question.type === 'drag_order' && (
+        <label className="mb-4 flex items-center gap-2 font-semibold">
+          <input
+            type="checkbox"
+            checked={Boolean(question.interaction?.textOnly)}
+            onChange={(event) =>
+              apply({
+                interaction: {
+                  ...question.interaction,
+                  textOnly: event.target.checked,
+                },
+                correctAnswer: question.correctAnswer ?? {},
+              })
+            }
+          />
+          Text-only ordering (no image required)
+        </label>
+      )}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 className="font-bold">Interactive image regions</h3>
@@ -570,7 +706,8 @@ export function AdminQuestionInteractionEditor({
           Scenario image could not be attached.
         </p>
       )}
-      {!mediaID && !question.version ? (
+      {question.type === 'drag_order' &&
+      question.interaction?.textOnly ? null : !mediaID && !question.version ? (
         <p className="mt-4 rounded-xl bg-amber-50 p-4 text-sm">
           Save the question draft, attach an image below, then return here to
           draw regions.

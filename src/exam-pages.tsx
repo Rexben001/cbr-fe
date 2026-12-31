@@ -14,7 +14,7 @@ import {
   Play,
   Send,
 } from 'lucide-react';
-import { examsAPI, type ExamQuestion } from './api/exams';
+import { examsAPI, type Exam, type ExamQuestion } from './api/exams';
 import { APIError } from './api/client';
 import { BackLink, ErrorState, Loading } from './components';
 import { HistoricalMedia } from './media';
@@ -42,6 +42,11 @@ function examQuestionAnswered(question: ExamQuestion) {
 export function ExamIntroPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const settings = useQuery({
+    queryKey: ['exam-settings'],
+    queryFn: examsAPI.settings,
+    retry: false,
+  });
   const active = useQuery({
     queryKey: ['active-exam'],
     queryFn: examsAPI.active,
@@ -101,17 +106,23 @@ export function ExamIntroPage() {
             <div className="mt-5 grid grid-cols-3 gap-3">
               <ExamFact
                 icon={<ListChecks />}
-                value="50"
+                value={
+                  settings.data ? String(settings.data.questionCount) : '—'
+                }
                 label={t('exam.questions')}
               />
               <ExamFact
                 icon={<Clock3 />}
-                value="30 min"
+                value={
+                  settings.data
+                    ? `${Math.ceil(settings.data.durationSeconds / 60)} min`
+                    : '—'
+                }
                 label={t('exam.timer')}
               />
               <ExamFact
                 icon={<CheckCircle2 />}
-                value="44"
+                value={settings.data ? String(settings.data.passingScore) : '—'}
                 label={t('exam.passNeeded')}
               />
             </div>
@@ -282,7 +293,7 @@ export function ExamHistoryPage() {
 }
 
 export function ExamPage() {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const { id = '' } = useParams();
   const navigate = useNavigate();
   const client = useQueryClient();
@@ -293,6 +304,10 @@ export function ExamPage() {
   });
   const [index, setIndex] = useState(0);
   const [seconds, setSeconds] = useState(-1);
+  const [pendingNumeric, setPendingNumeric] = useState<{
+    questionID: string;
+    answer: QuestionAnswer;
+  }>();
   const [confirmAction, setConfirmAction] = useState<'leave' | 'submit' | null>(
     null,
   );
@@ -304,6 +319,27 @@ export function ExamPage() {
       questionID: string;
       answer: QuestionAnswer;
     }) => examsAPI.answer(id, questionID, answer),
+    onMutate: async ({ questionID, answer }) => {
+      await client.cancelQueries({ queryKey: ['exam', id] });
+      const previous = client.getQueryData<Exam>(['exam', id]);
+      client.setQueryData<Exam>(
+        ['exam', id],
+        (exam) =>
+          exam && {
+            ...exam,
+            questions: exam.questions.map((q) =>
+              q.id === questionID
+                ? { ...q, selectedAnswer: answer, selectedAnswerId: undefined }
+                : q,
+            ),
+          },
+      );
+      return { previous };
+    },
+    onError: (_error, _variables, context) => {
+      if (context?.previous)
+        client.setQueryData(['exam', id], context.previous);
+    },
     onSuccess: (exam) => client.setQueryData(['exam', id], exam),
   });
   const submit = useMutation({
@@ -325,6 +361,15 @@ export function ExamPage() {
     onSuccess: (exam) => client.setQueryData(['exam', id], exam),
   });
   const submitExam = submit.mutate;
+  const saveAnswer = save.mutate;
+  useEffect(() => {
+    if (!pendingNumeric || save.isPending) return;
+    const timer = window.setTimeout(() => {
+      saveAnswer(pendingNumeric);
+      setPendingNumeric(undefined);
+    }, 350);
+    return () => window.clearTimeout(timer);
+  }, [pendingNumeric, save.isPending, saveAnswer]);
   useEffect(() => {
     if (!data) return;
     const tick = () =>
@@ -339,8 +384,22 @@ export function ExamPage() {
     return () => window.clearInterval(timer);
   }, [data]);
   useEffect(() => {
-    if (data && seconds === 0 && !submit.isPending) submitExam();
-  }, [data, seconds, submit.isPending, submitExam]);
+    if (
+      data &&
+      seconds === 0 &&
+      !submit.isPending &&
+      !save.isPending &&
+      !pendingNumeric
+    )
+      submitExam();
+  }, [
+    data,
+    seconds,
+    submit.isPending,
+    save.isPending,
+    pendingNumeric,
+    submitExam,
+  ]);
   useEffect(() => {
     const warnBeforeExit = (event: BeforeUnloadEvent) => {
       event.preventDefault();
@@ -358,6 +417,9 @@ export function ExamPage() {
     );
   const question = data.questions[index];
   const selected =
+    (pendingNumeric?.questionID === question.id
+      ? pendingNumeric.answer
+      : undefined) ??
     question.selectedAnswer ??
     (question.selectedAnswerId
       ? { answerIds: [question.selectedAnswerId] }
@@ -382,14 +444,18 @@ export function ExamPage() {
           <button
             type="button"
             onClick={() => setConfirmAction('submit')}
-            disabled={submit.isPending || save.isPending}
+            disabled={
+              submit.isPending || save.isPending || Boolean(pendingNumeric)
+            }
             className="exam-finish"
           >
             {t('exam.finish')}
           </button>
           <button
             type="button"
-            disabled={flag.isPending}
+            disabled={
+              flag.isPending || save.isPending || Boolean(pendingNumeric)
+            }
             onClick={() =>
               flag.mutate({
                 questionID: question.id,
@@ -416,8 +482,17 @@ export function ExamPage() {
                 <button
                   type="button"
                   key={item.id}
+                  disabled={save.isPending || Boolean(pendingNumeric)}
                   onClick={() => setIndex(itemIndex)}
-                  aria-label={`Question ${itemIndex + 1}${examQuestionAnswered(item) ? ' answered' : ' unanswered'}${item.flagged ? ' flagged' : ''}`}
+                  aria-label={t('exam.overviewQuestion', {
+                    number: itemIndex + 1,
+                    status: t(
+                      examQuestionAnswered(item)
+                        ? 'exam.statusAnswered'
+                        : 'exam.statusUnanswered',
+                    ),
+                    flagged: item.flagged ? t('exam.statusFlagged') : '',
+                  })}
                   className={
                     index === itemIndex
                       ? 'current'
@@ -436,6 +511,7 @@ export function ExamPage() {
           <button
             type="button"
             className="exam-icon"
+            disabled={save.isPending || Boolean(pendingNumeric)}
             onClick={() => setConfirmAction('leave')}
             aria-label={t('exam.leave')}
           >
@@ -456,7 +532,12 @@ export function ExamPage() {
               }
             />
           ) : (
-            <HistoricalMedia assets={question.media ?? []} />
+            <HistoricalMedia
+              assets={question.media ?? []}
+              noReplayKey={
+                data.allowReplay === false ? `exam-video:${data.id}` : undefined
+              }
+            />
           )}
           {!imageInteractive && !question.media?.length && (
             <div className="exam-visual-placeholder">
@@ -466,18 +547,29 @@ export function ExamPage() {
         </div>
         <div className="exam-question-area">
           <div className="exam-question-number">
-            Vraag {index + 1} van {data.totalQuestions}
+            {t('common.questionProgress', {
+              current: index + 1,
+              total: data.totalQuestions,
+            })}
           </div>
           <div className="exam-prompt">
-            <RichTextContent value={question.text} />
+            <RichTextContent
+              value={
+                locale === 'en' && question.textEn
+                  ? question.textEn
+                  : question.text
+              }
+            />
           </div>
           {!imageInteractive && (
             <QuestionInput
               question={question}
               value={selected}
-              disabled={save.isPending}
+              disabled={save.isPending && question.type !== 'numeric_input'}
               onChange={(answer) =>
-                save.mutate({ questionID: question.id, answer })
+                question.type === 'numeric_input'
+                  ? setPendingNumeric({ questionID: question.id, answer })
+                  : save.mutate({ questionID: question.id, answer })
               }
             />
           )}
@@ -488,34 +580,40 @@ export function ExamPage() {
           type="button"
           className="exam-nav exam-nav-previous"
           onClick={() => setIndex(Math.max(0, index - 1))}
-          disabled={index === 0}
+          disabled={index === 0 || save.isPending || Boolean(pendingNumeric)}
         >
-          <ChevronLeft /> Vorige
+          <ChevronLeft /> {t('common.previous')}
         </button>
         <span>
-          Vraag <strong>{index + 1}</strong> van{' '}
-          <strong>{data.totalQuestions}</strong>
+          {t('common.questionProgress', {
+            current: index + 1,
+            total: data.totalQuestions,
+          })}
         </span>
         {index < data.questions.length - 1 ? (
           <button
             type="button"
             className="exam-nav exam-nav-next"
+            disabled={save.isPending || Boolean(pendingNumeric)}
             onClick={() =>
               setIndex(Math.min(data.questions.length - 1, index + 1))
             }
           >
-            Volgende <ChevronRight />
+            {t('common.next')} <ChevronRight />
           </button>
         ) : (
           <button
             onClick={() => setConfirmAction('submit')}
-            disabled={submit.isPending || save.isPending}
+            disabled={
+              submit.isPending || save.isPending || Boolean(pendingNumeric)
+            }
             className="exam-nav exam-nav-next"
           >
             {t('exam.finish')}
           </button>
         )}
       </footer>
+      {save.error && <ErrorState message={t('exam.saveError')} />}
       {submit.error && <ErrorState message={t('exam.submitError')} />}
       <ConfirmDialog
         open={confirmAction === 'leave'}
@@ -545,7 +643,7 @@ export function ExamPage() {
 }
 
 export function ExamResultsPage() {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const { id = '' } = useParams();
   const {
     data: result,
@@ -558,6 +656,17 @@ export function ExamResultsPage() {
   });
   if (isPending) return <Loading />;
   if (error || !result) return <Navigate to="/exams" replace />;
+  const counts = (key: (question: ExamQuestion) => string) => {
+    const groups = new Map<string, { correct: number; total: number }>();
+    for (const item of result.questions) {
+      const name = key(item.question);
+      const group = groups.get(name) ?? { correct: 0, total: 0 };
+      group.total++;
+      if (item.correct) group.correct++;
+      groups.set(name, group);
+    }
+    return [...groups.entries()];
+  };
   return (
     <div className="mx-auto max-w-3xl">
       <div className="rounded-3xl bg-ink p-7 text-white">
@@ -571,19 +680,64 @@ export function ExamResultsPage() {
           {t('exam.unanswered')} · {result.percentage}%
         </p>
       </div>
+      <div className="mt-5 grid gap-4 sm:grid-cols-2">
+        {[
+          [t('exam.byTopic'), counts((q) => q.topic)],
+          [
+            t('exam.byFormat'),
+            counts((q) => t(`question.type.${q.type ?? 'single_choice'}`)),
+          ],
+          [
+            t('exam.byMedia'),
+            counts((q) =>
+              t(
+                `question.media.${q.media?.some((m) => m.kind === 'video' || m.kind === 'gif') ? 'animated' : q.media?.length ? 'image' : 'text'}`,
+              ),
+            ),
+          ],
+        ].map(([heading, groups]) => (
+          <section className="rounded-xl bg-white p-4" key={heading as string}>
+            <h2 className="font-bold">{heading as string}</h2>
+            <ul>
+              {(
+                groups as Array<[string, { correct: number; total: number }]>
+              ).map(([name, count]) => (
+                <li key={name}>
+                  {name}: {count.correct}/{count.total}
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
       <h2 className="mt-6 text-xl font-bold">{t('exam.review')}</h2>
       {result.questions.map((item, i) => (
         <div key={item.question.id} className="mt-3 rounded-xl bg-white p-4">
           <div className="flex gap-2">
             <strong>{i + 1}.</strong>
-            <RichTextContent value={item.question.text} />
+            <RichTextContent
+              value={
+                locale === 'en' && item.question.textEn
+                  ? item.question.textEn
+                  : item.question.text
+              }
+            />
           </div>
           <div className={item.correct ? 'text-green-700' : 'text-red-700'}>
             <strong>
               {item.correct ? t('exam.correctLabel') : t('exam.incorrectLabel')}
             </strong>
-            <RichTextContent value={item.explanation} />
+            <RichTextContent
+              value={
+                locale === 'en' && item.explanationEn
+                  ? item.explanationEn
+                  : item.explanation
+              }
+            />
           </div>
+          {!['hotspot', 'drag_single', 'drag_order'].includes(
+            item.question.type ?? '',
+          ) && <HistoricalMedia assets={item.question.media ?? []} />}
           <QuestionInput
             question={item.question}
             value={

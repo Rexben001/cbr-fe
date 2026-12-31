@@ -77,7 +77,7 @@ describe('active mock exam navigation', () => {
     expect(screen.getByLabelText(/rijfiks active exam/i).tagName).toBe('SPAN');
     expect(screen.getByText(/location: \/exams\/exam-1/i)).toBeInTheDocument();
     const counter = screen
-      .getAllByText(/vraag/i)
+      .getAllByText(/question 1 of 2/i)
       .find((item) => item.closest('footer'));
     expect(counter).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /leave exam/i }));

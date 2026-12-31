@@ -6,6 +6,7 @@ import { ErrorState, Loading } from './components';
 import { MediaPreview } from './media';
 import type { QuestionAnswer } from './api/types';
 import { answerIsComplete, QuestionInput } from './question-input';
+import { useTranslation } from './i18n';
 
 export function EmbeddedLessonQuiz({
   lessonId,
@@ -14,6 +15,7 @@ export function EmbeddedLessonQuiz({
   lessonId: string;
   quizId: string;
 }) {
+  const { t } = useTranslation();
   const query = useQuery({
     queryKey: ['embedded-lesson-quiz', lessonId, quizId],
     queryFn: () => learningAPI.embeddedLessonQuiz(lessonId, quizId),
@@ -21,11 +23,12 @@ export function EmbeddedLessonQuiz({
   });
   if (query.isPending) return <Loading />;
   if (query.error || !query.data)
-    return <ErrorState message="This lesson quiz is unavailable." />;
+    return <ErrorState message={t('lessonQuiz.unavailable')} />;
   return <QuizPlayer quiz={query.data} />;
 }
 
 function QuizPlayer({ quiz }: { quiz: EmbeddedLessonQuiz }) {
+  const { t, locale } = useTranslation();
   const [answers, setAnswers] = useState<Record<string, QuestionAnswer>>({});
   const [result, setResult] =
     useState<
@@ -51,9 +54,9 @@ function QuizPlayer({ quiz }: { quiz: EmbeddedLessonQuiz }) {
   return (
     <section
       className="my-7 rounded-2xl border-2 border-ocean/20 bg-sky/30 p-5"
-      aria-label={`Lesson quiz: ${quiz.title}`}
+      aria-label={t('lessonQuiz.label', { title: quiz.title })}
     >
-      <p className="font-bold text-ocean">CHECK YOUR UNDERSTANDING</p>
+      <p className="font-bold text-ocean">{t('lessonQuiz.heading')}</p>
       <h2 className="mt-1 text-2xl font-bold">{quiz.title}</h2>
       <div className="mt-5 space-y-6">
         {quiz.questions.map((question, index) => {
@@ -77,10 +80,17 @@ function QuizPlayer({ quiz }: { quiz: EmbeddedLessonQuiz }) {
           return (
             <fieldset key={question.id} disabled={Boolean(result)}>
               <legend className="font-semibold">
-                {index + 1}. {question.text}
+                {index + 1}.{' '}
+                {locale === 'en' && question.textEn
+                  ? question.textEn
+                  : question.text}
               </legend>
               {question.mediaId && !imageInteractive && (
-                <QuizMedia id={question.mediaId} />
+                <QuizMedia
+                  id={question.mediaId}
+                  altNl={question.mediaAltNl}
+                  altEn={question.mediaAltEn}
+                />
               )}
               <QuestionInput
                 question={normalized}
@@ -106,9 +116,22 @@ function QuizPlayer({ quiz }: { quiz: EmbeddedLessonQuiz }) {
                   className={`mt-3 rounded-xl p-3 ${feedback.correct ? 'bg-emerald-50 text-emerald-900' : 'bg-orange-50 text-orange-900'}`}
                 >
                   <strong>
-                    {feedback.correct ? 'Correct' : 'Review this rule'}
+                    {feedback.correct
+                      ? t('lessonQuiz.correct')
+                      : t('lessonQuiz.review')}
                   </strong>
-                  <p className="mt-1">{feedback.explanation}</p>
+                  <p className="mt-1">
+                    {locale === 'en' && feedback.explanationEn
+                      ? feedback.explanationEn
+                      : feedback.explanation}
+                  </p>
+                  {feedback.mediaId && (
+                    <QuizMedia
+                      id={feedback.mediaId}
+                      altNl={feedback.mediaAltNl}
+                      altEn={feedback.mediaAltEn}
+                    />
+                  )}
                 </div>
               )}
             </fieldset>
@@ -118,14 +141,17 @@ function QuizPlayer({ quiz }: { quiz: EmbeddedLessonQuiz }) {
       {result ? (
         <div className="mt-6 flex items-center justify-between rounded-xl bg-white p-4">
           <strong>
-            {result.correctAnswers}/{result.totalQuestions} correct
+            {t('lessonQuiz.score', {
+              correct: result.correctAnswers,
+              total: result.totalQuestions,
+            })}
           </strong>
           <button
             type="button"
             className="admin-secondary-button"
             onClick={retry}
           >
-            Retry quiz
+            {t('lessonQuiz.retry')}
           </button>
         </div>
       ) : (
@@ -149,19 +175,27 @@ function QuizPlayer({ quiz }: { quiz: EmbeddedLessonQuiz }) {
           onClick={() => submit.mutate()}
           className="mt-6 admin-primary-button"
         >
-          {submit.isPending ? 'Checking…' : 'Check answers'}
+          {submit.isPending ? t('common.checking') : t('lessonQuiz.check')}
         </button>
       )}
       {submit.error && (
         <div className="mt-4">
-          <ErrorState message="Quiz answers could not be checked. Try again." />
+          <ErrorState message={t('lessonQuiz.error')} />
         </div>
       )}
     </section>
   );
 }
 
-function QuizMedia({ id }: { id: string }) {
+function QuizMedia({
+  id,
+  altNl,
+  altEn,
+}: {
+  id: string;
+  altNl?: string;
+  altEn?: string;
+}) {
   const media = useQuery({
     queryKey: ['media-access', id],
     queryFn: () => learningAPI.mediaAccess(id),
@@ -169,7 +203,16 @@ function QuizMedia({ id }: { id: string }) {
   });
   return media.data ? (
     <div className="mt-3 max-w-md">
-      <MediaPreview asset={media.data.media} />
+      <MediaPreview
+        asset={{
+          ...media.data.media,
+          altTextNl: altNl || media.data.media.altTextNl,
+          altTextEn: altEn || media.data.media.altTextEn,
+          caption: '',
+          captionNl: '',
+          captionEn: '',
+        }}
+      />
     </div>
   ) : null;
 }

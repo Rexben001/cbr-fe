@@ -1,5 +1,12 @@
 import { request } from './client';
-import type { AnswerOption, CorrectQuestionAnswer, Difficulty, QuestionAnswer, QuestionInteraction, QuestionType } from './types';
+import type {
+  AnswerOption,
+  CorrectQuestionAnswer,
+  Difficulty,
+  QuestionAnswer,
+  QuestionInteraction,
+  QuestionType,
+} from './types';
 export interface ExamMedia {
   id: string;
   kind: 'image' | 'video' | 'gif';
@@ -11,6 +18,7 @@ export interface ExamQuestion {
   id: string;
   topic: string;
   text: string;
+  textEn?: string;
   options: AnswerOption[];
   difficulty: Difficulty;
   type?: QuestionType;
@@ -28,6 +36,7 @@ export interface Exam {
   startedAt: string;
   expiresAt: string;
   questions: ExamQuestion[];
+  allowReplay?: boolean;
 }
 export interface ExamResult {
   id: string;
@@ -44,6 +53,7 @@ export interface ExamResult {
     selectedAnswer: QuestionAnswer;
     correctAnswer: CorrectQuestionAnswer;
     explanation: string;
+    explanationEn?: string;
     correct: boolean;
   }>;
 }
@@ -64,6 +74,12 @@ export interface ExamPerformance {
   recent: ExamHistoryItem[];
 }
 export const examsAPI = {
+  settings: () =>
+    request<{
+      questionCount: number;
+      passingScore: number;
+      durationSeconds: number;
+    }>('/api/v1/exams/settings'),
   start: () => request<Exam>('/api/v1/exams', { method: 'POST' }),
   active: () => request<Exam>('/api/v1/exams/active'),
   get: (id: string) => request<Exam>(`/api/v1/exams/${id}`),
@@ -74,7 +90,10 @@ export const examsAPI = {
       body: JSON.stringify(answer),
     }),
   flag: (examID: string, questionID: string, flagged: boolean) =>
-    request<Exam>(`/api/v1/exams/${examID}/flags/${questionID}`, { method: 'PUT', body: JSON.stringify({ flagged }) }),
+    request<Exam>(`/api/v1/exams/${examID}/flags/${questionID}`, {
+      method: 'PUT',
+      body: JSON.stringify({ flagged }),
+    }),
   submit: (id: string) =>
     request<ExamResult>(`/api/v1/exams/${id}/submit`, { method: 'POST' }),
   history: () =>

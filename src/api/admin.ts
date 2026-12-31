@@ -141,6 +141,20 @@ export interface MediaAsset {
   fileSize: number;
   altText: string;
   caption: string;
+  altTextNl?: string;
+  altTextEn?: string;
+  captionNl?: string;
+  captionEn?: string;
+  reviewStatus?: string;
+  rightsStatus?: string;
+  reviewLinks?: Array<{
+    contentType: string;
+    contentId: string;
+    placement: string;
+    sectionHeading?: string;
+    reviewStatus: string;
+    notes?: string;
+  }>;
   transcript: string;
   language: string;
   sourceReference: string;
@@ -221,10 +235,18 @@ export interface AdminLessonQuiz {
   questions: Array<{
     id: string;
     text: string;
+    textEn?: string;
     type: import('./types').QuestionType | 'single_select' | 'multi_select';
-    options: Array<{ id: string; text: string; correct: boolean }>;
+    options: Array<{
+      id: string;
+      text: string;
+      textEn?: string;
+      correct: boolean;
+    }>;
     explanation: string;
+    explanationEn?: string;
     mediaId?: string;
+    feedbackMediaId?: string;
     sourceQuestionId?: string;
     interaction?: import('./types').QuestionInteraction;
     correctAnswer?: import('./types').CorrectQuestionAnswer;
@@ -325,11 +347,17 @@ export const adminAPI = {
       body: JSON.stringify({ status }),
     }),
   media: (
-    options: { search?: string; kind?: string; status?: string } = {},
+    options: {
+      search?: string;
+      kind?: string;
+      status?: string;
+      limit?: number;
+      offset?: number;
+    } = {},
   ) => {
     const query = new URLSearchParams();
     Object.entries(options).forEach(([key, value]) => {
-      if (value) query.set(key, value);
+      if (value) query.set(key, String(value));
     });
     return request<{ media: MediaAsset[] }>(
       `/api/v1/admin/media${query.size ? `?${query}` : ''}`,

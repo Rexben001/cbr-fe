@@ -45,6 +45,7 @@ import {
 import { learningAPI } from './api/learning';
 import { MediaPreview } from './media';
 import { EmbeddedLessonQuiz } from './lesson-quiz';
+import { useTranslation } from './i18n';
 import { LessonQuizRevisions } from './lesson-quiz-revisions';
 import {
   AdminQuestionInteractionEditor,
@@ -151,15 +152,32 @@ const lessonQuizQuestionInvalid = (question: LessonQuizQuestion) => {
       question.options.length < 2 ||
       question.options.some((option) => !option.text.trim()) ||
       correct.length === 0 ||
+      (type === 'multiple_choice' &&
+        Boolean(question.interaction?.maxSelections) &&
+        (question.interaction!.maxSelections! < correct.length ||
+          question.interaction!.maxSelections! > question.options.length)) ||
       ((type === 'single_choice' || type === 'boolean') && correct.length !== 1)
     );
   }
-  if (type === 'numeric_input')
+  if (type === 'numeric_input') {
+    const answer = question.correctAnswer;
+    if (answer?.minimum !== undefined || answer?.maximum !== undefined)
+      return (
+        !Number.isFinite(answer.minimum) ||
+        !Number.isFinite(answer.maximum) ||
+        answer.minimum! > answer.maximum! ||
+        answer.numericValue !== undefined ||
+        Boolean(answer.tolerance)
+      );
     return (
-      !Number.isFinite(question.correctAnswer?.numericValue) ||
-      (question.correctAnswer?.tolerance ?? 0) < 0
+      !Number.isFinite(answer?.numericValue) || (answer?.tolerance ?? 0) < 0
     );
-  if (!question.mediaId) return true;
+  }
+  if (
+    !question.mediaId &&
+    !(type === 'drag_order' && question.interaction?.textOnly)
+  )
+    return true;
   if (type === 'hotspot')
     return !question.interaction?.regions?.some(
       (region) => region.id === question.correctAnswer?.regionId,
@@ -198,7 +216,11 @@ const lessonQuestionAsAdminQuestion = (
     textEn: '',
     difficulty: 'medium',
     type: normalizedQuestionType(question.type),
-    options: question.options.map(({ id, text }) => ({ id, text })),
+    options: question.options.map(({ id, text, textEn }) => ({
+      id,
+      text,
+      textEn,
+    })),
     correctAnswerId: answerIds[0],
     correctAnswerIds: answerIds,
     interaction: question.interaction,
@@ -367,6 +389,19 @@ function LessonQuizDialog({
                   }
                 />
               </label>
+              <label className="admin-label mt-2">
+                Question text — English (optional)
+                <input
+                  className="admin-field"
+                  value={question.textEn ?? ''}
+                  onChange={(event) =>
+                    updateQuestion(index, {
+                      ...question,
+                      textEn: event.target.value,
+                    })
+                  }
+                />
+              </label>
               <label className="admin-label mt-4">
                 Answer type
                 <select
@@ -481,6 +516,22 @@ function LessonQuizDialog({
                           })
                         }
                       />
+                      <input
+                        className="admin-field mt-0 flex-1"
+                        aria-label={`Option ${optionIndex + 1} English`}
+                        placeholder="English (optional)"
+                        value={option.textEn ?? ''}
+                        onChange={(event) =>
+                          updateQuestion(index, {
+                            ...question,
+                            options: question.options.map((value, i) =>
+                              i === optionIndex
+                                ? { ...value, textEn: event.target.value }
+                                : value,
+                            ),
+                          })
+                        }
+                      />
                       <button
                         type="button"
                         className="wysiwyg-tool text-red-700"
@@ -548,6 +599,19 @@ function LessonQuizDialog({
                   placeholder="Explain the traffic rule after the learner answers."
                 />
               </label>
+              <label className="admin-label mt-2">
+                Explanation — English (optional)
+                <textarea
+                  className="admin-field min-h-24"
+                  value={question.explanationEn ?? ''}
+                  onChange={(event) =>
+                    updateQuestion(index, {
+                      ...question,
+                      explanationEn: event.target.value,
+                    })
+                  }
+                />
+              </label>
               <div className="mt-4 rounded-xl bg-slate-50 p-3">
                 <label className="admin-label">
                   Optional question media
@@ -567,6 +631,32 @@ function LessonQuizDialog({
                         {asset.kind} · {asset.altText || asset.originalFilename}
                       </option>
                     ))}
+                  </select>
+                </label>
+                <label className="admin-label mt-3">
+                  Optional post-answer media
+                  <select
+                    className="admin-field"
+                    value={question.feedbackMediaId ?? ''}
+                    onChange={(event) =>
+                      updateQuestion(index, {
+                        ...question,
+                        feedbackMediaId: event.target.value || undefined,
+                      })
+                    }
+                  >
+                    <option value="">No media</option>
+                    {media.data?.media
+                      .filter(
+                        (asset) =>
+                          asset.kind === 'image' || asset.kind === 'gif',
+                      )
+                      .map((asset) => (
+                        <option key={asset.id} value={asset.id}>
+                          {asset.kind} ·{' '}
+                          {asset.altText || asset.originalFilename}
+                        </option>
+                      ))}
                   </select>
                 </label>
                 <input
@@ -1397,6 +1487,7 @@ function EmbeddedMedia({
   align: string;
   title: string;
 }) {
+  const { locale } = useTranslation();
   const media = useQuery({
     queryKey: ['media-access', mediaId],
     queryFn: () => learningAPI.mediaAccess(mediaId),
@@ -1426,7 +1517,13 @@ function EmbeddedMedia({
   return (
     <section
       style={{ width: `${safeWidth}%`, ...placement }}
-      aria-label={title || media.data.media.altText}
+      aria-label={
+        title ||
+        (locale === 'nl'
+          ? media.data.media.altTextNl
+          : media.data.media.altTextEn) ||
+        media.data.media.altText
+      }
     >
       {title && <h3 className="mb-2 text-lg font-bold text-ink">{title}</h3>}
       <MediaPreview asset={media.data.media} />

@@ -1,20 +1,71 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Check, Film, Image as ImageIcon, Search } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { adminAPI } from './api/admin';
 import { learningAPI } from './api/learning';
 import type { MediaAsset } from './api/types';
 import { ErrorState, Loading } from './components';
+import { useTranslation } from './i18n';
 
 type MediaContentType = 'lesson' | 'question' | 'scenario';
 
-export function MediaPreview({ asset }: { asset: MediaAsset }) {
+export function MediaPreview({
+  asset: originalAsset,
+  replayKey,
+}: {
+  asset: MediaAsset;
+  replayKey?: string;
+}) {
+  const { t, locale } = useTranslation();
+  const asset = {
+    ...originalAsset,
+    altText:
+      (locale === 'nl' ? originalAsset.altTextNl : originalAsset.altTextEn) ||
+      originalAsset.altText,
+    caption:
+      (locale === 'nl' ? originalAsset.captionNl : originalAsset.captionEn) ||
+      originalAsset.caption,
+  };
+  const [failedURL, setFailedURL] = useState('');
+  const [showAnimation, setShowAnimation] = useState(false);
+  const [reduceMotion] = useState(
+    () =>
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  );
+  const failed = failedURL === asset.url;
   return (
     <figure className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
-      {asset.kind === 'video' ? (
+      {failed ? (
+        <p role="alert" className="bg-amber-50 p-4 text-sm text-amber-900">
+          {t('media.loadError')} {asset.altText}
+        </p>
+      ) : asset.kind === 'gif' &&
+        (reduceMotion || Boolean(replayKey)) &&
+        !showAnimation ? (
+        <div className="p-4">
+          <p>{asset.altText}</p>
+          <button
+            type="button"
+            className="mt-3 rounded-xl border border-ocean px-4 py-2 font-semibold"
+            onClick={() => setShowAnimation(true)}
+          >
+            {t('media.playAnimation')}
+          </button>
+          {replayKey && (
+            <p className="mt-2 text-sm">{t('media.gifReplayNotice')}</p>
+          )}
+        </div>
+      ) : asset.kind === 'video' && replayKey ? (
+        <ExamVideo
+          asset={asset}
+          replayKey={replayKey}
+          onError={() => setFailedURL(asset.url)}
+        />
+      ) : asset.kind === 'video' ? (
         asset.posterMediaId ? (
-          <VideoPreview asset={asset} />
+          <VideoPreview asset={asset} onError={() => setFailedURL(asset.url)} />
         ) : (
           <video
             src={asset.url}
@@ -22,15 +73,38 @@ export function MediaPreview({ asset }: { asset: MediaAsset }) {
             preload="metadata"
             className="max-h-[32rem] w-full bg-black object-contain"
             aria-label={asset.altText}
+            onError={() => setFailedURL(asset.url)}
           />
         )
       ) : (
-        <img
-          src={asset.url}
-          alt={asset.altText}
-          loading="lazy"
-          className="max-h-[32rem] w-full object-contain"
-        />
+        <>
+          <img
+            src={asset.url}
+            alt={asset.altText}
+            loading="lazy"
+            onError={() => setFailedURL(asset.url)}
+            className="max-h-[32rem] w-full object-contain"
+          />
+          {asset.kind === 'image' && (
+            <a
+              className="inline-block px-3 py-2 text-sm font-semibold text-ocean underline"
+              href={asset.url}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {t('media.enlarge')}
+            </a>
+          )}
+          {asset.kind === 'gif' && reduceMotion && (
+            <button
+              type="button"
+              className="m-3 rounded-xl border border-ocean px-4 py-2 font-semibold"
+              onClick={() => setShowAnimation(false)}
+            >
+              {t('media.stopAnimation')}
+            </button>
+          )}
+        </>
       )}
       {(asset.caption || asset.sourceReference) && (
         <figcaption className="space-y-1 border-t p-3 text-sm text-slate-600">
@@ -43,7 +117,7 @@ export function MediaPreview({ asset }: { asset: MediaAsset }) {
       {asset.transcript && (
         <details className="border-t p-3 text-sm">
           <summary className="cursor-pointer font-semibold text-ocean">
-            Read transcript
+            {t('media.transcript')}
           </summary>
           <p className="mt-2 whitespace-pre-wrap text-slate-700">
             {asset.transcript}
@@ -54,7 +128,81 @@ export function MediaPreview({ asset }: { asset: MediaAsset }) {
   );
 }
 
-function VideoPreview({ asset }: { asset: MediaAsset }) {
+function ExamVideo({
+  asset,
+  replayKey,
+  onError,
+}: {
+  asset: MediaAsset;
+  replayKey: string;
+  onError: () => void;
+}) {
+  const { t } = useTranslation();
+  const video = useRef<HTMLVideoElement>(null);
+  const [ended, setEnded] = useState(
+    () => sessionStorage.getItem(replayKey) === 'ended',
+  );
+  const [playing, setPlaying] = useState(false);
+  return (
+    <div>
+      <video
+        ref={video}
+        src={asset.url}
+        preload="metadata"
+        playsInline
+        aria-label={asset.altText}
+        className="max-h-[32rem] w-full bg-black object-contain"
+        onError={onError}
+        onPlay={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
+        onLoadedMetadata={() => {
+          if (video.current) {
+            const saved = Number(
+              sessionStorage.getItem(`${replayKey}:position`) ?? 0,
+            );
+            if (Number.isFinite(saved) && saved > 0)
+              video.current.currentTime = saved;
+          }
+        }}
+        onTimeUpdate={() => {
+          if (video.current)
+            sessionStorage.setItem(
+              `${replayKey}:position`,
+              String(video.current.currentTime),
+            );
+        }}
+        onEnded={() => {
+          sessionStorage.setItem(replayKey, 'ended');
+          setEnded(true);
+        }}
+      />
+      <button
+        type="button"
+        className="m-3 rounded-xl border border-ocean px-4 py-2 font-semibold"
+        disabled={ended}
+        onClick={() => {
+          if (playing) video.current?.pause();
+          else void video.current?.play().catch(() => undefined);
+        }}
+      >
+        {t(playing ? 'media.pause' : 'media.play')}
+      </button>
+      {ended && (
+        <p role="status" className="px-3 pb-3 text-sm">
+          {t('media.noReplay')}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function VideoPreview({
+  asset,
+  onError,
+}: {
+  asset: MediaAsset;
+  onError: () => void;
+}) {
   const poster = useQuery({
     queryKey: ['media-access', asset.posterMediaId],
     queryFn: () => learningAPI.mediaAccess(asset.posterMediaId!),
@@ -70,12 +218,14 @@ function VideoPreview({ asset }: { asset: MediaAsset }) {
       preload="metadata"
       className="max-h-[32rem] w-full bg-black object-contain"
       aria-label={asset.altText}
+      onError={onError}
     />
   );
 }
 
 export function HistoricalMedia({
   assets,
+  noReplayKey,
 }: {
   assets: Array<{
     id: string;
@@ -84,17 +234,23 @@ export function HistoricalMedia({
     caption: string;
     transcript: string;
   }>;
+  noReplayKey?: string;
 }) {
   return (
     <section className="my-6 space-y-4">
       {assets.map((asset) => (
-        <HistoricalAsset key={asset.id} asset={asset} />
+        <HistoricalAsset
+          key={asset.id}
+          asset={asset}
+          replayKey={noReplayKey ? `${noReplayKey}:${asset.id}` : undefined}
+        />
       ))}
     </section>
   );
 }
 function HistoricalAsset({
   asset,
+  replayKey,
 }: {
   asset: {
     id: string;
@@ -103,6 +259,7 @@ function HistoricalAsset({
     caption: string;
     transcript: string;
   };
+  replayKey?: string;
 }) {
   const access = useQuery({
     queryKey: ['media-access', asset.id],
@@ -120,6 +277,7 @@ function HistoricalAsset({
     );
   return (
     <MediaPreview
+      replayKey={replayKey}
       asset={{
         ...access.data.media,
         ...asset,

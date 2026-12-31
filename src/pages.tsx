@@ -139,7 +139,6 @@ export function LessonPage() {
   const { lessonId = '' } = useParams();
   const notifications = useNotifications();
   const queryClient = useQueryClient();
-  const [practicePassed, setPracticePassed] = useState(false);
   const [lessonSearchParams] = useSearchParams();
   useEffect(() => {
     if (lessonId) void authAPI.startLesson(lessonId).catch(() => undefined);
@@ -183,11 +182,6 @@ export function LessonPage() {
   const topics = useQuery({
     queryKey: ['topics'],
     queryFn: learningAPI.listTopics,
-  });
-  const lessonQuestions = useQuery({
-    queryKey: ['lesson-practice-questions', lessonId],
-    queryFn: () => learningAPI.getLessonQuestions(lessonId),
-    enabled: Boolean(lessonId),
   });
   const learningPath = useQuery({
     queryKey: ['learning-path'],
@@ -234,7 +228,10 @@ export function LessonPage() {
           error.message.toLowerCase() === 'complete prerequisite lessons first'
         }
         onBack={() => navigate(-1)}
-        continueLessonId={learningPath.data?.find((item) => item.unlocked && !item.completed)?.id}
+        continueLessonId={
+          learningPath.data?.find((item) => item.unlocked && !item.completed)
+            ?.id
+        }
       />
     );
   const previousLesson =
@@ -280,49 +277,11 @@ export function LessonPage() {
             lessonId={lesson.id}
           />
         </HighlightableLesson>
-        <section
-          className="mt-10 border-t pt-7"
-          aria-labelledby="lesson-practice-heading"
-        >
-          <p className="font-bold text-ocean">{t('lesson.practiceEyebrow')}</p>
-          <h2 id="lesson-practice-heading" className="mt-1 text-2xl font-bold">
-            {t('lesson.practiceTitle')}
-          </h2>
-          {lessonQuestions.isPending ? (
-            <p className="mt-3 text-sm text-slate-500">
-              {t('lesson.practiceLoading')}
-            </p>
-          ) : lessonQuestions.error ? (
-            <ErrorState message={t('lesson.practiceError')} />
-          ) : (
-            <PracticeSession
-              questions={lessonQuestions.data ?? []}
-              storageKey={`lesson-practice:${lesson.id}`}
-              heading={lesson.title}
-              context={[
-                topics.data?.find((item) => item.id === lesson.topicId)
-                  ?.title ?? t('search.result.topic'),
-                lesson.title,
-                t('nav.practice'),
-              ]}
-              lessonId={lesson.id}
-              passingPercentage={50}
-              onFinished={(result) => {
-                setPracticePassed(result.passed);
-                if (result.passed) complete.mutate();
-              }}
-              inline
-            />
-          )}
-        </section>
         <div className="mt-8 flex flex-wrap gap-3 border-t pt-6">
           <button
             onClick={() => complete.mutate()}
             disabled={
-              complete.isPending ||
-              Boolean(complete.data) ||
-              lessonCompleted ||
-              Boolean(lessonQuestions.data?.length && !practicePassed)
+              complete.isPending || Boolean(complete.data) || lessonCompleted
             }
             className="rounded-xl border border-ocean px-4 py-3 font-bold text-ocean"
           >
@@ -330,9 +289,7 @@ export function LessonPage() {
               ? t('lesson.completed')
               : complete.data
                 ? t('lesson.completeXp')
-                : lessonQuestions.data?.length && !practicePassed
-                  ? t('lesson.passPractice')
-                  : t('lesson.markComplete')}
+                : t('lesson.markComplete')}
           </button>
         </div>
         {(previousLesson || nextLesson) && (
@@ -421,7 +378,7 @@ export function LessonPage() {
                 <p className="font-semibold">Checkpoint not available yet</p>
                 <p className="mt-1 text-sm text-slate-600">
                   This topic has {checkpointStatus.data?.questionCount ?? 0}{' '}
-                  eligible questions; five are required. Your lesson progress is
+                  eligible questions; ten are required. Your lesson progress is
                   saved.
                 </p>
                 <Link
@@ -494,11 +451,7 @@ function LessonLoadError({
       role="alert"
       className="mx-auto max-w-xl rounded-3xl border border-red-200 bg-white p-6 text-center shadow-sm sm:p-10"
     >
-      <XCircle
-        className="mx-auto text-coral"
-        size={48}
-        aria-hidden="true"
-      />
+      <XCircle className="mx-auto text-coral" size={48} aria-hidden="true" />
       <h1 className="mt-4 text-2xl font-bold text-slate-900">
         {t('lesson.loadError')}
       </h1>
@@ -515,7 +468,10 @@ function LessonLoadError({
         {t('common.back')}
       </button>
       {continueLessonId && (
-        <Link to={`/lessons/${continueLessonId}`} className="ml-3 mt-6 inline-flex rounded-xl border border-ocean px-5 py-3 font-bold text-ocean hover:bg-sky">
+        <Link
+          to={`/lessons/${continueLessonId}`}
+          className="ml-3 mt-6 inline-flex rounded-xl border border-ocean px-5 py-3 font-bold text-ocean hover:bg-sky"
+        >
           {t('lesson.continue')}
         </Link>
       )}
@@ -584,11 +540,14 @@ function QuestionCard({
   answer?: QuestionAnswer;
   onChange: (answer: QuestionAnswer) => void;
 }) {
-  const signCodes = referencedTrafficSignCodes(question.text);
+  const { locale } = useTranslation();
+  const text =
+    locale === 'en' && question.textEn ? question.textEn : question.text;
+  const signCodes = referencedTrafficSignCodes(text);
   return (
     <div className="rounded-2xl border bg-white p-5 shadow-sm">
       <div className="mb-4 flex items-start justify-between gap-3">
-        <RichTextContent value={question.text} />
+        <RichTextContent value={text} />
         <span className="rounded-full bg-slate-100 px-2 py-1 text-xs font-bold uppercase text-slate-500">
           {question.difficulty}
         </span>
@@ -642,7 +601,7 @@ export function StartQuizPage({
           : 'Ready for a focused quiz?'}
       </h1>
       <p className="mt-3 text-slate-600">
-        You will answer five questions.{' '}
+        You will answer {checkpoint ? 'ten' : 'five'} questions.{' '}
         {checkpoint
           ? 'Score 80% to unlock the next topic.'
           : 'Your score and rule explanations appear at the end.'}
@@ -668,7 +627,7 @@ export function StartQuizPage({
                 ? 'Finish every lesson in this topic before starting its checkpoint.'
                 : create.error instanceof APIError
                   ? create.error.message
-                  : 'The quiz could not be started. This topic needs at least five questions.'
+                  : `The quiz could not be started. This topic needs at least ${checkpoint ? 'ten' : 'five'} questions.`
             }
           />
         </div>
@@ -696,6 +655,10 @@ export function QuizPage() {
       ),
     onSuccess: (result) => {
       sessionStorage.setItem(resultKey(quizId), JSON.stringify(result));
+      sessionStorage.setItem(
+        `${quizKey(quizId)}.answers`,
+        JSON.stringify(answers),
+      );
       void queryClient.invalidateQueries({ queryKey: ['learning-path'] });
       navigate(`/quizzes/${quizId}/results`);
     },
@@ -753,6 +716,7 @@ export function QuizPage() {
 }
 
 export function ResultsPage() {
+  const { locale } = useTranslation();
   const { quizId = '' } = useParams();
   const result = JSON.parse(
     sessionStorage.getItem(resultKey(quizId)) ?? 'null',
@@ -761,6 +725,12 @@ export function ResultsPage() {
   const passed = result.percentageScore >= 80;
   const checkpoint =
     sessionStorage.getItem(`${quizKey(quizId)}.checkpoint`) === 'true';
+  const quiz = JSON.parse(
+    sessionStorage.getItem(quizKey(quizId)) ?? 'null',
+  ) as QuizView | null;
+  const answers = JSON.parse(
+    sessionStorage.getItem(`${quizKey(quizId)}.answers`) ?? '{}',
+  ) as Record<string, QuestionAnswer>;
   return (
     <div className="mx-auto max-w-2xl">
       <section className="rounded-3xl bg-ink p-7 text-center text-white">
@@ -800,7 +770,42 @@ export function ResultsPage() {
                   <XCircle className="inline text-coral" size={18} />
                 )}
               </p>
-              {item.explanation && <RichTextContent value={item.explanation} />}
+              {item.explanation && (
+                <RichTextContent
+                  value={
+                    locale === 'en' && item.explanationEn
+                      ? item.explanationEn
+                      : item.explanation
+                  }
+                />
+              )}
+              {quiz?.questions.find(
+                (question) => question.id === item.questionId,
+              ) &&
+                (() => {
+                  const question = quiz.questions.find(
+                    (q) => q.id === item.questionId,
+                  )!;
+                  return (
+                    <>
+                      <RichTextContent
+                        value={
+                          locale === 'en' && question.textEn
+                            ? question.textEn
+                            : question.text
+                        }
+                      />
+                      <QuestionInput
+                        question={question}
+                        value={answers[question.id]}
+                        disabled
+                        reveal
+                        correctAnswer={item.correctAnswer}
+                        onChange={() => undefined}
+                      />
+                    </>
+                  );
+                })()}
             </div>
           ))}
         </div>

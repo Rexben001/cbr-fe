@@ -75,7 +75,7 @@ export function LearnerDashboard() {
     path.error ||
     !path.data
   )
-    return <ErrorState message={t('dashboard.loadError')} />;
+    return <><ErrorState message={t('dashboard.loadError')} /><Link className="mt-4 inline-block font-semibold text-ocean underline" to="/">{t('nav.home')}</Link></>;
 
   const completedLessons = path.data.filter(
     (lesson) => lesson.completed,

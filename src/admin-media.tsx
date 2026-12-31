@@ -47,12 +47,13 @@ export function AdminMediaPage() {
   const [search, setSearch] = useState('');
   const [kind, setKind] = useState('');
   const [status, setStatus] = useState('available');
+  const [offset, setOffset] = useState(0);
   const [queue, setQueue] = useState<QueueItem[]>([]);
   const [editing, setEditing] = useState<MediaAsset | null>(null);
   const [dragging, setDragging] = useState(false);
   const library = useQuery({
-    queryKey: ['media', search, kind, status],
-    queryFn: () => adminAPI.media({ search, kind, status }),
+    queryKey: ['media', search, kind, status, offset],
+    queryFn: () => adminAPI.media({ search, kind, status, limit: 50, offset }),
     enabled: me.data?.role === 'admin',
   });
   const posterAssets = useQuery({
@@ -347,7 +348,10 @@ export function AdminMediaPage() {
             <input
               aria-label="Search media"
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setOffset(0);
+              }}
               placeholder="Search filename, alt text or caption"
               className="admin-field mt-0 pl-10"
             />
@@ -355,7 +359,10 @@ export function AdminMediaPage() {
           <select
             aria-label="Filter media type"
             value={kind}
-            onChange={(e) => setKind(e.target.value)}
+            onChange={(e) => {
+              setKind(e.target.value);
+              setOffset(0);
+            }}
             className="admin-field mt-0 w-auto"
           >
             <option value="">All types</option>
@@ -366,7 +373,10 @@ export function AdminMediaPage() {
           <select
             aria-label="Filter media status"
             value={status}
-            onChange={(e) => setStatus(e.target.value)}
+            onChange={(e) => {
+              setStatus(e.target.value);
+              setOffset(0);
+            }}
             className="admin-field mt-0 w-auto"
           >
             <option value="available">Available</option>
@@ -412,6 +422,24 @@ export function AdminMediaPage() {
             ))}
           </div>
         )}
+        <div className="mt-4 flex gap-3">
+          <button
+            type="button"
+            className="admin-secondary-button"
+            disabled={offset === 0}
+            onClick={() => setOffset(Math.max(0, offset - 50))}
+          >
+            Previous
+          </button>
+          <button
+            type="button"
+            className="admin-secondary-button"
+            disabled={(library.data?.media.length ?? 0) < 50}
+            onClick={() => setOffset(offset + 50)}
+          >
+            Next
+          </button>
+        </div>
       </section>
       {editing && (
         <div
@@ -434,7 +462,43 @@ export function AdminMediaPage() {
             <div className="mt-4 h-64 bg-slate-100">
               <AssetPreview asset={editing} />
             </div>
+            <p className="mt-3 text-sm">
+              Editorial: {editing.reviewStatus || 'legacy'} · Rights:{' '}
+              {editing.rightsStatus || 'unknown'}
+            </p>
+            {editing.reviewLinks?.length ? (
+              <div className="mt-3 rounded-xl bg-amber-50 p-3 text-sm">
+                <strong>Content placements</strong>
+                <ul className="mt-2 list-disc pl-5">
+                  {editing.reviewLinks.map((link, index) => (
+                    <li
+                      key={`${link.contentType}-${link.contentId}-${link.placement}-${index}`}
+                    >
+                      {link.contentType}: {link.contentId} · {link.placement}
+                      {link.sectionHeading
+                        ? ` · ${link.sectionHeading}`
+                        : ''} · {link.reviewStatus}
+                      {link.notes ? ` — ${link.notes}` : ''}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
             <div className="mt-4 grid gap-3">
+              {(
+                ['altTextNl', 'altTextEn', 'captionNl', 'captionEn'] as const
+              ).map((field) => (
+                <label key={field} className="admin-label">
+                  {field}
+                  <input
+                    value={editing[field] ?? ''}
+                    onChange={(e) =>
+                      setEditing({ ...editing, [field]: e.target.value })
+                    }
+                    className="admin-field"
+                  />
+                </label>
+              ))}
               <label className="admin-label">
                 Alternative text
                 <input

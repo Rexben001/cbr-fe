@@ -71,7 +71,7 @@ export function PracticeSession({
   onFinished?: (result: PracticeResult) => void;
 }) {
   const notifications = useNotifications();
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const [state, setState] = useState<PracticeState>(() => {
     const saved = readState(storageKey);
     const requestedIndex = initialQuestionID
@@ -223,7 +223,13 @@ export function PracticeSession({
       <div className="rounded-2xl border bg-white p-4 shadow-sm sm:p-6">
         <div className="mb-5 flex items-start justify-between gap-4">
           <div className="text-lg font-semibold">
-            <RichTextContent value={question.text} />
+            <RichTextContent
+              value={
+                locale === 'en' && question.textEn
+                  ? question.textEn
+                  : question.text
+              }
+            />
           </div>
           <div className="flex shrink-0 items-center gap-2">
             <button
@@ -271,7 +277,13 @@ export function PracticeSession({
                   ? t('practice.correct', { xp: result.xpEarned })
                   : t('practice.incorrect')}
               </strong>
-              <RichTextContent value={result.explanation} />
+              <RichTextContent
+                value={
+                  locale === 'en' && result.explanationEn
+                    ? result.explanationEn
+                    : result.explanation
+                }
+              />
             </div>
           </div>
         )}
