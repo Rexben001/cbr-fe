@@ -369,7 +369,8 @@ mark[data-lesson-highlight] {
 .header-inner {
   display: grid;
   height: 72px;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0.5rem;
   align-items: center;
 }
 .header-inner > :first-child {
@@ -425,6 +426,38 @@ mark[data-lesson-highlight] {
   border: 0;
   background: transparent;
   color: #173b56;
+}
+.header-search {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  width: clamp(8rem, 14vw, 12rem);
+  border: 1px solid #cbd5e1;
+  border-radius: 0.65rem;
+  padding: 0.5rem 0.65rem;
+  color: #64748b;
+}
+.header-search:focus-within {
+  border-color: #087e7c;
+  outline: 2px solid #c8ecec;
+}
+.header-search input {
+  min-width: 0;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: #173b56;
+  outline: 0;
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  .header-inner nav .header-nav-link {
+    gap: 4px;
+    padding: 8px 6px;
+    font-size: 12px;
+  }
+  .header-user > span:nth-child(2) {
+    display: none;
+  }
 }
 @media (max-width: 767px) {
   .header-inner {
@@ -1157,6 +1190,14 @@ mark[data-lesson-highlight] {
   color: #dce5f1;
 }
 
+.dark .header-search {
+  border-color: #64748b;
+  color: #cbd5e1;
+}
+.dark .header-search input {
+  color: #e2e8f0;
+}
+
 .dark .header-nav-link:hover,
 .dark .header-nav-active {
   background: #17364b;
@@ -1472,7 +1513,46 @@ mark[data-lesson-highlight] {
 
   .wysiwyg-surface {
     min-height: var(--editor-min-height);
-    @apply px-4 py-3 outline-none;
+    @apply overflow-x-auto px-4 py-3 outline-none;
+  }
+
+  .wysiwyg-surface table,
+  .prose table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .wysiwyg-surface th,
+  .wysiwyg-surface td,
+  .prose th,
+  .prose td {
+    min-width: 5rem;
+    border: 1px solid #cbd5e1;
+    padding: 0.5rem 0.75rem;
+    vertical-align: top;
+  }
+
+  .wysiwyg-surface th,
+  .prose th {
+    background: #f1f5f9;
+    font-weight: 600;
+  }
+
+  .prose:has(> table) {
+    overflow-x: auto;
+  }
+
+  .dark .wysiwyg-surface th,
+  .dark .prose th {
+    background: #26364a;
+    color: #f1f5f9;
+  }
+
+  .dark .wysiwyg-surface th,
+  .dark .wysiwyg-surface td,
+  .dark .prose th,
+  .dark .prose td {
+    border-color: #64748b;
   }
 
   .wysiwyg-surface p:first-child {
@@ -1716,6 +1796,25 @@ mark[data-lesson-highlight] {
   padding: 2rem 1.8rem 7.5rem;
 }
 
+.exam-workspace-text-only {
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  min-height: calc(100dvh - 3.9rem - 5.1rem);
+  padding: 2rem 24px;
+}
+
+.exam-workspace-text-only .exam-question-area {
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.exam-workspace-text-only .exam-prompt {
+  padding: 1.35rem 1.5rem;
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
 .exam-visual {
   min-height: 30rem;
   overflow: hidden;
@@ -1927,6 +2026,11 @@ mark[data-lesson-highlight] {
     grid-template-columns: 1fr;
     padding: 1rem 1rem 6rem;
     gap: 1rem;
+  }
+
+  .exam-workspace-text-only {
+    min-height: calc(100dvh - 3.9rem - 4.3rem);
+    padding: 1.5rem 24px;
   }
 
   .exam-visual,

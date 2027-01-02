@@ -1,7 +1,14 @@
 import { useQuery } from '@tanstack/react-query';
-import { BookOpen, Gauge, Languages, Lock, Search, Signpost } from 'lucide-react';
+import {
+  BookOpen,
+  Gauge,
+  Languages,
+  Lock,
+  Search,
+  Signpost,
+} from 'lucide-react';
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import vocabularySource from './data/vocabulary.json';
 import { learningAPI } from './api/learning';
 import { authAPI } from './api/auth';
@@ -118,7 +125,11 @@ function ResultIcon({ type }: { type: UnifiedResult['type'] }) {
 
 export function LearningSearch({ compact = false }: { compact?: boolean }) {
   const { t } = useTranslation();
-  const [search, setSearch] = useState('');
+  const location = useLocation();
+  const [params] = useSearchParams();
+  const urlQuery = params.get('q') ?? '';
+  const [search, setSearch] = useState(urlQuery);
+  useEffect(() => setSearch(urlQuery), [urlQuery, location.key]);
   const [topic, setTopic] = useState('');
   const [scope, setScope] = useState<SearchScope>('all');
   const query = useDebounced(search.trim());
@@ -348,11 +359,17 @@ export function LearningSearch({ compact = false }: { compact?: boolean }) {
                   </span>
                 )}
               </span>
-              {item.type === 'lesson' && path.data?.some((lesson) => lesson.id === item.id && !lesson.unlocked && !lesson.completed) && (
-                <span className="ml-auto flex items-center gap-1 self-center text-sm font-semibold text-slate-600">
-                  <Lock size={16} aria-hidden="true" /> {t('roadmap.locked')}
-                </span>
-              )}
+              {item.type === 'lesson' &&
+                path.data?.some(
+                  (lesson) =>
+                    lesson.id === item.id &&
+                    !lesson.unlocked &&
+                    !lesson.completed,
+                ) && (
+                  <span className="ml-auto flex items-center gap-1 self-center text-sm font-semibold text-slate-600">
+                    <Lock size={16} aria-hidden="true" /> {t('roadmap.locked')}
+                  </span>
+                )}
             </Link>
           ))}
           {results.length === 0 && !hasError && (

@@ -508,6 +508,32 @@ export function QuestionInput({
             />
           )}
         </MediaStage>
+        {config.accessibleRegions?.length ? (
+          <div
+            className="mt-3 flex flex-wrap gap-2"
+            role="group"
+            aria-label={t('question.imageControls')}
+          >
+            {config.accessibleRegions.map((region) => (
+              <button
+                key={region.id}
+                type="button"
+                className="rounded-xl border border-ocean px-4 py-2 font-semibold"
+                disabled={disabled}
+                onClick={() =>
+                  onChange({
+                    point: {
+                      x: (region.x ?? 0) + (region.width ?? 0) / 2,
+                      y: (region.y ?? 0) + (region.height ?? 0) / 2,
+                    },
+                  })
+                }
+              >
+                {region.label || region.id}
+              </button>
+            ))}
+          </div>
+        ) : null}
         {reveal && correctAnswer?.region && (
           <p className="mt-2 font-semibold text-emerald-800">
             {t('question.correct', {

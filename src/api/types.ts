@@ -95,6 +95,7 @@ export interface QuestionInteraction {
   textOnly?: boolean;
   optionMedia?: Record<string, string>;
   regions?: InteractiveRegion[];
+  accessibleRegions?: InteractiveRegion[];
   zones?: InteractiveRegion[];
   markers?: Array<{ id: string; label: string }>;
 }
@@ -157,6 +158,7 @@ export interface AnswerResult {
   xpEarned: number;
   explanation: string;
   explanationEn?: string;
+  feedbackMediaId?: string;
   correctAnswer?: CorrectQuestionAnswer;
 }
 export interface PracticeAnalytics {
@@ -233,6 +235,7 @@ export interface QuizResult {
     correct: boolean;
     explanation?: string;
     explanationEn?: string;
+    feedbackMediaId?: string;
     correctAnswer?: CorrectQuestionAnswer;
   }>;
 }
@@ -300,9 +303,12 @@ export interface MediaAsset {
   captionNl?: string;
   captionEn?: string;
   transcript: string;
+  transcriptNl?: string;
+  transcriptEn?: string;
   sourceReference: string;
   width?: number;
   height?: number;
   durationSeconds?: number;
   posterMediaId?: string;
+  fallbackMediaId?: string;
 }

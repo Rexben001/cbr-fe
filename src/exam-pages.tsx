@@ -1,11 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  ChevronDown,
+  RotateCcw,
+  ArrowDown,
   Clock3,
   Flag,
   Grid2X2,
@@ -16,13 +19,14 @@ import {
 } from 'lucide-react';
 import { examsAPI, type Exam, type ExamQuestion } from './api/exams';
 import { APIError } from './api/client';
+import { learningAPI } from './api/learning';
 import { BackLink, ErrorState, Loading } from './components';
 import { HistoricalMedia } from './media';
 import { RichTextContent } from './rich-text';
 import { ConfirmDialog } from './confirm-dialog';
 import { BrandIcon } from './brand';
 import { answerIsComplete, QuestionInput } from './question-input';
-import type { QuestionAnswer } from './api/types';
+import type { CorrectQuestionAnswer, QuestionAnswer } from './api/types';
 import { useTranslation } from './i18n';
 
 function clock(seconds: number) {
@@ -40,8 +44,17 @@ function examQuestionAnswered(question: ExamQuestion) {
 }
 
 export function ExamIntroPage() {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const navigate = useNavigate();
+  const [paperId, setPaperId] = useState('');
+  const [extended, setExtended] = useState(false);
+  const papers = useQuery({
+    queryKey: ['exam-papers'],
+    queryFn: examsAPI.papers,
+    retry: false,
+  });
+  const paper =
+    papers.data?.find((item) => item.id === paperId) ?? papers.data?.[0];
   const settings = useQuery({
     queryKey: ['exam-settings'],
     queryFn: examsAPI.settings,
@@ -58,7 +71,7 @@ export function ExamIntroPage() {
     retry: false,
   });
   const start = useMutation({
-    mutationFn: examsAPI.start,
+    mutationFn: () => examsAPI.start(paper?.id, extended),
     onSuccess: (exam) => navigate(`/exams/${exam.id}`),
     onError: (error) => {
       if (error instanceof APIError && error.status === 409)
@@ -94,6 +107,36 @@ export function ExamIntroPage() {
         <div className="grid lg:grid-cols-[1.15fr_.85fr]">
           <div className="p-6 sm:p-8">
             <h2 className="text-2xl font-bold">{t('exam.practice')}</h2>
+            {papers.data && papers.data.length > 0 && (
+              <div className="mt-4 space-y-3">
+                <label className="block text-sm font-semibold">
+                  {locale === 'nl'
+                    ? 'Kies een proefexamen'
+                    : 'Choose a mock exam'}
+                  <select
+                    className="admin-field"
+                    value={paper?.id ?? ''}
+                    onChange={(event) => setPaperId(event.target.value)}
+                  >
+                    {papers.data.map((item) => (
+                      <option key={item.id} value={item.id}>
+                        {locale === 'en'
+                          ? item.titleEn || item.title
+                          : item.title}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="flex items-center gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    checked={extended}
+                    onChange={(event) => setExtended(event.target.checked)}
+                  />
+                  {locale === 'nl' ? 'Extra tijd' : 'Extended time'}
+                </label>
+              </div>
+            )}
             {resumeCheckFailed && (
               <p
                 className="mt-3 rounded-xl bg-amber-50 p-3 text-sm text-amber-900"
@@ -107,22 +150,32 @@ export function ExamIntroPage() {
               <ExamFact
                 icon={<ListChecks />}
                 value={
-                  settings.data ? String(settings.data.questionCount) : '—'
+                  paper
+                    ? String(paper.questionCount)
+                    : settings.data
+                      ? String(settings.data.questionCount)
+                      : '—'
                 }
                 label={t('exam.questions')}
               />
               <ExamFact
                 icon={<Clock3 />}
                 value={
-                  settings.data
-                    ? `${Math.ceil(settings.data.durationSeconds / 60)} min`
+                  paper || settings.data
+                    ? `${Math.ceil((paper ? (extended ? paper.extendedDurationSeconds : paper.durationSeconds) : settings.data!.durationSeconds) / 60)} min`
                     : '—'
                 }
                 label={t('exam.timer')}
               />
               <ExamFact
                 icon={<CheckCircle2 />}
-                value={settings.data ? String(settings.data.passingScore) : '—'}
+                value={
+                  paper
+                    ? String(paper.passingScore)
+                    : settings.data
+                      ? String(settings.data.passingScore)
+                      : '—'
+                }
                 label={t('exam.passNeeded')}
               />
             </div>
@@ -427,6 +480,15 @@ export function ExamPage() {
   const imageInteractive = ['hotspot', 'drag_single', 'drag_order'].includes(
     question.type ?? '',
   );
+  const media = (question.media ?? []).filter(
+    (asset) =>
+      asset &&
+      typeof asset.id === 'string' &&
+      asset.id.trim() &&
+      ['image', 'video', 'gif'].includes(asset.kind),
+  );
+  const hasMedia = media.length > 0;
+  const interactionInVisual = imageInteractive && hasMedia;
   return (
     <main className="exam-shell">
       <header className="exam-topbar">
@@ -519,32 +581,33 @@ export function ExamPage() {
           </button>
         </div>
       </header>
-      <section className="exam-workspace">
-        <div className="exam-visual" aria-label={t('exam.media')}>
-          {imageInteractive ? (
-            <QuestionInput
-              question={question}
-              value={selected}
-              mediaID={question.media?.[0]?.id}
-              disabled={save.isPending}
-              onChange={(answer) =>
-                save.mutate({ questionID: question.id, answer })
-              }
-            />
-          ) : (
-            <HistoricalMedia
-              assets={question.media ?? []}
-              noReplayKey={
-                data.allowReplay === false ? `exam-video:${data.id}` : undefined
-              }
-            />
-          )}
-          {!imageInteractive && !question.media?.length && (
-            <div className="exam-visual-placeholder">
-              {t('exam.visualPlaceholder')}
-            </div>
-          )}
-        </div>
+      <section
+        className={`exam-workspace${hasMedia ? '' : ' exam-workspace-text-only'}`}
+      >
+        {hasMedia && (
+          <div className="exam-visual" aria-label={t('exam.media')}>
+            {interactionInVisual ? (
+              <QuestionInput
+                question={question}
+                value={selected}
+                mediaID={media[0].id}
+                disabled={save.isPending}
+                onChange={(answer) =>
+                  save.mutate({ questionID: question.id, answer })
+                }
+              />
+            ) : (
+              <HistoricalMedia
+                assets={media}
+                noReplayKey={
+                  data.allowReplay === false
+                    ? `exam-video:${data.id}`
+                    : undefined
+                }
+              />
+            )}
+          </div>
+        )}
         <div className="exam-question-area">
           <div className="exam-question-number">
             {t('common.questionProgress', {
@@ -561,7 +624,7 @@ export function ExamPage() {
               }
             />
           </div>
-          {!imageInteractive && (
+          {!interactionInVisual && (
             <QuestionInput
               question={question}
               value={selected}
@@ -642,9 +705,75 @@ export function ExamPage() {
   );
 }
 
+type ReviewFilter = 'all' | 'mistakes' | 'incorrect' | 'unanswered' | 'correct';
+type ReviewStatus = 'correct' | 'incorrect' | 'unanswered';
+
+function reviewAnswerText(
+  answer: CorrectQuestionAnswer | undefined,
+  question: ExamQuestion,
+  locale: string,
+): string {
+  if (!answer) return '';
+  if (answer.answerIds?.length) {
+    return answer.answerIds
+      .map((id) => {
+        const option = question.options.find((item) => item.id === id);
+        return (locale === 'en' && option?.textEn) || option?.text || id;
+      })
+      .join(', ');
+  }
+  const unit = question.interaction?.unit
+    ? ` ${question.interaction.unit}`
+    : '';
+  if (answer.numericValue !== undefined)
+    return `${answer.numericValue}${answer.tolerance ? ` ± ${answer.tolerance}` : ''}${unit}`;
+  if (answer.minimum !== undefined && answer.maximum !== undefined)
+    return `${answer.minimum}–${answer.maximum}${unit}`;
+  if (answer.minimum !== undefined) return `≥ ${answer.minimum}${unit}`;
+  if (answer.maximum !== undefined) return `≤ ${answer.maximum}${unit}`;
+  if (answer.point)
+    return `${Math.round(answer.point.x * 100)}%, ${Math.round(answer.point.y * 100)}%`;
+  if (answer.region) return answer.region.label || answer.region.id;
+  if (answer.regionId) return answer.regionId;
+  if (answer.zoneId)
+    return (
+      question.interaction?.zones?.find((zone) => zone.id === answer.zoneId)
+        ?.label || answer.zoneId
+    );
+  if (answer.placements?.length)
+    return answer.placements
+      .map((placement) => {
+        const marker =
+          question.interaction?.markers?.find(
+            (item) => item.id === placement.markerId,
+          )?.label || placement.markerId;
+        const zone =
+          question.interaction?.zones?.find(
+            (item) => item.id === placement.zoneId,
+          )?.label || placement.zoneId;
+        return `${zone}: ${marker}`;
+      })
+      .join(' · ');
+  return '';
+}
+
+function questionPreview(text: string) {
+  return text
+    .replace(/\[\[(?:media|lesson-quiz):[^\]]+\]\]/g, '')
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+    .replace(/[*_#`]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 export function ExamResultsPage() {
   const { t, locale } = useTranslation();
   const { id = '' } = useParams();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const reviewRef = useRef<HTMLElement>(null);
+  const [filter, setFilter] = useState<ReviewFilter>('all');
+  const [expanded, setExpanded] = useState<string | null>(null);
   const {
     data: result,
     isPending,
@@ -654,117 +783,403 @@ export function ExamResultsPage() {
     queryFn: () => examsAPI.result(id),
     retry: false,
   });
+  const topics = useQuery({
+    queryKey: ['topics'],
+    queryFn: learningAPI.listTopics,
+    retry: false,
+  });
+  const retake = useMutation({
+    mutationFn: () => {
+      if (!result) throw new Error('Exam result unavailable');
+      return examsAPI.start(result.paperId, result.extendedTime ?? false);
+    },
+    onSuccess: (exam) => {
+      queryClient.removeQueries({ queryKey: ['active-exam'] });
+      void queryClient.invalidateQueries({ queryKey: ['exam-history'] });
+      navigate(`/exams/${exam.id}`);
+    },
+  });
   if (isPending) return <Loading />;
   if (error || !result) return <Navigate to="/exams" replace />;
-  const counts = (key: (question: ExamQuestion) => string) => {
-    const groups = new Map<string, { correct: number; total: number }>();
-    for (const item of result.questions) {
-      const name = key(item.question);
-      const group = groups.get(name) ?? { correct: 0, total: 0 };
-      group.total++;
-      if (item.correct) group.correct++;
-      groups.set(name, group);
-    }
-    return [...groups.entries()];
+
+  const total =
+    result.totalQuestions ||
+    result.questions.length ||
+    result.correctAnswers + result.incorrectAnswers + result.unanswered;
+  const passing = result.passingScore ?? (total === 50 ? 44 : undefined);
+  const percentage = total
+    ? Math.max(0, Math.min(100, (result.correctAnswers / total) * 100))
+    : 0;
+  const passPercentage =
+    passing !== undefined && total
+      ? Math.max(0, Math.min(100, (passing / total) * 100))
+      : undefined;
+  const topicTitle = (topicId: string) =>
+    topics.data?.find((topic) => topic.id === topicId)?.title || topicId;
+  const groups = new Map<string, { correct: number; total: number }>();
+  const reviews = result.questions.map((item, index) => {
+    const answer =
+      item.selectedAnswer ??
+      (item.selectedAnswerId
+        ? { answerIds: [item.selectedAnswerId] }
+        : undefined);
+    const answered = item.answered ?? answerIsComplete(item.question, answer);
+    const status: ReviewStatus = !answered
+      ? 'unanswered'
+      : item.correct
+        ? 'correct'
+        : 'incorrect';
+    const group = groups.get(item.question.topic) ?? { correct: 0, total: 0 };
+    group.total++;
+    if (item.correct) group.correct++;
+    groups.set(item.question.topic, group);
+    return { item, index, answer, status };
+  });
+  const sortedTopics = [...groups.entries()].sort(
+    (a, b) => a[1].correct / a[1].total - b[1].correct / b[1].total,
+  );
+  const statusCounts = {
+    all: reviews.length,
+    mistakes: reviews.filter((row) => row.status !== 'correct').length,
+    incorrect: reviews.filter((row) => row.status === 'incorrect').length,
+    unanswered: reviews.filter((row) => row.status === 'unanswered').length,
+    correct: reviews.filter((row) => row.status === 'correct').length,
   };
+  const filtered = reviews.filter(
+    (row) =>
+      filter === 'all' ||
+      (filter === 'mistakes'
+        ? row.status !== 'correct'
+        : row.status === filter),
+  );
+  const labelForStatus = (status: ReviewStatus) =>
+    status === 'correct'
+      ? t('exam.correctLabel')
+      : status === 'incorrect'
+        ? t('exam.incorrectLabel')
+        : t('exam.unansweredLabel');
+  const statusClass = (status: ReviewStatus) =>
+    status === 'correct'
+      ? 'bg-emerald-50 text-emerald-800'
+      : status === 'incorrect'
+        ? 'bg-red-50 text-red-800'
+        : 'bg-amber-50 text-amber-900';
+  const filters: Array<{ key: ReviewFilter; label: string }> = [
+    { key: 'all', label: t('exam.filterAll') },
+    { key: 'mistakes', label: t('exam.filterMistakes') },
+    { key: 'incorrect', label: t('exam.incorrectLabel') },
+    { key: 'unanswered', label: t('exam.unansweredLabel') },
+    { key: 'correct', label: t('exam.correctLabel') },
+  ];
   return (
-    <div className="mx-auto max-w-3xl">
-      <div className="rounded-3xl bg-ink p-7 text-white">
-        <p className="font-bold text-sun">{t('exam.complete')}</p>
-        <h1 className="text-4xl font-bold">
-          {result.passed ? t('exam.pass') : t('dashboard.notPassed')}
-        </h1>
-        <p>
-          {result.correctAnswers} {t('exam.correct')} ·{' '}
-          {result.incorrectAnswers} {t('exam.incorrect')}· {result.unanswered}{' '}
-          {t('exam.unanswered')} · {result.percentage}%
-        </p>
-      </div>
-      <div className="mt-5 grid gap-4 sm:grid-cols-2">
-        {[
-          [t('exam.byTopic'), counts((q) => q.topic)],
-          [
-            t('exam.byFormat'),
-            counts((q) => t(`question.type.${q.type ?? 'single_choice'}`)),
-          ],
-          [
-            t('exam.byMedia'),
-            counts((q) =>
-              t(
-                `question.media.${q.media?.some((m) => m.kind === 'video' || m.kind === 'gif') ? 'animated' : q.media?.length ? 'image' : 'text'}`,
-              ),
-            ),
-          ],
-        ].map(([heading, groups]) => (
-          <section className="rounded-xl bg-white p-4" key={heading as string}>
-            <h2 className="font-bold">{heading as string}</h2>
-            <ul>
-              {(
-                groups as Array<[string, { correct: number; total: number }]>
-              ).map(([name, count]) => (
-                <li key={name}>
-                  {name}: {count.correct}/{count.total}
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
-      </div>
-      <h2 className="mt-6 text-xl font-bold">{t('exam.review')}</h2>
-      {result.questions.map((item, i) => (
-        <div key={item.question.id} className="mt-3 rounded-xl bg-white p-4">
-          <div className="flex gap-2">
-            <strong>{i + 1}.</strong>
-            <RichTextContent
-              value={
-                locale === 'en' && item.question.textEn
-                  ? item.question.textEn
-                  : item.question.text
-              }
-            />
-          </div>
-          <div className={item.correct ? 'text-green-700' : 'text-red-700'}>
-            <strong>
-              {item.correct ? t('exam.correctLabel') : t('exam.incorrectLabel')}
-            </strong>
-            <RichTextContent
-              value={
-                locale === 'en' && item.explanationEn
-                  ? item.explanationEn
-                  : item.explanation
-              }
-            />
-          </div>
-          {!['hotspot', 'drag_single', 'drag_order'].includes(
-            item.question.type ?? '',
-          ) && <HistoricalMedia assets={item.question.media ?? []} />}
-          <QuestionInput
-            question={item.question}
-            value={
-              item.selectedAnswer ??
-              (item.selectedAnswerId
-                ? { answerIds: [item.selectedAnswerId] }
-                : {})
-            }
-            mediaID={item.question.media?.[0]?.id}
-            disabled
-            reveal
-            correctAnswer={
-              item.correctAnswer ??
-              (item.correctAnswerId
-                ? { answerIds: [item.correctAnswerId] }
-                : {})
-            }
-            onChange={() => undefined}
-          />
-        </div>
-      ))}
-      <Link
-        to="/exams"
-        className="mt-6 inline-block rounded-xl bg-ocean px-4 py-3 font-bold text-white"
+    <div className="mx-auto max-w-5xl space-y-5">
+      <section
+        className="rounded-3xl bg-[#0F2942] p-6 text-white shadow-sm sm:p-8"
+        aria-labelledby="exam-result-heading"
       >
-        {t('exam.tryAnother')}
-      </Link>
+        <div className="flex flex-col gap-7 lg:flex-row lg:items-start lg:justify-between">
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-3">
+              <p className="text-xs font-bold tracking-widest text-sky-200">
+                {t('exam.complete')}
+              </p>
+              <span
+                className={`rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wide ${result.passed ? 'bg-emerald-200 text-emerald-950' : 'bg-amber-200 text-amber-950'}`}
+              >
+                {result.passed
+                  ? t('exam.passedStatus')
+                  : t('dashboard.notPassed')}
+              </span>
+            </div>
+            <h1
+              id="exam-result-heading"
+              className="mt-4 text-3xl font-bold sm:text-4xl"
+            >
+              {result.correctAnswers} / {total}{' '}
+              <span className="text-xl font-semibold text-slate-200">
+                {t('exam.correct')}
+              </span>
+            </h1>
+            <p className="mt-2 text-sm text-slate-200">
+              {result.correctAnswers} {t('exam.correct')} ·{' '}
+              {result.incorrectAnswers} {t('exam.incorrect')} ·{' '}
+              {result.unanswered} {t('exam.unanswered')} · {result.percentage}%
+            </p>
+            <div className="mt-6 max-w-2xl">
+              <div
+                className="relative h-3 rounded-full bg-white/20"
+                role="progressbar"
+                aria-label={t('exam.scoreProgress')}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={Math.max(0, Math.min(100, result.percentage))}
+              >
+                <div
+                  className="h-full rounded-full bg-teal-300"
+                  style={{ width: `${percentage}%` }}
+                />
+                {passPercentage !== undefined && (
+                  <span
+                    className="absolute -top-1 h-5 w-0.5 -translate-x-1/2 rounded bg-white"
+                    style={{ left: `${passPercentage}%` }}
+                    aria-hidden="true"
+                  />
+                )}
+              </div>
+              <p className="mt-2 text-sm font-medium text-slate-200">
+                {passing !== undefined && total
+                  ? `${passing} / ${total} (${Math.round(passPercentage!)}%) ${total === 50 && passing === 44 ? t('exam.cbrPassMark') : t('exam.passMark')}`
+                  : t('exam.passMarkUnavailable')}
+              </p>
+            </div>
+          </div>
+          <div className="flex shrink-0 flex-col gap-3 lg:min-w-48">
+            <button
+              type="button"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-teal-300 px-5 py-3 font-bold text-slate-950 hover:bg-teal-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              onClick={() => {
+                setFilter('mistakes');
+                setExpanded(null);
+                reviewRef.current?.scrollIntoView?.({
+                  behavior: 'smooth',
+                  block: 'start',
+                });
+                reviewRef.current?.focus({ preventScroll: true });
+              }}
+            >
+              <ArrowDown size={18} />
+              {t('exam.reviewMistakes')}
+            </button>
+            <button
+              type="button"
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/60 px-5 py-3 font-bold text-white hover:bg-white/10 disabled:opacity-60"
+              disabled={retake.isPending}
+              onClick={() => retake.mutate()}
+            >
+              <RotateCcw size={18} />
+              {retake.isPending ? t('exam.preparing') : t('exam.retake')}
+            </button>
+          </div>
+        </div>
+        {retake.error && (
+          <p role="alert" className="mt-4 text-sm text-amber-200">
+            {retake.error instanceof APIError && retake.error.status === 409
+              ? t('exam.retakeActive')
+              : t('exam.startError')}{' '}
+            <Link className="underline" to="/exams">
+              {t('exam.openExams')}
+            </Link>
+          </p>
+        )}
+      </section>
+
+      <section
+        className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
+        aria-labelledby="results-by-topic"
+      >
+        <h2 id="results-by-topic" className="text-xl font-bold text-ink">
+          {t('exam.byTopic')}
+        </h2>
+        <ul className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2">
+          {sortedTopics.map(([topicId, count]) => {
+            const title = topicTitle(topicId);
+            const ratio = count.correct / count.total;
+            const color =
+              ratio >= 0.8
+                ? 'text-emerald-600'
+                : ratio >= 0.5
+                  ? 'text-amber-600'
+                  : 'text-rose-600';
+            return (
+              <li key={topicId}>
+                <Link
+                  className="flex h-full items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white p-4 transition hover:border-slate-300 hover:bg-slate-50/80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600"
+                  to={`/topics/${encodeURIComponent(topicId)}`}
+                >
+                  <span className="min-w-0 font-medium text-slate-900">
+                    {title}
+                  </span>
+                  <span className="flex shrink-0 items-center gap-3">
+                    <span className="flex flex-col items-end leading-tight">
+                      <strong
+                        className={`whitespace-nowrap text-lg font-bold tabular-nums ${color}`}
+                      >
+                        {count.correct} / {count.total}
+                      </strong>
+                      <span className="text-xs text-slate-500">
+                        {t('exam.correct')}
+                      </span>
+                    </span>
+                    <span className="sr-only">{t('exam.viewTopic')}</span>
+                    <ChevronRight
+                      className="text-slate-400"
+                      size={18}
+                      aria-hidden="true"
+                    />
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+
+      <section
+        ref={reviewRef}
+        tabIndex={-1}
+        className="scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-teal-600 sm:p-6"
+        aria-labelledby="exam-question-review"
+      >
+        <div>
+          <h2 id="exam-question-review" className="text-xl font-bold text-ink">
+            {t('exam.questionReview')}
+          </h2>
+          <p className="mt-1 text-sm text-slate-500">
+            {t('exam.reviewDescription')}
+          </p>
+        </div>
+        <div
+          className="mt-4 flex flex-wrap gap-2"
+          role="group"
+          aria-label={t('exam.reviewFilters')}
+        >
+          {filters.map(({ key, label }) => (
+            <button
+              key={key}
+              type="button"
+              aria-pressed={filter === key}
+              className={`rounded-full border px-3 py-2 text-sm font-semibold ${filter === key ? 'border-teal-700 bg-teal-50 text-teal-800' : 'border-slate-200 text-slate-600 hover:bg-slate-50'}`}
+              onClick={() => {
+                setFilter(key);
+                setExpanded(null);
+              }}
+            >
+              {label} ({statusCounts[key]})
+            </button>
+          ))}
+        </div>
+        {filtered.length === 0 ? (
+          <p className="py-8 text-center text-sm text-slate-500">
+            {t('exam.noReviewQuestions')}
+          </p>
+        ) : (
+          <ol className="mt-4 divide-y divide-slate-100">
+            {filtered.map(({ item, index, answer, status }) => {
+              const question = item.question;
+              const isExpanded = expanded === question.id;
+              const correct =
+                item.correctAnswer ??
+                (item.correctAnswerId
+                  ? { answerIds: [item.correctAnswerId] }
+                  : undefined);
+              const selectedText =
+                reviewAnswerText(answer, question, locale) ||
+                t('exam.noAnswer');
+              const correctText =
+                reviewAnswerText(correct, question, locale) ||
+                t('exam.answerUnavailable');
+              const fullText =
+                locale === 'en' && question.textEn
+                  ? question.textEn
+                  : question.text;
+              return (
+                <li key={question.id}>
+                  <button
+                    type="button"
+                    aria-expanded={isExpanded}
+                    aria-controls={`exam-review-${index}`}
+                    className="flex w-full items-start gap-3 py-4 text-left hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-600"
+                    onClick={() => setExpanded(isExpanded ? null : question.id)}
+                  >
+                    <span className="shrink-0 rounded-lg bg-slate-100 px-2 py-1 text-sm font-bold text-slate-600">
+                      #{index + 1}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="flex flex-wrap items-center gap-2">
+                        <span
+                          className={`rounded-full px-2 py-0.5 text-xs font-bold ${statusClass(status)}`}
+                        >
+                          {labelForStatus(status)}
+                        </span>
+                        <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">
+                          {topicTitle(question.topic)}
+                        </span>
+                      </span>
+                      <span className="mt-2 block line-clamp-2 font-medium text-ink">
+                        {questionPreview(fullText)}
+                      </span>
+                    </span>
+                    <ChevronDown
+                      className={`mt-2 shrink-0 text-slate-500 transition-transform ${isExpanded ? 'rotate-180' : ''}`}
+                      size={20}
+                    />
+                  </button>
+                  <div
+                    id={`exam-review-${index}`}
+                    hidden={!isExpanded}
+                    className="pb-5 pl-0 sm:pl-12"
+                  >
+                    {isExpanded && (
+                      <>
+                        <RichTextContent
+                          value={fullText}
+                          className="text-slate-800"
+                        />
+                        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                          <div
+                            className={`rounded-xl border p-3 ${status === 'incorrect' ? 'border-red-200 bg-red-50 text-red-900' : 'border-slate-200 bg-slate-50 text-slate-700'}`}
+                          >
+                            <p className="text-xs font-bold uppercase tracking-wide">
+                              {t('exam.yourAnswer')}
+                            </p>
+                            <p className="mt-1 break-words">{selectedText}</p>
+                          </div>
+                          <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-emerald-900">
+                            <p className="text-xs font-bold uppercase tracking-wide">
+                              {t('exam.correctAnswer')}
+                            </p>
+                            <p className="mt-1 break-words">{correctText}</p>
+                          </div>
+                        </div>
+                        {(!['hotspot', 'drag_single', 'drag_order'].includes(
+                          question.type ?? '',
+                        ) ||
+                          (question.type === 'drag_order' &&
+                            question.interaction?.textOnly)) && (
+                          <HistoricalMedia assets={question.media ?? []} />
+                        )}
+                        <QuestionInput
+                          question={question}
+                          value={answer ?? {}}
+                          mediaID={question.media?.[0]?.id}
+                          disabled
+                          reveal
+                          correctAnswer={correct}
+                          onChange={() => undefined}
+                        />
+                        {(item.explanation || item.explanationEn) && (
+                          <div className="mt-4 rounded-xl bg-sky-50 p-4 text-slate-800">
+                            <h3 className="mb-1 font-bold">
+                              {t('exam.explanation')}
+                            </h3>
+                            <RichTextContent
+                              value={
+                                locale === 'en' && item.explanationEn
+                                  ? item.explanationEn
+                                  : item.explanation
+                              }
+                            />
+                          </div>
+                        )}
+                      </>
+                    )}
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        )}
+      </section>
     </div>
   );
 }

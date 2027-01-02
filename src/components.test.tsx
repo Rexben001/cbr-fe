@@ -1,10 +1,26 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, waitFor, within } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
+import { MemoryRouter, useLocation } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { authAPI } from './api/auth';
 import { featureAPI } from './api/features';
 import { Shell } from './components';
+
+function CurrentLocation() {
+  const location = useLocation();
+  return (
+    <span data-testid="location">
+      {location.pathname}
+      {location.search}
+    </span>
+  );
+}
 
 describe('learner shell', () => {
   afterEach(() => vi.restoreAllMocks());
@@ -65,6 +81,7 @@ describe('learner shell', () => {
         <MemoryRouter initialEntries={['/search']}>
           <Shell>
             <h1>Search</h1>
+            <CurrentLocation />
           </Shell>
         </MemoryRouter>
       </QueryClientProvider>,
@@ -82,5 +99,18 @@ describe('learner shell', () => {
     expect(
       within(navigation).getByRole('link', { name: 'Signs' }),
     ).toHaveAttribute('href', '/traffic-signs');
+    const headerSearch = within(screen.getByRole('banner')).getByRole('search');
+    expect(
+      within(headerSearch.parentElement!).getByRole('button', {
+        name: /learner/i,
+      }),
+    ).toBeInTheDocument();
+    fireEvent.change(within(headerSearch).getByRole('textbox'), {
+      target: { value: 'priority signs' },
+    });
+    fireEvent.submit(headerSearch);
+    expect(screen.getByTestId('location')).toHaveTextContent(
+      '/search?q=priority%20signs',
+    );
   });
 });

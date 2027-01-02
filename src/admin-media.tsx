@@ -551,6 +551,18 @@ export function AdminMediaPage() {
                       className="admin-field min-h-28"
                     />
                   </label>
+                  {(['transcriptNl', 'transcriptEn'] as const).map((field) => (
+                    <label key={field} className="admin-label">
+                      {field}
+                      <textarea
+                        className="admin-field min-h-28"
+                        value={editing[field] ?? ''}
+                        onChange={(e) =>
+                          setEditing({ ...editing, [field]: e.target.value })
+                        }
+                      />
+                    </label>
+                  ))}
                 </>
               )}
               <label className="admin-label">

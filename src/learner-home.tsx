@@ -4,7 +4,6 @@ import { Link } from 'react-router-dom';
 import { authAPI } from './api/auth';
 import { learningAPI } from './api/learning';
 import { ErrorState, Loading } from './components';
-import { LearningSearch } from './learner-search';
 import { useTranslation } from './i18n';
 
 export function LearnerHome() {
@@ -64,17 +63,6 @@ export function LearnerHome() {
           <BookOpen size={19} />
           {next ? t('home.continue') : t('home.start')} →
         </Link>
-      </section>
-
-      <section
-        className="rounded-2xl border border-sky bg-sky/50 p-4 sm:p-5"
-        aria-labelledby="home-search-title"
-      >
-        <p className="text-sm font-bold text-ocean">{t('home.find')}</p>
-        <h2 id="home-search-title" className="mb-3 text-xl font-bold">
-          {t('home.searchAll')}
-        </h2>
-        <LearningSearch compact />
       </section>
 
       <section aria-labelledby="quick-access-title">

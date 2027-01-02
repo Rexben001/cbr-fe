@@ -135,6 +135,18 @@ test('mixed-format exam preserves answers and shows review after submission', as
       });
     if (path === '/api/v1/features')
       return json({ features: { mock_exams: true } });
+    if (path === '/api/v1/topics')
+      return json({
+        topics: [
+          {
+            id: 'topic',
+            slug: 'topic',
+            title: 'Priority rules',
+            description: '',
+            displayOrder: 1,
+          },
+        ],
+      });
     if (path.includes('/media/') && path.endsWith('/access'))
       return json({
         media: {
@@ -237,6 +249,12 @@ test('mixed-format exam preserves answers and shows review after submission', as
     .getByRole('button', { name: /submit/i })
     .click();
   await expect(page).toHaveURL(/\/results$/);
-  await expect(page.getByText('Results by answer format')).toBeVisible();
+  await expect(page.getByText('Results by topic')).toBeVisible();
+  await expect(
+    page.getByRole('link', { name: /Priority rules.*View topic/i }),
+  ).toHaveAttribute('href', '/topics/topic');
+  await expect(page.getByText('Results by answer format')).toHaveCount(0);
+  await expect(page.getByText('Results by media')).toHaveCount(0);
+  await page.getByRole('button', { name: /#1.*Text question/ }).click();
   await expect(page.getByText('Review explanation').first()).toBeVisible();
 });

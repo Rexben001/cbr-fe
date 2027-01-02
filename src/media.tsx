@@ -10,7 +10,28 @@ import { useTranslation } from './i18n';
 
 type MediaContentType = 'lesson' | 'question' | 'scenario';
 
-export function MediaPreview({
+export function MediaPreview({ asset, replayKey }: { asset: MediaAsset; replayKey?: string }) {
+  const needsFallback = asset.kind === 'video' && Boolean(asset.fallbackMediaId) &&
+    typeof document !== 'undefined' &&
+    !document.createElement('video').canPlayType('video/mp4; codecs="avc1.42E01E"');
+  return needsFallback
+    ? <FallbackVideo asset={asset} replayKey={replayKey} />
+    : <MediaPreviewContent asset={asset} replayKey={replayKey} />;
+}
+
+function FallbackVideo({ asset, replayKey }: { asset: MediaAsset; replayKey?: string }) {
+  const { t } = useTranslation();
+  const fallback = useQuery({
+    queryKey: ['media-access', asset.fallbackMediaId],
+    queryFn: () => learningAPI.mediaAccess(asset.fallbackMediaId!),
+    retry: false,
+    staleTime: 60_000,
+  });
+  if (fallback.isLoading) return <p className="p-4" role="status">{t('common.loading')}</p>;
+  return <MediaPreviewContent asset={{ ...asset, url: fallback.data?.media.url || asset.url }} replayKey={replayKey} />;
+}
+
+function MediaPreviewContent({
   asset: originalAsset,
   replayKey,
 }: {
@@ -26,6 +47,10 @@ export function MediaPreview({
     caption:
       (locale === 'nl' ? originalAsset.captionNl : originalAsset.captionEn) ||
       originalAsset.caption,
+    transcript:
+      (locale === 'nl'
+        ? originalAsset.transcriptNl
+        : originalAsset.transcriptEn) || originalAsset.transcript,
   };
   const [failedURL, setFailedURL] = useState('');
   const [showAnimation, setShowAnimation] = useState(false);
@@ -323,6 +348,20 @@ export function LearnerMedia({
       ))}
     </section>
   );
+}
+
+export function FeedbackMedia({ id }: { id: string }) {
+  const media = useQuery({
+    queryKey: ['media-access', id],
+    queryFn: () => learningAPI.mediaAccess(id),
+    enabled: Boolean(id),
+    retry: false,
+  });
+  return media.data ? (
+    <div className="mt-3">
+      <MediaPreview asset={media.data.media} />
+    </div>
+  ) : null;
 }
 
 export function AdminMediaPicker({

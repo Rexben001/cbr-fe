@@ -47,14 +47,14 @@ describe('LearningSearch', () => {
     });
     render(
       <QueryClientProvider client={client}>
-        <MemoryRouter>
+        <MemoryRouter initialEntries={['/search?q=priority']}>
           <LearningSearch />
         </MemoryRouter>
       </QueryClientProvider>,
     );
-    fireEvent.change(screen.getByLabelText(/search all learning content/i), {
-      target: { value: 'priority' },
-    });
+    expect(screen.getByLabelText(/search all learning content/i)).toHaveValue(
+      'priority',
+    );
     expect(
       await screen.findByRole('link', {
         name: /understanding priority signs/i,

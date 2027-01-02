@@ -39,10 +39,27 @@ describe('rich text conversion', () => {
   });
 
   it('round-trips an embedded lesson quiz reference', () => {
-    const markdown = 'Read this first.\n\n[[lesson-quiz:priority-check]]\n\nContinue learning.';
+    const markdown =
+      'Read this first.\n\n[[lesson-quiz:priority-check]]\n\nContinue learning.';
     const html = markdownToHTML(markdown);
 
     expect(html).toContain('data-rich-lesson-quiz-id="priority-check"');
     expect(htmlToMarkdown(html)).toBe(markdown);
+  });
+
+  it('round-trips markdown tables with alignment, inline formatting and escaped pipes', () => {
+    const markdown =
+      '| Road user | Rule |\n| :--- | ---: |\n| **Cyclist** | Give way \\| stop |\n| Car | [Rule](https://example.com) |';
+    const html = markdownToHTML(markdown);
+    expect(html).toContain('<table>');
+    expect(html).toContain('<th style="text-align: left">Road user</th>');
+    expect(htmlToMarkdown(html)).toBe(markdown);
+  });
+
+  it('escapes HTML inside table cells and leaves non-table pipe text alone', () => {
+    expect(
+      markdownToHTML('| A | B |\n| --- | --- |\n| <img src=x> | safe |'),
+    ).toContain('&lt;img src=x&gt;');
+    expect(markdownToHTML('A | B\nnot a separator')).not.toContain('<table>');
   });
 });

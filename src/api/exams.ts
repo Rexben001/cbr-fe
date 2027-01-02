@@ -17,6 +17,7 @@ export interface ExamMedia {
 export interface ExamQuestion {
   id: string;
   topic: string;
+  lessonId?: string;
   text: string;
   textEn?: string;
   options: AnswerOption[];
@@ -41,6 +42,10 @@ export interface Exam {
 export interface ExamResult {
   id: string;
   status: string;
+  totalQuestions?: number;
+  passingScore?: number;
+  paperId?: string;
+  extendedTime?: boolean;
   correctAnswers: number;
   incorrectAnswers: number;
   unanswered: number;
@@ -55,6 +60,7 @@ export interface ExamResult {
     explanation: string;
     explanationEn?: string;
     correct: boolean;
+    answered?: boolean;
   }>;
 }
 export interface ExamHistoryItem {
@@ -73,14 +79,31 @@ export interface ExamPerformance {
   averageScore: number;
   recent: ExamHistoryItem[];
 }
+export interface ExamPaper {
+  id: string;
+  title: string;
+  titleEn: string;
+  questionCount: number;
+  passingScore: number;
+  durationSeconds: number;
+  extendedDurationSeconds: number;
+}
 export const examsAPI = {
+  papers: () =>
+    request<{ papers: ExamPaper[] }>('/api/v1/exams/papers').then(
+      (v) => v.papers,
+    ),
   settings: () =>
     request<{
       questionCount: number;
       passingScore: number;
       durationSeconds: number;
     }>('/api/v1/exams/settings'),
-  start: () => request<Exam>('/api/v1/exams', { method: 'POST' }),
+  start: (paperId?: string, extended = false) =>
+    request<Exam>('/api/v1/exams', {
+      method: 'POST',
+      ...(paperId ? { body: JSON.stringify({ paperId, extended }) } : {}),
+    }),
   active: () => request<Exam>('/api/v1/exams/active'),
   get: (id: string) => request<Exam>(`/api/v1/exams/${id}`),
   result: (id: string) => request<ExamResult>(`/api/v1/exams/${id}/result`),

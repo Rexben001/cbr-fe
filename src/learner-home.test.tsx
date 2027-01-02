@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { LearnerHome } from './learner-home';
 
 describe('LearnerHome', () => {
-  it('orders continue, one prominent search, compact topics, and quick access', async () => {
+  it('shows continue learning, compact topics, and quick access', async () => {
     vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
       const url = String(input);
       if (url.endsWith('/auth/me'))
@@ -88,21 +88,8 @@ describe('LearnerHome', () => {
       'Priority basics',
     );
     expect(
-      screen.getAllByRole('textbox', { name: /search all learning content/i }),
-    ).toHaveLength(1);
-    expect(
-      screen.queryByRole('link', { name: /search all lessons/i }),
-    ).not.toBeInTheDocument();
-    const searchHeading = screen.getByRole('heading', {
-      name: /search all content/i,
-    });
-    const topicsHeading = screen.getByRole('heading', {
-      name: /explore topics/i,
-    });
-    expect(
-      searchHeading.compareDocumentPosition(topicsHeading) &
-        Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
+      screen.getByRole('heading', { name: /explore topics/i }),
+    ).toBeInTheDocument();
     expect(await screen.findByText('1 lesson')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /scenarios/i })).toHaveAttribute(
       'href',

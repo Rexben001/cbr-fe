@@ -1,5 +1,12 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { adminAPI } from './api/admin';
@@ -9,6 +16,118 @@ import { RichTextContent, RichTextEditor } from './rich-text';
 afterEach(() => vi.restoreAllMocks());
 
 describe('RichTextContent media', () => {
+  it('renders stored markdown tables for learners', () => {
+    render(
+      <RichTextContent
+        value={'| Vehicle | Action |\n| --- | --- |\n| Car | Wait |'}
+      />,
+    );
+    expect(screen.getByRole('table')).toBeInTheDocument();
+    expect(
+      screen.getByRole('columnheader', { name: 'Vehicle' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('cell', { name: 'Wait' })).toBeInTheDocument();
+  });
+
+  it('loads, edits and stores a markdown table in the editor', async () => {
+    function Harness() {
+      const [value, setValue] = useState(
+        '| Vehicle | Action |\n| --- | --- |\n| Car | Wait |',
+      );
+      return (
+        <>
+          <output data-testid="table-markdown">{value}</output>
+          <RichTextEditor value={value} onChange={setValue} label="Article" />
+        </>
+      );
+    }
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+    render(
+      <QueryClientProvider client={client}>
+        <Harness />
+      </QueryClientProvider>,
+    );
+    const editor = await screen.findByRole('textbox', { name: 'Article' });
+    expect(
+      within(editor).getByRole('columnheader', { name: 'Vehicle' }),
+    ).toBeInTheDocument();
+    fireEvent.click(within(editor).getByRole('cell', { name: 'Wait' }));
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Add table row' }),
+    );
+    await waitFor(() => {
+      const markdown = screen.getByTestId('table-markdown').textContent ?? '';
+      expect(markdown).toContain('| Car | Wait |');
+      expect(markdown).toContain('|  |  |');
+    });
+  });
+
+  it('converts a pasted markdown table into editable cells', async () => {
+    function Harness() {
+      const [value, setValue] = useState('');
+      return (
+        <>
+          <output data-testid="pasted-markdown">{value}</output>
+          <RichTextEditor value={value} onChange={setValue} label="Article" />
+        </>
+      );
+    }
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+    render(
+      <QueryClientProvider client={client}>
+        <Harness />
+      </QueryClientProvider>,
+    );
+    const editor = await screen.findByRole('textbox', { name: 'Article' });
+    act(() => editor.focus());
+    fireEvent.paste(editor, {
+      clipboardData: {
+        getData: (type: string) =>
+          type === 'text/plain'
+            ? '| Sign | Meaning |\n| --- | --- |\n| B7 | Stop |'
+            : '',
+      },
+    });
+    expect(
+      await within(editor).findByRole('cell', { name: 'Stop' }),
+    ).toBeInTheDocument();
+    expect(screen.getByTestId('pasted-markdown')).toHaveTextContent(
+      '| B7 | Stop |',
+    );
+  });
+
+  it('inserts a new editable table', async () => {
+    function Harness() {
+      const [value, setValue] = useState('Introduction');
+      return (
+        <>
+          <output data-testid="inserted-markdown">{value}</output>
+          <RichTextEditor value={value} onChange={setValue} label="Article" />
+        </>
+      );
+    }
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+    render(
+      <QueryClientProvider client={client}>
+        <Harness />
+      </QueryClientProvider>,
+    );
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Insert table' }),
+    );
+    expect(await screen.findByRole('table')).toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.getByTestId('inserted-markdown').textContent).toContain(
+        '| --- | --- | --- |',
+      ),
+    );
+  });
   it('resolves and renders an embedded private media asset for a learner', async () => {
     vi.spyOn(learningAPI, 'mediaAccess').mockResolvedValue({
       media: {

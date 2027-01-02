@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { learningAPI } from './api/learning';
 import type { AnswerResult, QuestionAnswer, QuestionView } from './api/types';
 import { ErrorState } from './components';
-import { LearnerMedia } from './media';
+import { FeedbackMedia, LearnerMedia } from './media';
 import { RichTextContent } from './rich-text';
 import { useNotifications } from './notifications';
 import { answerIsComplete, QuestionInput } from './question-input';
@@ -284,6 +284,9 @@ export function PracticeSession({
                     : result.explanation
                 }
               />
+              {result.feedbackMediaId && (
+                <FeedbackMedia id={result.feedbackMediaId} />
+              )}
             </div>
           </div>
         )}

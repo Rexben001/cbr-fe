@@ -1,6 +1,13 @@
 import Link from '@tiptap/extension-link';
 import { Node } from '@tiptap/core';
 import {
+  Table,
+  TableCell,
+  TableHeader,
+  TableRow,
+} from '@tiptap/extension-table';
+import { DOMParser as ProseMirrorDOMParser } from '@tiptap/pm/model';
+import {
   EditorContent,
   NodeViewProps,
   NodeViewWrapper,
@@ -31,12 +38,17 @@ import {
   Redo2,
   RemoveFormatting,
   Search,
+  Table2,
   Trash2,
   Undo2,
   X,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { htmlToMarkdown, markdownToHTML } from './rich-text-format';
+import {
+  hasMarkdownTable,
+  htmlToMarkdown,
+  markdownToHTML,
+} from './rich-text-format';
 import {
   adminAPI,
   type AdminLessonQuiz,
@@ -1035,6 +1047,10 @@ const extensions = [
     openOnClick: false,
     HTMLAttributes: { rel: 'noopener noreferrer' },
   }),
+  Table.configure({ resizable: false }),
+  TableRow,
+  TableHeader,
+  TableCell,
   MediaAssetNode,
   LessonQuizNode,
 ];
@@ -1219,11 +1235,24 @@ export function RichTextEditor({
   const editor = useEditor({
     extensions,
     content: markdownToHTML(value),
+    shouldRerenderOnTransaction: true,
     editorProps: {
       attributes: {
         class: 'wysiwyg-surface prose prose-slate max-w-none',
         role: 'textbox',
         'aria-label': label,
+      },
+      handlePaste(view, event) {
+        const text = event.clipboardData?.getData('text/plain') ?? '';
+        const html = event.clipboardData?.getData('text/html') ?? '';
+        if (!hasMarkdownTable(text) || /<table\b/i.test(html)) return false;
+        const container = document.createElement('div');
+        container.innerHTML = markdownToHTML(text);
+        const slice = ProseMirrorDOMParser.fromSchema(
+          view.state.schema,
+        ).parseSlice(container);
+        view.dispatch(view.state.tr.replaceSelection(slice).scrollIntoView());
+        return true;
       },
     },
     onUpdate: ({ editor }) => onChange(htmlToMarkdown(editor.getHTML())),
@@ -1272,6 +1301,7 @@ export function RichTextEditor({
     <button
       type="button"
       aria-label={name}
+      title={name}
       aria-pressed={active}
       onClick={action}
       className={`wysiwyg-tool ${active ? 'wysiwyg-tool-active' : ''}`}
@@ -1367,6 +1397,51 @@ export function RichTextEditor({
             <Quote />,
           )}
           {button('Link', editor.isActive('link'), link, <LinkIcon />)}
+          {button(
+            'Insert table',
+            false,
+            () =>
+              editor
+                .chain()
+                .focus()
+                .insertTable({ rows: 3, cols: 3, withHeaderRow: true })
+                .run(),
+            <Table2 />,
+          )}
+          {editor.isActive('table') && (
+            <>
+              {button(
+                'Add table row',
+                false,
+                () => editor.chain().focus().addRowAfter().run(),
+                <span>+R</span>,
+              )}
+              {button(
+                'Add table column',
+                false,
+                () => editor.chain().focus().addColumnAfter().run(),
+                <span>+C</span>,
+              )}
+              {button(
+                'Delete table row',
+                false,
+                () => editor.chain().focus().deleteRow().run(),
+                <span>−R</span>,
+              )}
+              {button(
+                'Delete table column',
+                false,
+                () => editor.chain().focus().deleteColumn().run(),
+                <span>−C</span>,
+              )}
+              {button(
+                'Delete table',
+                false,
+                () => editor.chain().focus().deleteTable().run(),
+                <Trash2 />,
+              )}
+            </>
+          )}
           {button(
             'Insert media',
             false,

@@ -13,7 +13,7 @@ import { APIError } from './api/client';
 import type { QuestionAnswer, QuizResult, QuizView } from './api/types';
 import { BackLink, ErrorState, Loading, PrimaryLink } from './components';
 import { LessonRenderer } from './lesson-blocks';
-import { LearnerMedia } from './media';
+import { FeedbackMedia, LearnerMedia } from './media';
 import { RichTextContent } from './rich-text';
 import { PracticeSession } from './practice-session';
 import { HighlightableLesson } from './lesson-highlights';
@@ -778,6 +778,9 @@ export function ResultsPage() {
                       : item.explanation
                   }
                 />
+              )}
+              {item.feedbackMediaId && (
+                <FeedbackMedia id={item.feedbackMediaId} />
               )}
               {quiz?.questions.find(
                 (question) => question.id === item.questionId,

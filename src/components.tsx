@@ -23,7 +23,7 @@ import {
   Languages,
 } from 'lucide-react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Link, NavLink, useLocation } from 'react-router-dom';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useEffect, useRef, useState } from 'react';
 import type { PropsWithChildren } from 'react';
 import { authAPI, type Learner } from './api/auth';
@@ -240,6 +240,7 @@ function LearnerHeader({
   loggingOut: boolean;
 }) {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const featureFlags = useFeatureFlags();
   const enabled = (features: FeatureKey[]) =>
     features.length === 0 ||
@@ -260,6 +261,7 @@ function LearnerHeader({
   const [moreOpen, setMoreOpen] = useState(false);
   const [userOpen, setUserOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [headerSearch, setHeaderSearch] = useState('');
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const close = (event: MouseEvent) => {
@@ -305,19 +307,21 @@ function LearnerHeader({
           aria-label={t('nav.main')}
           className="hidden items-center gap-1 md:flex"
         >
-          {visiblePrimary.map(({ to, labelKey, icon: Icon }) => (
-            <NavLink
-              key={to}
-              to={to}
-              end={to === '/'}
-              className={({ isActive }) =>
-                `header-nav-link ${isActive ? 'header-nav-active' : ''}`
-              }
-            >
-              <Icon size={16} />
-              {t(labelKey)}
-            </NavLink>
-          ))}
+          {visiblePrimary
+            .filter(({ to }) => to !== '/search')
+            .map(({ to, labelKey, icon: Icon }) => (
+              <NavLink
+                key={to}
+                to={to}
+                end={to === '/'}
+                className={({ isActive }) =>
+                  `header-nav-link ${isActive ? 'header-nav-active' : ''}`
+                }
+              >
+                <Icon size={16} />
+                {t(labelKey)}
+              </NavLink>
+            ))}
           {visibleSecondary.length > 0 && (
             <div className="relative">
               <button
@@ -354,12 +358,37 @@ function LearnerHeader({
           )}
         </nav>
         <div className="hidden items-center gap-3 md:flex">
-          <span className="text-xs font-semibold text-slate-500">CBR B</span>
+          <span className="hidden text-xs font-semibold text-slate-500 lg:inline">CBR B</span>
+          {featureFlags.data?.global_search !== false && (
+            <form
+              role="search"
+              onSubmit={(event) => {
+                event.preventDefault();
+                const query = headerSearch.trim();
+                navigate(
+                  query ? `/search?q=${encodeURIComponent(query)}` : '/search',
+                );
+                close();
+              }}
+              className="header-search"
+            >
+              <button type="submit" aria-label={t('nav.search')}>
+                <Search size={17} aria-hidden="true" />
+              </button>
+              <input
+                aria-label={t('search.input')}
+                placeholder={t('nav.search')}
+                value={headerSearch}
+                onChange={(event) => setHeaderSearch(event.target.value)}
+              />
+            </form>
+          )}
           {learner ? (
             <div className="relative">
               <button
                 type="button"
                 className="header-user"
+                aria-label={`${learner.displayName} — ${t('nav.profile')}`}
                 aria-expanded={userOpen}
                 aria-haspopup="menu"
                 onClick={() => {

@@ -156,6 +156,8 @@ export interface MediaAsset {
     notes?: string;
   }>;
   transcript: string;
+  transcriptNl?: string;
+  transcriptEn?: string;
   language: string;
   sourceReference: string;
   status: 'processing' | 'available' | 'archived' | 'failed';
@@ -257,6 +259,17 @@ export interface AdminLessonQuizRevision {
   quiz: AdminLessonQuiz;
   createdAt: string;
 }
+export interface AdminMockExam {
+  id: string;
+  title: string;
+  titleEn: string;
+  status: 'draft' | 'published' | 'archived';
+  questionCount: number;
+  passingScore: number;
+  durationSeconds: number;
+  extendedDurationSeconds: number;
+  questionIds: string[];
+}
 
 function uploadMedia(
   file: File,
@@ -306,6 +319,15 @@ const transition = (
   });
 
 export const adminAPI = {
+  mockExams: () =>
+    request<{ exams: AdminMockExam[] }>('/api/v1/admin/mock-exams').then(
+      (v) => v.exams,
+    ),
+  updateMockExam: (exam: AdminMockExam) =>
+    request<void>(`/api/v1/admin/mock-exams/${exam.id}`, {
+      method: 'PUT',
+      body: JSON.stringify(exam),
+    }),
   featureFlags: () =>
     request<{ featureFlags: FeatureFlag[] }>(
       '/api/v1/admin/feature-flags',

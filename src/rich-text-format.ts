@@ -17,6 +17,53 @@ const decodeTitle = (value: string | undefined) => {
   }
 };
 
+function tableCells(line: string): string[] {
+  let text = line.trim();
+  if (text.startsWith('|')) text = text.slice(1);
+  if (text.endsWith('|') && !text.endsWith('\\|')) text = text.slice(0, -1);
+  const cells: string[] = [];
+  let cell = '';
+  for (let i = 0; i < text.length; i++) {
+    if (text[i] === '\\' && text[i + 1] === '|') {
+      cell += '|';
+      i++;
+    } else if (text[i] === '|') {
+      cells.push(cell.trim());
+      cell = '';
+    } else cell += text[i];
+  }
+  cells.push(cell.trim());
+  return cells;
+}
+
+function tableHeader(lines: string[], index: number) {
+  const header = lines[index];
+  const separator = lines[index + 1];
+  if (!header?.includes('|') || !separator?.includes('|')) return null;
+  const cells = tableCells(header);
+  const markers = tableCells(separator);
+  if (
+    cells.length !== markers.length ||
+    !markers.every((part) => /^:?-{3,}:?$/.test(part))
+  )
+    return null;
+  const alignments = markers.map((part) =>
+    part.startsWith(':') && part.endsWith(':')
+      ? 'center'
+      : part.endsWith(':')
+        ? 'right'
+        : part.startsWith(':')
+          ? 'left'
+          : '',
+  );
+  return { cells, alignments };
+}
+
+export function hasMarkdownTable(markdown: string) {
+  const lines = markdown.replaceAll('\r', '').split('\n');
+  return lines.some((_, index) => Boolean(tableHeader(lines, index)));
+}
+
 export function markdownToHTML(markdown: string) {
   const lines = markdown.replaceAll('\r', '').split('\n');
   const output: string[] = [];
@@ -27,9 +74,37 @@ export function markdownToHTML(markdown: string) {
       list = '';
     }
   };
-  for (const raw of lines) {
+  for (let index = 0; index < lines.length; index++) {
+    const raw = lines[index];
     const line = raw.trimEnd();
-    const embeddedQuiz = line.trim().match(/^\[\[lesson-quiz:([A-Za-z0-9_-]+)\]\]$/);
+    const table = tableHeader(lines, index);
+    if (table) {
+      close();
+      const renderRow = (cells: string[], tag: 'th' | 'td') =>
+        `<tr>${table.cells
+          .map((_, column) => {
+            const align = table.alignments[column];
+            return `<${tag}${align ? ` style="text-align: ${align}"` : ''}>${inline(cells[column] ?? '')}</${tag}>`;
+          })
+          .join('')}</tr>`;
+      output.push(
+        `<table><thead>${renderRow(table.cells, 'th')}</thead><tbody>`,
+      );
+      index++;
+      while (
+        index + 1 < lines.length &&
+        lines[index + 1].trim() &&
+        lines[index + 1].includes('|')
+      ) {
+        index++;
+        output.push(renderRow(tableCells(lines[index]), 'td'));
+      }
+      output.push('</tbody></table>');
+      continue;
+    }
+    const embeddedQuiz = line
+      .trim()
+      .match(/^\[\[lesson-quiz:([A-Za-z0-9_-]+)\]\]$/);
     const media = line
       .trim()
       .match(
@@ -96,6 +171,41 @@ function nodeMarkdown(node: Node, orderedIndex = 1): string {
         : `|width=${width}|align=${align}`;
     const titlePart = title ? `|title=${encodeURIComponent(title)}` : '';
     return `[[media:${mediaID}${layout}${titlePart}]]\n\n`;
+  }
+  if (node.tagName === 'TABLE') {
+    const rows = Array.from(node.querySelectorAll('tr'))
+      .map((row) =>
+        Array.from(row.children).filter(
+          (cell): cell is HTMLElement =>
+            cell instanceof HTMLElement && ['TH', 'TD'].includes(cell.tagName),
+        ),
+      )
+      .filter((row) => row.length > 0);
+    if (!rows.length) return '';
+    const columns = Math.max(...rows.map((row) => row.length));
+    const rowMarkdown = (row: HTMLElement[]) =>
+      `| ${Array.from({ length: columns }, (_, index) =>
+        (row[index]
+          ? Array.from(row[index].childNodes)
+              .map((child) => nodeMarkdown(child))
+              .join('')
+              .trim()
+              .replace(/\s*\n\s*/g, ' ')
+          : ''
+        ).replace(/\|/g, '\\|'),
+      ).join(' | ')} |`;
+    const separator = Array.from({ length: columns }, (_, index) => {
+      const cell = rows[0][index];
+      const align = cell?.style.textAlign || cell?.getAttribute('align');
+      return align === 'center'
+        ? ':---:'
+        : align === 'right'
+          ? '---:'
+          : align === 'left'
+            ? ':---'
+            : '---';
+    });
+    return `${rowMarkdown(rows[0])}\n| ${separator.join(' | ')} |\n${rows.slice(1).map(rowMarkdown).join('\n')}\n\n`;
   }
   const children = Array.from(node.childNodes)
     .map((child) => nodeMarkdown(child))
